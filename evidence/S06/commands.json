@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "stage_id": "S06",
+  "round": 1,
+  "recorded_at": "2026-12-22T08:13:35Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "a3acccac5d53cb5fdd1ec686fa91aaf4516fc955",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 1,
+      "duration_seconds": 26.7,
+      "last_lines": [
+        "Ran 352 tests in 26.310s",
+        "",
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.performance.test_s06_scheduler",
+      "exit_code": 0,
+      "duration_seconds": 4.01,
+      "last_lines": [
+        "Ran 39 tests in 3.831s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "a3acccac5d53cb5fdd1ec686fa91aaf4516fc955"
+      ]
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "duration_seconds": 0.01,
+      "last_lines": [
+        "?? src/llm_optimizer/domain/resources.py",
+        "?? src/llm_optimizer/infrastructure/memory/",
+        "?? tests/performance/"
+      ]
+    }
+  ],
+  "verbose_run_seconds": 4.01
+}

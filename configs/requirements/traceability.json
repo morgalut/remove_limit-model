@@ -101,7 +101,8 @@
         "S05-T07",
         "S07-T06",
         "S01-T06",
-        "S02-T06"
+        "S02-T06",
+        "S06-T06"
       ]
     },
     {
@@ -110,7 +111,8 @@
       "spec_section": "08",
       "test_ids": [
         "S00-T01",
-        "S04-T03"
+        "S04-T03",
+        "S06-T01"
       ]
     },
     {
@@ -136,7 +138,8 @@
         "S04-T06",
         "S04-T07",
         "S05-T02",
-        "S05-T03"
+        "S05-T03",
+        "S06-T04"
       ]
     },
     {
@@ -145,7 +148,10 @@
       "spec_section": "18",
       "test_ids": [
         "S06-T01",
-        "S02-T05"
+        "S02-T05",
+        "S06-T02",
+        "S06-T03",
+        "S06-T05"
       ]
     },
     {
@@ -267,6 +273,14 @@
     "S05-T05": "Corrupt or missing cached bytes are never served - they are marked corrupt and recomputed; reads verify the digest; publish is idempotent; failed work can carry no publishable payload",
     "S05-T06": "Retryable failures retry under one key up to max_attempts, non-retryable failures fail closed and stay failed, a worker crash is recorded, pinned entries survive eviction while LRU unpinned ones do not, a shared blob is deleted only when unreferenced, an evicted result is recomputed, and cache-on and cache-off produce identical results",
     "S05-T07": "Every S05 test ID is declared, mapped to a requirement and implemented, and the stage's deliverable paths exist"
+  },
+  "s06_tests": {
+    "S06-T01": "Resource contracts are typed and overcommit is not representable: devices, requests and policies validate their invariants, each workload class has its own policy, usable capacity always leaves headroom, and a refused admission must explain itself",
+    "S06-T02": "No device is ever committed beyond its usable capacity: headroom is respected, a request above the per-request cap is refused even on an idle device, an unknown estimate is never admitted, multi-resource admission is all-or-nothing, a missing device class is explained, two concurrent admissions for over half the capacity cannot both win, and releasing frees capacity",
+    "S06-T03": "Training holds a GPU exclusively and cannot join a shared one while a second GPU stays available; expired leases are reclaimed rather than honoured, a stale holder cannot heartbeat, a live lease can be extended, release is idempotent, and an OOM frees the reservation and raises the next estimate above the observed peak",
+    "S06-T04": "A KV/prefix cache entry is never reused across different weights, adapters, tokenizers, dtypes, prefixes or access scopes; two adapters on one base keep distinct entries; the optimizer cannot read an evaluator-scope prefix; cold/warm behaviour and LRU eviction keep the cache within capacity",
+    "S06-T05": "A worker runs in its own process group and is torn down with it: a clean exit, a crash exit code and a hanging worker whose grandchild is also killed; a killed worker's lease is accounted free; GPU validation is reported as blocked (no device, or present but not validated) and never as validated, and the usage report claims no TTFT, tokens/s or speedup",
+    "S06-T06": "Every S06 test ID is declared, mapped to a requirement and implemented"
   },
   "s07_tests": {
     "S07-T01": "Quality retention gates on the pinned policy threshold: equal performance passes, a clear regression fails with per-metric Holm-adjusted statistics, and a PASS alone never permits promotion - promotion needs a human approval bound to that exact decision digest, not issued by the evaluator",

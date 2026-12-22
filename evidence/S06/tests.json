@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "stage_id": "S06",
+  "round": 1,
+  "recorded_at": "2026-12-22T08:13:05Z",
+  "runner": "python3 -m unittest -v tests.performance.test_s06_scheduler",
+  "exit_code": 0,
+  "totals": {
+    "ran": 39,
+    "seconds": 3.862,
+    "attributed_to_acceptance_ids": 39,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S06-T01",
+      "description": "Resource contracts are typed and overcommit is not representable: devices, requests and policies validate their invariants, each workload class has its own policy, usable capacity always leaves headroom, and a refused admission must explain itself",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S06_T01_ResourceContracts.test_admission_decision_must_explain_a_refusal",
+        "S06_T01_ResourceContracts.test_device_invariants",
+        "S06_T01_ResourceContracts.test_overcommit_cannot_be_configured",
+        "S06_T01_ResourceContracts.test_policies_are_separate_per_workload",
+        "S06_T01_ResourceContracts.test_request_invariants",
+        "S06_T01_ResourceContracts.test_usable_bytes_always_leaves_headroom"
+      ]
+    },
+    {
+      "id": "S06-T02",
+      "description": "No device is ever committed beyond its usable capacity: headroom is respected, a request above the per-request cap is refused even on an idle device, an unknown estimate is never admitted, multi-resource admission is all-or-nothing, a missing device class is explained, two concurrent admissions for over half the capacity cannot both win, and releasing frees capacity",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S06_T02_NoOvercommit.test_a_request_larger_than_the_cap_is_refused_on_an_idle_device",
+        "S06_T02_NoOvercommit.test_admission_respects_headroom",
+        "S06_T02_NoOvercommit.test_concurrent_admissions_cannot_both_fit",
+        "S06_T02_NoOvercommit.test_missing_device_class_is_explained",
+        "S06_T02_NoOvercommit.test_multi_resource_admission_is_all_or_nothing",
+        "S06_T02_NoOvercommit.test_release_frees_capacity_for_the_next_request",
+        "S06_T02_NoOvercommit.test_reservation_context_releases_even_on_failure",
+        "S06_T02_NoOvercommit.test_unknown_estimates_are_never_admitted",
+        "S06_T02_NoOvercommit.test_usage_report_is_derived_from_leases"
+      ]
+    },
+    {
+      "id": "S06-T03",
+      "description": "Training holds a GPU exclusively and cannot join a shared one while a second GPU stays available; expired leases are reclaimed rather than honoured, a stale holder cannot heartbeat, a live lease can be extended, release is idempotent, and an OOM frees the reservation and raises the next estimate above the observed peak",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S06_T03_ExclusiveAndStaleLeases.test_a_second_gpu_is_still_available",
+        "S06_T03_ExclusiveAndStaleLeases.test_a_stale_holder_cannot_heartbeat",
+        "S06_T03_ExclusiveAndStaleLeases.test_expired_lease_is_reclaimed_and_frees_capacity",
+        "S06_T03_ExclusiveAndStaleLeases.test_heartbeat_extends_a_live_lease",
+        "S06_T03_ExclusiveAndStaleLeases.test_oom_releases_and_informs_the_next_estimate",
+        "S06_T03_ExclusiveAndStaleLeases.test_release_is_idempotent_and_unknown_leases_are_refused",
+        "S06_T03_ExclusiveAndStaleLeases.test_training_cannot_join_a_shared_gpu",
+        "S06_T03_ExclusiveAndStaleLeases.test_training_takes_the_gpu_exclusively"
+      ]
+    },
+    {
+      "id": "S06-T04",
+      "description": "A KV/prefix cache entry is never reused across different weights, adapters, tokenizers, dtypes, prefixes or access scopes; two adapters on one base keep distinct entries; the optimizer cannot read an evaluator-scope prefix; cold/warm behaviour and LRU eviction keep the cache within capacity",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S06_T04_KvIsolation.test_a_cached_prefix_is_served_for_the_same_key",
+        "S06_T04_KvIsolation.test_capacity_is_bounded_by_lru_eviction",
+        "S06_T04_KvIsolation.test_cold_then_warm",
+        "S06_T04_KvIsolation.test_invalidating_weights_drops_only_those_entries",
+        "S06_T04_KvIsolation.test_key_invariants",
+        "S06_T04_KvIsolation.test_no_reuse_across_weights_adapters_dtype_or_scope",
+        "S06_T04_KvIsolation.test_optimizer_cannot_read_an_evaluator_prefix",
+        "S06_T04_KvIsolation.test_two_adapters_on_one_base_do_not_share_a_prefix"
+      ]
+    },
+    {
+      "id": "S06-T05",
+      "description": "A worker runs in its own process group and is torn down with it: a clean exit, a crash exit code and a hanging worker whose grandchild is also killed; a killed worker's lease is accounted free; GPU validation is reported as blocked (no device, or present but not validated) and never as validated, and the usage report claims no TTFT, tokens/s or speedup",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S06_T05_TeardownAndGpuStatus.test_a_crashing_worker_reports_its_exit_code",
+        "S06_T05_TeardownAndGpuStatus.test_a_hanging_worker_and_its_children_are_killed",
+        "S06_T05_TeardownAndGpuStatus.test_a_normal_worker_exits_cleanly",
+        "S06_T05_TeardownAndGpuStatus.test_gpu_presence_alone_is_not_validation",
+        "S06_T05_TeardownAndGpuStatus.test_gpu_validation_is_blocked_without_a_device",
+        "S06_T05_TeardownAndGpuStatus.test_no_speedup_or_throughput_is_claimed",
+        "S06_T05_TeardownAndGpuStatus.test_teardown_releases_the_lease"
+      ]
+    },
+    {
+      "id": "S06-T06",
+      "description": "Every S06 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S06_T06_Traceability.test_s06_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S06/unittest-verbose.log"
+}

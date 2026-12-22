@@ -1,0 +1,50 @@
+test_admission_decision_must_explain_a_refusal (tests.performance.test_s06_scheduler.S06_T01_ResourceContracts.test_admission_decision_must_explain_a_refusal) ... ok
+test_device_invariants (tests.performance.test_s06_scheduler.S06_T01_ResourceContracts.test_device_invariants) ... ok
+test_overcommit_cannot_be_configured (tests.performance.test_s06_scheduler.S06_T01_ResourceContracts.test_overcommit_cannot_be_configured) ... ok
+test_policies_are_separate_per_workload (tests.performance.test_s06_scheduler.S06_T01_ResourceContracts.test_policies_are_separate_per_workload)
+Inference, training, fusion and evaluation must not share one policy (spec section 09). ... ok
+test_request_invariants (tests.performance.test_s06_scheduler.S06_T01_ResourceContracts.test_request_invariants) ... ok
+test_usable_bytes_always_leaves_headroom (tests.performance.test_s06_scheduler.S06_T01_ResourceContracts.test_usable_bytes_always_leaves_headroom) ... ok
+test_a_request_larger_than_the_cap_is_refused_on_an_idle_device (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_a_request_larger_than_the_cap_is_refused_on_an_idle_device) ... ok
+test_admission_respects_headroom (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_admission_respects_headroom) ... ok
+test_concurrent_admissions_cannot_both_fit (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_concurrent_admissions_cannot_both_fit)
+Two threads asking for just over half the usable VRAM: exactly one wins. ... ok
+test_missing_device_class_is_explained (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_missing_device_class_is_explained) ... ok
+test_multi_resource_admission_is_all_or_nothing (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_multi_resource_admission_is_all_or_nothing)
+A request needing more host RAM than exists must not keep its GPU reservation. ... ok
+test_release_frees_capacity_for_the_next_request (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_release_frees_capacity_for_the_next_request) ... ok
+test_reservation_context_releases_even_on_failure (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_reservation_context_releases_even_on_failure) ... ok
+test_unknown_estimates_are_never_admitted (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_unknown_estimates_are_never_admitted) ... ok
+test_usage_report_is_derived_from_leases (tests.performance.test_s06_scheduler.S06_T02_NoOvercommit.test_usage_report_is_derived_from_leases) ... ok
+test_a_second_gpu_is_still_available (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_a_second_gpu_is_still_available) ... ok
+test_a_stale_holder_cannot_heartbeat (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_a_stale_holder_cannot_heartbeat) ... ok
+test_expired_lease_is_reclaimed_and_frees_capacity (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_expired_lease_is_reclaimed_and_frees_capacity) ... ok
+test_heartbeat_extends_a_live_lease (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_heartbeat_extends_a_live_lease) ... ok
+test_oom_releases_and_informs_the_next_estimate (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_oom_releases_and_informs_the_next_estimate) ... ok
+test_release_is_idempotent_and_unknown_leases_are_refused (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_release_is_idempotent_and_unknown_leases_are_refused) ... ok
+test_training_cannot_join_a_shared_gpu (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_training_cannot_join_a_shared_gpu) ... ok
+test_training_takes_the_gpu_exclusively (tests.performance.test_s06_scheduler.S06_T03_ExclusiveAndStaleLeases.test_training_takes_the_gpu_exclusively) ... ok
+test_a_cached_prefix_is_served_for_the_same_key (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_a_cached_prefix_is_served_for_the_same_key) ... ok
+test_capacity_is_bounded_by_lru_eviction (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_capacity_is_bounded_by_lru_eviction) ... ok
+test_cold_then_warm (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_cold_then_warm) ... ok
+test_invalidating_weights_drops_only_those_entries (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_invalidating_weights_drops_only_those_entries) ... ok
+test_key_invariants (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_key_invariants) ... ok
+test_no_reuse_across_weights_adapters_dtype_or_scope (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_no_reuse_across_weights_adapters_dtype_or_scope) ... ok
+test_optimizer_cannot_read_an_evaluator_prefix (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_optimizer_cannot_read_an_evaluator_prefix) ... ok
+test_two_adapters_on_one_base_do_not_share_a_prefix (tests.performance.test_s06_scheduler.S06_T04_KvIsolation.test_two_adapters_on_one_base_do_not_share_a_prefix) ... ok
+test_a_crashing_worker_reports_its_exit_code (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_a_crashing_worker_reports_its_exit_code) ... ok
+test_a_hanging_worker_and_its_children_are_killed (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_a_hanging_worker_and_its_children_are_killed)
+The child spawns a grandchild; both must be gone when supervise returns. ... ok
+test_a_normal_worker_exits_cleanly (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_a_normal_worker_exits_cleanly) ... ok
+test_gpu_presence_alone_is_not_validation (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_gpu_presence_alone_is_not_validation) ... ok
+test_gpu_validation_is_blocked_without_a_device (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_gpu_validation_is_blocked_without_a_device) ... ok
+test_no_speedup_or_throughput_is_claimed (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_no_speedup_or_throughput_is_claimed)
+The usage report carries accounting only: no TTFT, tokens/s or speedup is invented. ... ok
+test_teardown_releases_the_lease (tests.performance.test_s06_scheduler.S06_T05_TeardownAndGpuStatus.test_teardown_releases_the_lease)
+A killed worker's memory is accounted free, exactly like a clean exit. ... ok
+test_s06_ids_declared_mapped_implemented (tests.performance.test_s06_scheduler.S06_T06_Traceability.test_s06_ids_declared_mapped_implemented) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 3.862s
+
+OK
