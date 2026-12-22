@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 *.egg-info/
+.venv/
 build/
 dist/
 # Large preserved sources live outside Git history (spec §05)

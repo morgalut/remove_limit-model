@@ -1,0 +1,25 @@
+{
+  "stage_id": "S02",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S02-T01", "status": "PASS", "evidence": "evidence/S02/tests.json; current targeted S02 run exit 0"},
+    {"id": "S02-T02", "status": "PASS", "evidence": "evidence/S02/tests.json; current targeted S02 run exit 0"},
+    {"id": "S02-T03", "status": "PASS", "evidence": "evidence/S02/tests.json; current targeted S02 run exit 0"},
+    {"id": "S02-T04", "status": "PASS", "evidence": "evidence/S02/tests.json; current targeted S02 run exit 0"},
+    {"id": "S02-T05", "status": "PASS", "evidence": "evidence/S02/tests.json; current targeted S02 run exit 0"},
+    {"id": "S02-T06", "status": "PASS", "evidence": "evidence/S02/tests.json; current targeted S02 run exit 0"}
+  ],
+  "findings": [
+    "HIGH: no production dependency locks, wheels, runtime inventories, licenses, SBOMs, or complete worker environments exist",
+    "HIGH: all catalog license decisions remain pending, so executable profiles are correctly blocked",
+    "MEDIUM: prerequisite evidence/S01/gate.json was absent at the reviewed revision",
+    "MEDIUM: HMAC signing is documented as a placeholder, not an asymmetric signer identity"
+  ],
+  "exceptions": [],
+  "required_approvals": ["S01 gate PASS", "Authorized human license decisions", "Owner decision on production dependency acquisition and signing"],
+  "next_stage_allowed": false
+}

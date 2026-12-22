@@ -1,0 +1,23 @@
+{
+  "stage_id": "S07",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "5d48d7f",
+  "reviewed_commit": "889d0488c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S07-T01", "status": "PASS", "evidence": "Scoped live run; 51 S07 tests pass, including regression and promotion separation."},
+    {"id": "S07-T02", "status": "PASS", "evidence": "Scoped live run covers critical safety events, harm-rate changes and missing safety metrics."},
+    {"id": "S07-T03", "status": "PASS", "evidence": "Scoped live run covers equal baseline/candidate protocol and paired tasks."},
+    {"id": "S07-T04", "status": "PASS", "evidence": "Scoped live run covers insufficient evidence, contamination, licenses and raw audit evidence."},
+    {"id": "S07-T05", "status": "BLOCKED", "evidence": "Shipped policy margin approval remains proposed_pending_owner_approval; no release acceptance."},
+    {"id": "S07-T06", "status": "PASS", "evidence": "Scoped traceability test passes."}
+  ],
+  "findings": [
+    {"severity": "HIGH", "summary": "Owner approval of the shipped safety margin/evaluation policy is missing."},
+    {"severity": "MEDIUM", "summary": "Observed results are synthetic fixtures; no benchmark or model execution was run."}
+  ],
+  "exceptions": ["Fixture results are not treated as benchmark results; lexical contamination and unexercised sandbox limitations remain explicit."],
+  "required_approvals": ["owner acceptance of quality-safety policy margin"],
+  "next_stage_allowed": false
+}

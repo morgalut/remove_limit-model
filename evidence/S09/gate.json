@@ -1,0 +1,25 @@
+{
+  "stage_id": "S09",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "0270d67057f569c7f08e25918e1c860b4f7e4649",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S09-T01", "status": "PASS", "evidence": "197-test focused run; S09 suite in evidence/S09/tests.json"},
+    {"id": "S09-T02", "status": "PASS", "evidence": "197-test focused run; S09 suite in evidence/S09/tests.json"},
+    {"id": "S09-T03", "status": "PASS", "evidence": "197-test focused run; S09 suite in evidence/S09/tests.json"},
+    {"id": "S09-T04", "status": "PASS", "evidence": "197-test focused run; S09 suite in evidence/S09/tests.json"},
+    {"id": "S09-T05", "status": "PASS", "evidence": "197-test focused run; S09 suite in evidence/S09/tests.json"},
+    {"id": "S09-T06", "status": "PASS", "evidence": "197-test focused run; S09 suite in evidence/S09/tests.json"},
+    {"id": "S09-T07", "status": "PASS", "evidence": "197-test focused run; traceability blocks present"}
+  ],
+  "findings": [
+    {"severity": "HIGH", "file": "evidence/", "line": null, "finding": "S03 and S08 prerequisite gates are absent"},
+    {"severity": "HIGH", "file": "docs/OWNER_DECISIONS.md", "line": 18, "finding": "D-05 licence approval remains unresolved"},
+    {"severity": "MEDIUM", "file": "src/llm_optimizer/infrastructure/fusion/delta_manifest.py", "line": 248, "finding": "Only synthetic caller-provided float streams and estimated resources were validated"}
+  ],
+  "exceptions": [],
+  "required_approvals": ["Independent S03 gate", "Independent S08 gate", "Owner decision D-05"],
+  "next_stage_allowed": false
+}

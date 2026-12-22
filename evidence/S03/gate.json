@@ -1,0 +1,25 @@
+{
+  "stage_id": "S03",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S03-T01", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"},
+    {"id": "S03-T02", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"},
+    {"id": "S03-T03", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"},
+    {"id": "S03-T04", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"},
+    {"id": "S03-T05", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"},
+    {"id": "S03-T06", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"},
+    {"id": "S03-T07", "status": "PASS", "evidence": "docs/stages/S03/review.md#5"}
+  ],
+  "findings": [
+    {"severity": "BLOCKER", "id": "S03-F1", "summary": "S00 and S02 prerequisite gates are absent", "evidence": "docs/stages/S03/review.md#6"},
+    {"severity": "HIGH", "id": "S03-F2", "summary": "Historical evidence names a different commit and dirty tree", "evidence": "evidence/S03/commands.json:10-16"},
+    {"severity": "MEDIUM", "id": "S03-F3", "summary": "Owner decisions D-10 through D-13 remain open", "evidence": "docs/stages/S03/analysis.md:38-44"}
+  ],
+  "exceptions": [],
+  "required_approvals": ["independent PASS gates for S00 and S02", "owner decisions D-10, D-11, D-12, D-13"],
+  "next_stage_allowed": false
+}

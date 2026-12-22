@@ -1,0 +1,28 @@
+{
+  "stage_id": "S00",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S00-T01", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T02", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T03", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T04", "status": "PASS", "evidence": "evidence/S00/unittest.log; current source import scan"},
+    {"id": "S00-T05", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T06", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T07", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T08", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T09", "status": "PASS", "evidence": "evidence/S00/unittest.log; current targeted S00/S01/S02 run exit 0"},
+    {"id": "S00-T10", "status": "PASS", "evidence": "evidence/S00/unittest.log; current CLI help exit 0"}
+  ],
+  "findings": [
+    "HIGH: docs/stages/S00/implementation.md is missing",
+    "HIGH: evidence/S00/commands.json and evidence/S00/tests.json are missing",
+    "MEDIUM: ADR-008 remains Proposed and owner decisions remain unresolved"
+  ],
+  "exceptions": [],
+  "required_approvals": ["Owner approval of ADR-008 and recorded S00 implementation/evidence handoff"],
+  "next_stage_allowed": false
+}

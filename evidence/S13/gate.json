@@ -1,0 +1,24 @@
+{
+  "stage_id": "S13",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S13-T01", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T02", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T03", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T04", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T05", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T06", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T07", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T08", "status": "BLOCKED", "evidence": "quality/safety blocked by D-02; fresh suite"},
+    {"id": "S13-T09", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S13-T10", "status": "PASS", "evidence": "traceability check exit 0"}
+  ],
+  "findings": ["S13-F01", "S13-F02", "S13-F03", "S13-F04"],
+  "exceptions": [],
+  "required_approvals": ["independent prerequisite gates S06/S07/S11/S12", "supported hardware/evaluation run"],
+  "next_stage_allowed": false
+}

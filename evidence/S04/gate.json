@@ -1,0 +1,26 @@
+{
+  "stage_id": "S04",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S04-T01", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T02", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T03", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T04", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T05", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T06", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T07", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"},
+    {"id": "S04-T08", "status": "PASS", "evidence": "docs/stages/S04/review.md#5"}
+  ],
+  "findings": [
+    {"severity": "BLOCKER", "id": "S04-F1", "summary": "S03 prerequisite gate is absent", "evidence": "docs/stages/S04/review.md#6"},
+    {"severity": "HIGH", "id": "S04-F2", "summary": "Historical evidence names a different commit and dirty tree", "evidence": "evidence/S04/commands.json:10-16"},
+    {"severity": "MEDIUM", "id": "S04-F3", "summary": "Owner decisions D-24 and D-25 remain open", "evidence": "docs/stages/S04/analysis.md:30-34"}
+  ],
+  "exceptions": [],
+  "required_approvals": ["independent PASS gate for S03", "owner decisions D-24 and D-25"],
+  "next_stage_allowed": false
+}

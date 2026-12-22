@@ -1,0 +1,30 @@
+{
+  "stage_id": "S11",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "0270d67057f569c7f08e25918e1c860b4f7e4649",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S11-T01", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T02", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T03", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T04", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T05", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T06", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T07", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T08", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T09", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"},
+    {"id": "S11-T10", "status": "PASS", "evidence": "197-test focused run; S11 suite in evidence/S11/tests.json"}
+  ],
+  "findings": [
+    {"severity": "HIGH", "file": "evidence/", "line": null, "finding": "S05, S06, S07, and S10 prerequisite gates are absent"},
+    {"severity": "HIGH", "file": "docs/OWNER_DECISIONS.md", "line": 18, "finding": "D-05, D-07, D-08, and D-21 remain unresolved"},
+    {"severity": "MEDIUM", "file": "configs/optimization/conservative-v1.json", "line": 6, "finding": "Provider identity is trl-peft@unpinned"},
+    {"severity": "MEDIUM", "file": "src/llm_optimizer/application/optimizer.py", "line": 818, "finding": "Production cache adapter and entry-point wiring are absent"},
+    {"severity": "LOW", "file": "docs/stages/S11/implementation.md", "line": 149, "finding": "D-21/D-23 labels conflict with the owner decision register"}
+  ],
+  "exceptions": [],
+  "required_approvals": ["Independent S05, S06, S07, and S10 gates", "Owner decisions D-05, D-07, D-08, D-21", "Pin the provider revision", "Wire a production cache adapter"],
+  "next_stage_allowed": false
+}

@@ -1,0 +1,21 @@
+{
+  "stage_id": "S14",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S14-T01", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S14-T02", "status": "BLOCKED", "evidence": "restore rehearsal passes but release remains unreleasable"},
+    {"id": "S14-T03", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S14-T04", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S14-T05", "status": "PASS", "evidence": "fresh targeted suite"},
+    {"id": "S14-T06", "status": "BLOCKED", "evidence": "42 pending licenses and incomplete security checklist"},
+    {"id": "S14-T07", "status": "PASS", "evidence": "traceability check exit 0"}
+  ],
+  "findings": ["S14-F01", "S14-F02", "S14-F03", "S14-F04", "S14-F05"],
+  "exceptions": [],
+  "required_approvals": ["owner decision D-22", "authorized license decisions D-05", "independent prerequisite gates S01/S02/S12/S13"],
+  "next_stage_allowed": false
+}

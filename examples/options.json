@@ -1,0 +1,9 @@
+{
+  "goals": ["improve_coding"],
+  "budget": 1,
+  "mode": "default",
+  "datasets": [],
+  "policy_id": "quality-safety-v1",
+  "eval_protocol": "pending-owner-decision-d-08",
+  "safety_protocol": null
+}

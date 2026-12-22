@@ -1,0 +1,24 @@
+{
+  "stage_id": "S01",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S01-T01", "status": "PASS", "evidence": "evidence/S01/tests.json; current targeted S01 run exit 0"},
+    {"id": "S01-T02", "status": "PASS", "evidence": "evidence/S01/tests.json; current targeted S01 run exit 0"},
+    {"id": "S01-T03", "status": "PASS", "evidence": "evidence/S01/tests.json; current targeted S01 run exit 0"},
+    {"id": "S01-T04", "status": "PASS", "evidence": "evidence/S01/tests.json; current targeted S01 run exit 0"},
+    {"id": "S01-T05", "status": "PASS", "evidence": "evidence/S01/tests.json; current targeted S01 run exit 0"},
+    {"id": "S01-T06", "status": "PASS", "evidence": "evidence/S01/tests.json; current targeted S01 run exit 0"}
+  ],
+  "findings": [
+    "HIGH: preservation_report.json disagrees with seven committed per-repository manifest statuses",
+    "MEDIUM: online acquisition approval is asserted but not bound to an approval artifact in structured evidence",
+    "MEDIUM: prerequisite evidence/S00/gate.json was absent at the reviewed revision"
+  ],
+  "exceptions": [],
+  "required_approvals": ["Reconcile report/manifests and record the owner approval for online acquisition", "S00 gate PASS"],
+  "next_stage_allowed": false
+}

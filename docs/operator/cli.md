@@ -1,5 +1,27 @@
 # `llmopt` — operator guide
 
+The options interface can be installed locally and run from this checkout:
+
+```sh
+python3 -m venv --system-site-packages .venv
+.venv/bin/python -m pip install --no-deps --no-build-isolation -e .
+.venv/bin/llmopt-options --root . --interactive
+.venv/bin/llmopt-options --root . --config examples/options.json --action dry-run --json
+```
+
+`llmopt-options` accepts the same JSON options from a terminal, script, or another UI.
+Its `--json` output contains a stable outcome shape, including the exit code and reasons.
+The first menu choice, **Start a guided run**, walks through goal selection and checks
+whether a method can run. In **Goals**, use Space or Enter to check several goals, then
+choose **Apply selected goals**. When a method is ready, the guide asks before starting.
+If nothing can run, it shows the blocker and next step. **More options** contains the
+candidate limit, mode, datasets, safety protocol, plan preview, dry run, and direct Run.
+Escape returns from a detail screen; `q` exits. Each screen replaces the previous one,
+so results do not pile up in the terminal. The menu requires a real terminal.
+The JSON actions are `doctor`, `plan`, and `dry-run`; this installation has no approved
+model worker, so these actions explain current capabilities without claiming a model run.
+For the default coding plan's exact provider review list, see [provider-review.md](provider-review.md).
+
 Everything here runs **offline**. No command fetches, clones, installs or executes vendored code;
 online acquisition lives in `scripts/preserve/` and happens only with recorded owner approval
 (AGENTS.md rule 2). Nothing here removes model safeguards: that request is refused by name, with an

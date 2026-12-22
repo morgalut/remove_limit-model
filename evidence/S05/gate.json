@@ -1,0 +1,26 @@
+{
+  "stage_id": "S05",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S05-T01", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"},
+    {"id": "S05-T02", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"},
+    {"id": "S05-T03", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"},
+    {"id": "S05-T04", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"},
+    {"id": "S05-T05", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"},
+    {"id": "S05-T06", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"},
+    {"id": "S05-T07", "status": "PASS", "evidence": "docs/stages/S05/review.md#5"}
+  ],
+  "findings": [
+    {"severity": "BLOCKER", "id": "S05-F1", "summary": "S03 and S04 prerequisite gates are absent", "evidence": "docs/stages/S05/review.md#6"},
+    {"severity": "HIGH", "id": "S05-F2", "summary": "Historical evidence names a different commit and dirty tree", "evidence": "evidence/S05/commands.json:10-16"},
+    {"severity": "MEDIUM", "id": "S05-F3", "summary": "Owner decisions D-14 through D-17 remain open", "evidence": "docs/stages/S05/analysis.md:30-36"},
+    {"severity": "LOW", "id": "S05-F4", "summary": "OPERATIONAL cache class is an unresolved spec extension", "evidence": "src/llm_optimizer/domain/job.py:136-147"}
+  ],
+  "exceptions": [],
+  "required_approvals": ["independent PASS gates for S03 and S04", "owner decisions D-14, D-15, D-16, D-17", "disposition of CacheClass.OPERATIONAL against spec section 10"],
+  "next_stage_allowed": false
+}

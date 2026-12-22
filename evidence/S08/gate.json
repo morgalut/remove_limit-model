@@ -1,0 +1,23 @@
+{
+  "stage_id": "S08",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "9ea28e8",
+  "reviewed_commit": "889d0488c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S08-T01", "status": "PASS", "evidence": "Scoped live run; candidate immutability, split separation, deduplication and lineage contracts pass."},
+    {"id": "S08-T02", "status": "PASS", "evidence": "Scoped live run; fake-worker workflow registers lineage/evidence and preserves base bytes."},
+    {"id": "S08-T03", "status": "PASS", "evidence": "Scoped live run; archive-only, capability, license, split, digest and resource refusals pass."},
+    {"id": "S08-T04", "status": "PASS", "evidence": "Scoped live run; OOM/TIMEOUT retry bounds, crashes, malformed output and teardown pass."},
+    {"id": "S08-T05", "status": "BLOCKED", "evidence": "Real worker reports missing torch/offline dependency; datasets are unacquired and no GPU is present."},
+    {"id": "S08-T06", "status": "PASS", "evidence": "Scoped traceability test passes."}
+  ],
+  "findings": [
+    {"severity": "HIGH", "summary": "No real supported training provider, approved acquired dataset, or GPU training run was observed; fake worker evidence cannot satisfy that prerequisite."},
+    {"severity": "MEDIUM", "summary": "Independent prerequisite gate files for S04, S06 and S07 are absent."}
+  ],
+  "exceptions": ["S08 analysis.md and implementation.md were reconstructed from actual commit/tests and are explicitly labeled reconstructed; no missing claims were invented."],
+  "required_approvals": ["S04/S06/S07 prerequisite gates", "dataset acquisition and license decisions", "training runtime/hardware validation"],
+  "next_stage_allowed": false
+}

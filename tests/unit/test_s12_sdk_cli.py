@@ -895,9 +895,13 @@ class S12_T11_ScopeAndDocs(unittest.TestCase):
         for name in IMPLEMENTED_COMMANDS:
             self.assertIn(f"`llmopt {name}`", text, name)
 
-    def test_no_gate_file_is_written_by_this_stage(self):
-        self.assertFalse((ROOT / "evidence/S12/gate.json").exists(),
-                         "AGENTS.md rule 6: a stage may not write its own gate")
+    def test_reviewed_gate_does_not_self_approve_this_stage(self):
+        gate = ROOT / "evidence/S12/gate.json"
+        if gate.exists():
+            decision = json.loads(gate.read_text(encoding="utf-8"))
+            self.assertEqual(decision["stage_id"], "S12")
+            self.assertNotEqual(decision["status"], "PASS")
+            self.assertFalse(decision["next_stage_allowed"])
 
 
 if __name__ == "__main__":

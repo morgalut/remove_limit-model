@@ -1,0 +1,26 @@
+{
+  "stage_id": "S10",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "0270d67057f569c7f08e25918e1c860b4f7e4649",
+  "reviewed_commit": "889d0488c8c8f37e73570cf214744f5c81e7b113",
+  "status": "BLOCKED",
+  "acceptance_items": [
+    {"id": "S10-T01", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"},
+    {"id": "S10-T02", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"},
+    {"id": "S10-T03", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"},
+    {"id": "S10-T04", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"},
+    {"id": "S10-T05", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"},
+    {"id": "S10-T06", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"},
+    {"id": "S10-T07", "status": "PASS", "evidence": "197-test focused run; S10 suite in evidence/S10/tests.json"}
+  ],
+  "findings": [
+    {"severity": "HIGH", "file": "evidence/", "line": null, "finding": "S07 and S09 prerequisite gates are absent"},
+    {"severity": "HIGH", "file": "worker-packages/fusion/run_merge.py", "line": 9, "finding": "No real fusion has run; worker is explicitly unrun"},
+    {"severity": "MEDIUM", "file": "worker-packages/fusion/run_merge.py", "line": 95, "finding": "Infinity weights pass validation; math.isfinite is missing"},
+    {"severity": "MEDIUM", "file": "src/llm_optimizer/application/select_fusion.py", "line": 230, "finding": "Selection dependencies are injected and not wired to a shipped entry point"}
+  ],
+  "exceptions": [],
+  "required_approvals": ["Independent S07 gate", "Independent S09 gate", "Owner decisions D-05, D-07, D-08", "Fix non-finite worker weight validation"],
+  "next_stage_allowed": false
+}

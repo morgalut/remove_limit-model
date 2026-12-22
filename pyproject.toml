@@ -11,6 +11,7 @@ dependencies = []  # ADR-008: core is stdlib-only; Torch/Transformers live only 
 
 [project.scripts]
 llmopt = "llm_optimizer.cli.main:main"
+llmopt-options = "llm_optimizer.cli.options:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

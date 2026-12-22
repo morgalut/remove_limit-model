@@ -431,8 +431,10 @@ class LocalOptimizer:
         if reasons and reasons <= {RouteReason.LICENSE_BLOCKED.value}:
             return (ExitReason.LICENSE_BLOCKED,
                     "every candidate method is blocked by an unapproved licence decision", causes,
-                    "record an owner licence decision per provider repository in "
-                    "manifests/repositories/catalog.json")
+                    "an authorised reviewer must assess each provider and record its licence decision "
+                    "in manifests/repositories/catalog.json; "
+                    "the capability still needs independent verification, a worker runtime, "
+                    "a compatible model and available hardware before it can run")
         if reasons and reasons <= {RouteReason.ARCHIVE_ONLY.value,
                                    RouteReason.UNREVIEWED_BEHAVIOR_OBJECTIVE.value,
                                    RouteReason.EVIDENCE_REJECTED.value}:
