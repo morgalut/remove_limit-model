@@ -45,6 +45,6 @@ A killed worker's memory is accounted free, exactly like a clean exit. ... ok
 test_s06_ids_declared_mapped_implemented (tests.performance.test_s06_scheduler.S06_T06_Traceability.test_s06_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 39 tests in 3.633s
+Ran 39 tests in 3.685s
 
 OK

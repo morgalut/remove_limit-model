@@ -85,6 +85,6 @@ test_s09_ids_declared_mapped_implemented (tests.unit.test_s09_delta.S09_T07_Trac
 test_stage_scope_paths_exist (tests.unit.test_s09_delta.S09_T07_Traceability.test_stage_scope_paths_exist) ... ok
 
 ----------------------------------------------------------------------
-Ran 85 tests in 0.031s
+Ran 85 tests in 0.029s
 
 OK

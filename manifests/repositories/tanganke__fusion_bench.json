@@ -4,39 +4,65 @@
   "track": "research",
   "source_url": "https://github.com/tanganke/fusion_bench.git",
   "former_urls": [],
-  "resolved_url": null,
-  "resolved_url_method": "not_contacted",
-  "status": "BLOCKED",
-  "reasons": [
-    {
-      "code": "GIT_FAILED_TEST",
-      "detail": "git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer\nerror: 36357 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
-    }
-  ],
-  "commit": null,
-  "default_branch": null,
-  "refs_digest": null,
-  "refs_count": null,
-  "refs_snapshot_path": null,
-  "mirror": null,
-  "bundle": null,
-  "bundle_sha256": null,
-  "snapshot_manifest_path": null,
-  "snapshot_manifest_sha256": null,
-  "working_copy": null,
+  "resolved_url": "https://github.com/tanganke/fusion_bench.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "3e73e9323b5707021f4be36f509a04890ff665f5",
+  "default_branch": "main",
+  "refs_digest": "sha256:d184fad75a27c1b843514b4987ac701ba4e2ed6d6fd61fdb5bd185286db87305",
+  "refs_count": 70,
+  "refs_snapshot_path": "archive/snapshots/tanganke__fusion_bench/3e73e9323b5707021f4be36f509a04890ff665f5.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/tanganke__fusion_bench.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 65312867,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/tanganke__fusion_bench/3e73e9323b5707021f4be36f509a04890ff665f5.bundle",
+    "sha256_path": "archive/bundles/tanganke__fusion_bench/3e73e9323b5707021f4be36f509a04890ff665f5.bundle.sha256",
+    "size_bytes": 64787401,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "b85361b4e79467c33b4b7368d89ef7ca515790b180e03a6ce4cb92c9a43dabc5",
+  "snapshot_manifest_path": "archive/snapshots/tanganke__fusion_bench/3e73e9323b5707021f4be36f509a04890ff665f5.tree.json",
+  "snapshot_manifest_sha256": "0791b4bfa52f05052258d4814f3af311090b853432485485d63b102d633b0524",
+  "working_copy": {
+    "path": "vendor/tanganke__fusion_bench",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/tanganke__fusion_bench.git",
+    "head": "3e73e9323b5707021f4be36f509a04890ff665f5",
+    "size_bytes": 25878378
+  },
   "closure": {
-    "lfs": "unknown",
-    "submodules": "unknown",
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
     "scope": "closure inspected at the pinned commit only"
   },
-  "lfs_patterns_present": null,
+  "lfs_patterns_present": false,
   "lfs_objects": [],
   "submodules": [],
   "license_decision": "pending",
-  "license_file_hashes": [],
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "9e19ce265c3808fb8f544d2abe41a6c5f1601e62a2fba9f35ef4eef2dd0d51d8",
+      "size": 1066
+    },
+    {
+      "path": "fusion_bench/dataset/arc_agi/LICENSE",
+      "sha256": "18c34eab5c2ea6ae2733605ea96b4276f517bdfaf647b02fa3b867b843509521",
+      "size": 1111
+    }
+  ],
   "patch_commit": null,
   "build_status": "not_tested",
-  "archived_at": "2026-12-22T12:10:58Z",
+  "archived_at": "2026-12-22T13:23:46Z",
   "auto_update": false,
   "executed_vendored_code": false,
   "signature": null,

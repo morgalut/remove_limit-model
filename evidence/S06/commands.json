@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S06",
   "round": 1,
-  "recorded_at": "2026-12-22T08:37:49Z",
+  "recorded_at": "2026-12-22T13:19:36Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,15 +10,15 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "5110667360875606442bea7a389e93f5d5fb411d",
+  "repository_commit": "a3d4e1d3912f3375d91f0238c1404c85c2ad844f",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
       "exit_code": 0,
-      "duration_seconds": 17.63,
+      "duration_seconds": 37.76,
       "last_lines": [
-        "Ran 352 tests in 17.452s",
+        "Ran 794 tests in 37.591s",
         "",
         "OK"
       ]
@@ -26,9 +26,9 @@
     {
       "command": "python3 -m unittest tests.performance.test_s06_scheduler",
       "exit_code": 0,
-      "duration_seconds": 3.79,
+      "duration_seconds": 3.77,
       "last_lines": [
-        "Ran 39 tests in 3.715s",
+        "Ran 39 tests in 3.698s",
         "",
         "OK"
       ]
@@ -38,7 +38,7 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "5110667360875606442bea7a389e93f5d5fb411d"
+        "a3d4e1d3912f3375d91f0238c1404c85c2ad844f"
       ]
     },
     {
@@ -46,11 +46,11 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        " M evidence/S02/unittest-verbose.log",
-        " M evidence/S06/tests.json",
-        " M evidence/S06/unittest-verbose.log"
+        "?? evidence/S01/attempts/",
+        "?? evidence/S12/commands.json",
+        "?? evidence/S12/tests.json"
       ]
     }
   ],
-  "verbose_run_seconds": 3.73
+  "verbose_run_seconds": 3.75
 }

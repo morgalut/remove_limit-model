@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S04",
   "round": 1,
-  "recorded_at": "2026-12-22T08:38:36Z",
+  "recorded_at": "2026-12-22T13:18:09Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,15 +10,15 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "5110667360875606442bea7a389e93f5d5fb411d",
+  "repository_commit": "a3d4e1d3912f3375d91f0238c1404c85c2ad844f",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
       "exit_code": 0,
-      "duration_seconds": 15.89,
+      "duration_seconds": 38.32,
       "last_lines": [
-        "Ran 352 tests in 15.738s",
+        "Ran 794 tests in 38.131s",
         "",
         "OK"
       ]
@@ -26,9 +26,9 @@
     {
       "command": "python3 -m unittest tests.unit.test_s04_router",
       "exit_code": 0,
-      "duration_seconds": 0.16,
+      "duration_seconds": 0.14,
       "last_lines": [
-        "Ran 39 tests in 0.096s",
+        "Ran 39 tests in 0.075s",
         "",
         "OK"
       ]
@@ -36,9 +36,9 @@
     {
       "command": "python3 -m unittest tests.contract.test_s04_capability_contracts",
       "exit_code": 0,
-      "duration_seconds": 0.12,
+      "duration_seconds": 0.09,
       "last_lines": [
-        "Ran 12 tests in 0.042s",
+        "Ran 12 tests in 0.032s",
         "",
         "OK"
       ]
@@ -48,19 +48,19 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "5110667360875606442bea7a389e93f5d5fb411d"
+        "a3d4e1d3912f3375d91f0238c1404c85c2ad844f"
       ]
     },
     {
       "command": "git status --short",
       "exit_code": 0,
-      "duration_seconds": 0.0,
+      "duration_seconds": 0.01,
       "last_lines": [
-        " M evidence/S06/tests.json",
-        " M evidence/S06/unittest-verbose.log",
-        "?? scripts/clone_vendors.sh"
+        "?? evidence/S01/attempts/",
+        "?? evidence/S12/commands.json",
+        "?? evidence/S12/tests.json"
       ]
     }
   ],
-  "verbose_run_seconds": 0.19
+  "verbose_run_seconds": 0.17
 }

@@ -69,6 +69,6 @@ test_the_security_checklist_cannot_be_completed_by_automation (tests.recovery.te
 test_s14_ids_declared_mapped_implemented (tests.recovery.test_s14_release.S14_T07_Traceability.test_s14_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 64 tests in 1.587s
+Ran 64 tests in 1.595s
 
 OK

@@ -51,6 +51,6 @@ test_zero_runnable_for_every_goal_even_with_all_profiles (tests.contract.test_s0
 test_s04_ids_declared_mapped_implemented (tests.contract.test_s04_capability_contracts.S04_T08_Traceability.test_s04_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 51 tests in 0.129s
+Ran 51 tests in 0.111s
 
 OK

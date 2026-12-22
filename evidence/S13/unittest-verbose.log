@@ -89,6 +89,6 @@ test_the_stage_declaration_is_self_consistent (tests.performance.test_s13_benchm
 Runs today: docs/stages/S13/test_ids.json is what the lead merges into traceability. ... ok
 
 ----------------------------------------------------------------------
-Ran 75 tests in 7.158s
+Ran 75 tests in 7.778s
 
 OK

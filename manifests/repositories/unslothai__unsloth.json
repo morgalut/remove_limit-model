@@ -10,7 +10,7 @@
   "reasons": [
     {
       "code": "GIT_FAILED_TEST",
-      "detail": "git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer\nerror: 6768 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
+      "detail": "git fetch --prune exited 128: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 3436 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
     }
   ],
   "commit": null,
@@ -36,7 +36,7 @@
   "license_file_hashes": [],
   "patch_commit": null,
   "build_status": "not_tested",
-  "archived_at": "2026-12-22T12:02:00Z",
+  "archived_at": "2026-12-22T13:16:45Z",
   "auto_update": false,
   "executed_vendored_code": false,
   "signature": null,

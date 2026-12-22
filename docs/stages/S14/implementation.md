@@ -4,9 +4,12 @@ Stage: **S14 — Offline release, disaster recovery and maintenance**. Role: imp
 
 ## 1. Existing evidence
 
-- Base commit `9ea28e8`; the repository advanced to `429ba6a` during the round (parallel stage
-  agents). `429ba6a` is the commit recorded in `evidence/S14/commands.json`; this stage's change is in
-  the working tree and **not yet committed**.
+- Base commit `9ea28e8`; the repository advanced to `429ba6a` during the round and then to `a3d4e1d`
+  (parallel stage agents). `429ba6a` is the commit recorded in `evidence/S14/commands.json`, because
+  that is what `git rev-parse HEAD` returned while the evidence was generated. The stage lead has
+  since committed this stage's files in **`0270d67`** ("S09-S14: delta manager, fusion, optimizer,
+  benchmarks and release"); the only change still in the working tree is a correction to the test and
+  suite counts in this report after a 64th test was added.
 - No prerequisite gate exists for S01, S02, S12 or S13; S12 is not built at all. Delivered under
   ADR-009.
 - Evidence: `evidence/S14/commands.json`, `evidence/S14/tests.json`,
@@ -58,7 +61,7 @@ From `evidence/S14/commands.json` (Linux 6.8.0-138-generic, CPython 3.12.3, SQLi
 
 | Command | Exit |
 |---|---|
-| `python3 -m unittest discover -s tests -t .` | **0** (729 tests) |
+| `python3 -m unittest discover -s tests -t .` | **0** (794 tests, 1 skip — S12's traceability test, outside this stage) |
 | `python3 -m unittest tests.recovery.test_s14_release` | **0** (64 tests) |
 | `git rev-parse HEAD` / `git status --short` | 0 / 0 |
 
@@ -229,9 +232,8 @@ profile; licence and security checklist complete; no unsupported results claimed
 - **Release package — produced** (four of them, including a deterministic `.tar.gz` with a sidecar
   hash). **Signed manifest — not produced**; an HMAC-integrity-covered manifest is, and the
   difference is stated everywhere. **Test log — produced** (`evidence/S14/`, 63 tests, exit 0, plus
-  the repository-wide suite at 729 tests, exit 0). **Recovery runbook — produced**
+  the repository-wide suite at 794 tests, exit 0). **Recovery runbook — produced**
   (`docs/recovery/RUNBOOK.md`). **Documented limitations — produced**
   (`docs/recovery/LIMITATIONS.md`, 11 numbered limitations plus the measured table).
-- Not satisfied beyond the above: the change is uncommitted; no prerequisite gate exists and S12 does
-  not exist; and no project wheel or worker wheelhouse has ever been built, so no release has ever
+- Not satisfied beyond the above: no prerequisite gate exists and S12 does not exist; and no project wheel or worker wheelhouse has ever been built, so no release has ever
   contained the thing an operator would actually install.

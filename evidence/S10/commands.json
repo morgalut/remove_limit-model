@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S10",
   "round": 1,
-  "recorded_at": "2026-12-22T12:48:21Z",
+  "recorded_at": "2026-12-22T13:22:36Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,15 +10,15 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "429ba6ae5c62e09a88dc16c4fa2305d35067c0cb",
+  "repository_commit": "a3d4e1d3912f3375d91f0238c1404c85c2ad844f",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
       "exit_code": 0,
-      "duration_seconds": 71.47,
+      "duration_seconds": 40.93,
       "last_lines": [
-        "Ran 728 tests in 71.272s",
+        "Ran 794 tests in 40.692s",
         "",
         "OK"
       ]
@@ -26,9 +26,9 @@
     {
       "command": "python3 -m unittest tests.integration.test_s10_fusion",
       "exit_code": 0,
-      "duration_seconds": 1.76,
+      "duration_seconds": 1.79,
       "last_lines": [
-        "Ran 51 tests in 1.650s",
+        "Ran 51 tests in 1.655s",
         "",
         "OK"
       ]
@@ -38,19 +38,19 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "429ba6ae5c62e09a88dc16c4fa2305d35067c0cb"
+        "a3d4e1d3912f3375d91f0238c1404c85c2ad844f"
       ]
     },
     {
       "command": "git status --short",
       "exit_code": 0,
-      "duration_seconds": 0.0,
+      "duration_seconds": 0.01,
       "last_lines": [
-        "?? tests/unit/test_s09_delta.py",
-        "?? tests/unit/test_s11_optimizer.py",
-        "?? tests/unit/test_s12_sdk_cli.py"
+        "?? evidence/S01/attempts/",
+        "?? evidence/S12/commands.json",
+        "?? evidence/S12/tests.json"
       ]
     }
   ],
-  "verbose_run_seconds": 1.75
+  "verbose_run_seconds": 1.72
 }

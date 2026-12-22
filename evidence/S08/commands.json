@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S08",
   "round": 1,
-  "recorded_at": "2026-12-22T12:03:12Z",
+  "recorded_at": "2026-12-22T13:21:09Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,15 +10,15 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "c36873f5d992dcb1eabe2a0ec55c64d810077e64",
+  "repository_commit": "a3d4e1d3912f3375d91f0238c1404c85c2ad844f",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
       "exit_code": 0,
-      "duration_seconds": 19.69,
+      "duration_seconds": 41.71,
       "last_lines": [
-        "Ran 393 tests in 19.556s",
+        "Ran 794 tests in 41.513s",
         "",
         "OK"
       ]
@@ -26,9 +26,9 @@
     {
       "command": "python3 -m unittest tests.integration.test_s08_candidates",
       "exit_code": 0,
-      "duration_seconds": 3.71,
+      "duration_seconds": 4.23,
       "last_lines": [
-        "Ran 41 tests in 3.621s",
+        "Ran 41 tests in 4.127s",
         "",
         "OK"
       ]
@@ -38,7 +38,7 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "c36873f5d992dcb1eabe2a0ec55c64d810077e64"
+        "a3d4e1d3912f3375d91f0238c1404c85c2ad844f"
       ]
     },
     {
@@ -46,11 +46,11 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "?? src/llm_optimizer/infrastructure/adapters/",
-        "?? tests/integration/",
-        "?? worker-packages/"
+        "?? evidence/S01/attempts/",
+        "?? evidence/S12/commands.json",
+        "?? evidence/S12/tests.json"
       ]
     }
   ],
-  "verbose_run_seconds": 3.81
+  "verbose_run_seconds": 3.87
 }

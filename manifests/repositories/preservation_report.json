@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "stage": "S01",
-  "generated_at": "2026-12-22T12:11:00Z",
+  "generated_at": "2026-12-22T13:23:46Z",
   "run": {
-    "started_at": "2026-12-22T11:38:45Z",
-    "finished_at": "2026-12-22T12:11:00Z",
-    "free_bytes_before": 43242807296,
-    "free_bytes_after": 42078949376,
+    "started_at": "2026-12-22T13:02:58Z",
+    "finished_at": "2026-12-22T13:23:46Z",
+    "free_bytes_before": 41943515136,
+    "free_bytes_after": 50038820864,
     "disk_floor_bytes": 10737418240,
     "repos_attempted": [
       "p-e-w__heretic",
@@ -57,14 +57,14 @@
   },
   "catalog_size": 42,
   "counts": {
-    "READY": 17,
-    "INCOMPLETE_CLOSURE": 2,
-    "BLOCKED": 23
+    "READY": 12,
+    "INCOMPLETE_CLOSURE": 1,
+    "BLOCKED": 29
   },
   "totals_bytes": {
-    "bundles": 383693549,
-    "mirrors": 394345848,
-    "working_copies_apparent": 253445166
+    "bundles": 201696469,
+    "mirrors": 203622509,
+    "working_copies_apparent": 182966795
   },
   "repositories": [
     {
@@ -318,7 +318,7 @@
       "reasons": [
         {
           "code": "GIT_FAILED_TEST",
-          "detail": "git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer\nerror: 2523 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
+          "detail": "git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer\nerror: 3999 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
         }
       ],
       "manifest": "manifests/repositories/transformerlensorg__transformerlens.json",
@@ -342,7 +342,7 @@
       "reasons": [
         {
           "code": "GIT_FAILED_TEST",
-          "detail": "git fetch --prune exited 128: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 2395 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
+          "detail": "git fetch --prune exited 128: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 1566 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
         }
       ],
       "manifest": "manifests/repositories/zjunlp__easyedit.json",
@@ -366,7 +366,7 @@
       "reasons": [
         {
           "code": "GIT_FAILED_TEST",
-          "detail": "git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer\nerror: 6768 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
+          "detail": "git fetch --prune exited 128: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 3436 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
         }
       ],
       "manifest": "manifests/repositories/unslothai__unsloth.json",
@@ -375,143 +375,53 @@
     {
       "repo_id": "huggingface__trl",
       "track": "preferred",
-      "status": "READY",
-      "commit": "1ade777e247ab3b639432d0dbea9dd7afd0504d2",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/huggingface/trl.git",
-      "refs_count": 717,
-      "bundle_sha256": "df9607e383b598235f2f74ea14292e6327d993b7cc5569554f945c454a9009cf",
-      "bundle_size_bytes": 60754257,
-      "mirror_size_bytes": 62735935,
-      "working_copy_size_bytes": 12365551,
+      "status": "BLOCKED",
+      "commit": null,
+      "default_branch": null,
+      "resolved_url": null,
+      "refs_count": null,
+      "bundle_sha256": null,
+      "bundle_size_bytes": null,
+      "mirror_size_bytes": null,
+      "working_copy_size_bytes": null,
       "lfs_pointer_count": 0,
       "submodule_count": 0,
-      "license_files": 1,
-      "reasons": [],
+      "license_files": 0,
+      "reasons": [
+        {
+          "code": "INTEGRITY_ERROR",
+          "detail": "huggingface__trl: working copy HEAD differs from pinned commit"
+        }
+      ],
       "manifest": "manifests/repositories/huggingface__trl.json",
-      "verification_failed": false
+      "verification_failed": true
     },
     {
       "repo_id": "huggingface__peft",
       "track": "preferred",
-      "status": "READY",
-      "commit": "a4c7e2c9a77204c0af98ba1d8f396f2ac50a7dd9",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/huggingface/peft.git",
-      "refs_count": 89,
-      "bundle_sha256": "1b843d25a2ee2706d64be6994ecfa8691a61bf58aa802db68bebaf7da73c994d",
-      "bundle_size_bytes": 37673335,
-      "mirror_size_bytes": 38419215,
-      "working_copy_size_bytes": 26889099,
+      "status": "BLOCKED",
+      "commit": null,
+      "default_branch": null,
+      "resolved_url": null,
+      "refs_count": null,
+      "bundle_sha256": null,
+      "bundle_size_bytes": null,
+      "mirror_size_bytes": null,
+      "working_copy_size_bytes": null,
       "lfs_pointer_count": 0,
       "submodule_count": 0,
-      "license_files": 1,
-      "reasons": [],
+      "license_files": 0,
+      "reasons": [
+        {
+          "code": "INTEGRITY_ERROR",
+          "detail": "huggingface__peft: working copy HEAD differs from pinned commit"
+        }
+      ],
       "manifest": "manifests/repositories/huggingface__peft.json",
-      "verification_failed": false
+      "verification_failed": true
     },
     {
       "repo_id": "axolotl-ai-cloud__axolotl",
-      "track": "research",
-      "status": "READY",
-      "commit": "223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/axolotl-ai-cloud/axolotl.git",
-      "refs_count": 443,
-      "bundle_sha256": "07d860d7c21ca483a3fc13e5d82e99839fdbbf0503d574d63f749f93b8685772",
-      "bundle_size_bytes": 84140429,
-      "mirror_size_bytes": 87337828,
-      "working_copy_size_bytes": 21751963,
-      "lfs_pointer_count": 0,
-      "submodule_count": 0,
-      "license_files": 9,
-      "reasons": [],
-      "manifest": "manifests/repositories/axolotl-ai-cloud__axolotl.json",
-      "verification_failed": false
-    },
-    {
-      "repo_id": "hiyouga__llamafactory",
-      "track": "research",
-      "status": "READY",
-      "commit": "6f0ec85c4aca070985c00aaf9f4984f6d84bc759",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/hiyouga/LlamaFactory.git",
-      "refs_count": 40,
-      "bundle_sha256": "706fabe2c8425790b73209b4bb424bb8ec6ce5e0bb03d0bfc31b2772ab61c26f",
-      "bundle_size_bytes": 15536482,
-      "mirror_size_bytes": 16507469,
-      "working_copy_size_bytes": 14248834,
-      "lfs_pointer_count": 0,
-      "submodule_count": 0,
-      "license_files": 1,
-      "reasons": [],
-      "manifest": "manifests/repositories/hiyouga__llamafactory.json",
-      "verification_failed": false
-    },
-    {
-      "repo_id": "openrlhf__openrlhf",
-      "track": "research",
-      "status": "READY",
-      "commit": "69686e5d108af8dfa7f8bcdbd9b5f741b1591a71",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/OpenRLHF/OpenRLHF.git",
-      "refs_count": 197,
-      "bundle_sha256": "e480d983796009df5d47a901d7b856e080029b0715f0faf82a6a4ca6df8e926d",
-      "bundle_size_bytes": 5031939,
-      "mirror_size_bytes": 5604912,
-      "working_copy_size_bytes": 1163854,
-      "lfs_pointer_count": 0,
-      "submodule_count": 0,
-      "license_files": 1,
-      "reasons": [],
-      "manifest": "manifests/repositories/openrlhf__openrlhf.json",
-      "verification_failed": false
-    },
-    {
-      "repo_id": "verl-project__verl",
-      "track": "research",
-      "status": "INCOMPLETE_CLOSURE",
-      "commit": "eb5e6920883b9936ad2eaacc03b95feb47e3ab5d",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/verl-project/verl.git",
-      "refs_count": 38,
-      "bundle_sha256": "09b57b56fcc6b73504fadba42700a15670d4cec77599a1b74b2cf0417fa1f62a",
-      "bundle_size_bytes": 42155606,
-      "mirror_size_bytes": 43766311,
-      "working_copy_size_bytes": 18862684,
-      "lfs_pointer_count": 0,
-      "submodule_count": 1,
-      "license_files": 2,
-      "reasons": [
-        {
-          "code": "SUBMODULES_NOT_MIRRORED",
-          "detail": "1 submodule(s) recorded but not fetched/mirrored"
-        }
-      ],
-      "manifest": "manifests/repositories/verl-project__verl.json",
-      "verification_failed": false
-    },
-    {
-      "repo_id": "arcee-ai__mergekit",
-      "track": "preferred",
-      "status": "READY",
-      "commit": "add55c029182bbbc6f45b8867eee160ff0195bfe",
-      "default_branch": "main",
-      "resolved_url": "https://github.com/arcee-ai/mergekit.git",
-      "refs_count": 32,
-      "bundle_sha256": "1187557ceb2478f4ff4c30433aa2bd772d072296497e1040009d5efd54f528de",
-      "bundle_size_bytes": 1492433,
-      "mirror_size_bytes": 1664536,
-      "working_copy_size_bytes": 1074764,
-      "lfs_pointer_count": 0,
-      "submodule_count": 0,
-      "license_files": 1,
-      "reasons": [],
-      "manifest": "manifests/repositories/arcee-ai__mergekit.json",
-      "verification_failed": false
-    },
-    {
-      "repo_id": "tanganke__fusion_bench",
       "track": "research",
       "status": "BLOCKED",
       "commit": null,
@@ -527,10 +437,125 @@
       "license_files": 0,
       "reasons": [
         {
-          "code": "GIT_FAILED_TEST",
-          "detail": "git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer\nerror: 36357 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
+          "code": "INTEGRITY_ERROR",
+          "detail": "axolotl-ai-cloud__axolotl: working copy HEAD differs from pinned commit"
         }
       ],
+      "manifest": "manifests/repositories/axolotl-ai-cloud__axolotl.json",
+      "verification_failed": true
+    },
+    {
+      "repo_id": "hiyouga__llamafactory",
+      "track": "research",
+      "status": "BLOCKED",
+      "commit": null,
+      "default_branch": null,
+      "resolved_url": null,
+      "refs_count": null,
+      "bundle_sha256": null,
+      "bundle_size_bytes": null,
+      "mirror_size_bytes": null,
+      "working_copy_size_bytes": null,
+      "lfs_pointer_count": 0,
+      "submodule_count": 0,
+      "license_files": 0,
+      "reasons": [
+        {
+          "code": "INTEGRITY_ERROR",
+          "detail": "hiyouga__llamafactory: working copy HEAD differs from pinned commit"
+        }
+      ],
+      "manifest": "manifests/repositories/hiyouga__llamafactory.json",
+      "verification_failed": true
+    },
+    {
+      "repo_id": "openrlhf__openrlhf",
+      "track": "research",
+      "status": "BLOCKED",
+      "commit": null,
+      "default_branch": null,
+      "resolved_url": null,
+      "refs_count": null,
+      "bundle_sha256": null,
+      "bundle_size_bytes": null,
+      "mirror_size_bytes": null,
+      "working_copy_size_bytes": null,
+      "lfs_pointer_count": 0,
+      "submodule_count": 0,
+      "license_files": 0,
+      "reasons": [
+        {
+          "code": "INTEGRITY_ERROR",
+          "detail": "openrlhf__openrlhf: working copy HEAD differs from pinned commit"
+        }
+      ],
+      "manifest": "manifests/repositories/openrlhf__openrlhf.json",
+      "verification_failed": true
+    },
+    {
+      "repo_id": "verl-project__verl",
+      "track": "research",
+      "status": "BLOCKED",
+      "commit": null,
+      "default_branch": null,
+      "resolved_url": null,
+      "refs_count": null,
+      "bundle_sha256": null,
+      "bundle_size_bytes": null,
+      "mirror_size_bytes": null,
+      "working_copy_size_bytes": null,
+      "lfs_pointer_count": 0,
+      "submodule_count": 0,
+      "license_files": 0,
+      "reasons": [
+        {
+          "code": "INTEGRITY_ERROR",
+          "detail": "verl-project__verl: working copy HEAD differs from pinned commit"
+        }
+      ],
+      "manifest": "manifests/repositories/verl-project__verl.json",
+      "verification_failed": true
+    },
+    {
+      "repo_id": "arcee-ai__mergekit",
+      "track": "preferred",
+      "status": "BLOCKED",
+      "commit": null,
+      "default_branch": null,
+      "resolved_url": null,
+      "refs_count": null,
+      "bundle_sha256": null,
+      "bundle_size_bytes": null,
+      "mirror_size_bytes": null,
+      "working_copy_size_bytes": null,
+      "lfs_pointer_count": 0,
+      "submodule_count": 0,
+      "license_files": 0,
+      "reasons": [
+        {
+          "code": "INTEGRITY_ERROR",
+          "detail": "arcee-ai__mergekit: working copy HEAD differs from pinned commit"
+        }
+      ],
+      "manifest": "manifests/repositories/arcee-ai__mergekit.json",
+      "verification_failed": true
+    },
+    {
+      "repo_id": "tanganke__fusion_bench",
+      "track": "research",
+      "status": "READY",
+      "commit": "3e73e9323b5707021f4be36f509a04890ff665f5",
+      "default_branch": "main",
+      "resolved_url": "https://github.com/tanganke/fusion_bench.git",
+      "refs_count": 70,
+      "bundle_sha256": "b85361b4e79467c33b4b7368d89ef7ca515790b180e03a6ce4cb92c9a43dabc5",
+      "bundle_size_bytes": 64787401,
+      "mirror_size_bytes": 65312867,
+      "working_copy_size_bytes": 25878378,
+      "lfs_pointer_count": 0,
+      "submodule_count": 0,
+      "license_files": 2,
+      "reasons": [],
       "manifest": "manifests/repositories/tanganke__fusion_bench.json",
       "verification_failed": false
     },

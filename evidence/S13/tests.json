@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage_id": "S13",
   "round": 1,
-  "recorded_at": "2026-12-22T12:49:28Z",
+  "recorded_at": "2026-12-22T13:24:28Z",
   "runner": "python3 -m unittest -v tests.performance.test_s13_benchmarks",
   "exit_code": 0,
   "totals": {
     "ran": 75,
-    "seconds": 7.158,
+    "seconds": 7.778,
     "attributed_to_acceptance_ids": 75,
     "failed": 0,
     "skipped": 0

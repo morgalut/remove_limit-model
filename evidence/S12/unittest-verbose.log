@@ -63,43 +63,13 @@ test_the_api_package_imports_nothing_heavy (tests.unit.test_s12_sdk_cli.S12_T09_
 test_declared_ids_are_implemented (tests.unit.test_s12_sdk_cli.S12_T10_Traceability.test_declared_ids_are_implemented) ... ok
 test_requirement_ids_exist_in_traceability (tests.unit.test_s12_sdk_cli.S12_T10_Traceability.test_requirement_ids_exist_in_traceability) ... ok
 test_traceability_matrix_agrees_once_the_lead_has_merged (tests.unit.test_s12_sdk_cli.S12_T10_Traceability.test_traceability_matrix_agrees_once_the_lead_has_merged)
-Skips until the stage lead merges the S12 block; asserts the invariant afterwards. ... skipped 'configs/requirements/traceability.json has no s12_tests block yet; the stage lead merges docs/stages/S12/test_ids.json'
+Skips until the stage lead merges the S12 block; asserts the invariant afterwards. ... ok
 test_no_gate_file_is_written_by_this_stage (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_no_gate_file_is_written_by_this_stage) ... ok
 test_scope_paths_exist (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_scope_paths_exist) ... ok
 test_the_operator_cli_doc_lists_exactly_the_implemented_commands (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_the_operator_cli_doc_lists_exactly_the_implemented_commands) ... ok
 test_the_operator_exit_code_table_matches_the_code (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_the_operator_exit_code_table_matches_the_code) ... ok
-test_all_schemas_use_supported_keywords (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_all_schemas_use_supported_keywords) ... ok
-test_artifact_ref_invariants (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_artifact_ref_invariants) ... ok
-test_capability_example_from_spec_validates (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_capability_example_from_spec_validates) ... ok
-test_job_good_and_bad (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_job_good_and_bad) ... ok
-test_result_outputs_must_be_in_staging (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_result_outputs_must_be_in_staging) ... ok
-test_unsupported_keyword_raises (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_unsupported_keyword_raises) ... ok
-test_work_order_and_gate_documents_validate (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_work_order_and_gate_documents_validate) ... ok
-test_every_requirement_has_test_ids (tests.unit.test_s00_bootstrap.S00_T02_Traceability.test_every_requirement_has_test_ids) ... ok
-test_every_s00_test_id_is_implemented_and_mapped (tests.unit.test_s00_bootstrap.S00_T02_Traceability.test_every_s00_test_id_is_implemented_and_mapped) ... ok
-test_cli_commands_under_guard (tests.unit.test_s00_bootstrap.S00_T03_NoNetworkDryRun.test_cli_commands_under_guard) ... 7 item(s) blocked: gpu_workloads, worker_packages, capability_execution, archive_only_repositories, capability_verification, promotion, stage_prerequisites — each with its cause and remedy under .blocked
-ok
-test_guard_blocks (tests.unit.test_s00_bootstrap.S00_T03_NoNetworkDryRun.test_guard_blocks) ... ok
-test_runtime_import_in_clean_interpreter (tests.unit.test_s00_bootstrap.S00_T04_CoreIsolation.test_runtime_import_in_clean_interpreter) ... ok
-test_static_imports (tests.unit.test_s00_bootstrap.S00_T04_CoreIsolation.test_static_imports) ... ok
-test_catalog (tests.unit.test_s00_bootstrap.S00_T05_Catalog.test_catalog) ... ok
-test_duplicate_rejected (tests.unit.test_s00_bootstrap.S00_T05_Catalog.test_duplicate_rejected) ... ok
-test_archive_only_cannot_be_executable (tests.unit.test_s00_bootstrap.S00_T06_ArchiveOnly.test_archive_only_cannot_be_executable) ... ok
-test_catalog_archive_only_entries (tests.unit.test_s00_bootstrap.S00_T06_ArchiveOnly.test_catalog_archive_only_entries) ... ok
-test_executable_requires_license_approval (tests.unit.test_s00_bootstrap.S00_T06_ArchiveOnly.test_executable_requires_license_approval) ... ok
-test_policy_valid_and_relaxations_rejected (tests.unit.test_s00_bootstrap.S00_T07_PolicyFloor.test_policy_valid_and_relaxations_rejected) ... ok
-test_cross_process_stable (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_cross_process_stable) ... ok
-test_idempotency_key_excludes_trial_id (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_idempotency_key_excludes_trial_id) ... ok
-test_key_order_irrelevant_list_order_relevant (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_key_order_irrelevant_list_order_relevant) ... ok
-test_nan_rejected (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_nan_rejected) ... ok
-test_gate (tests.unit.test_s00_bootstrap.S00_T09_GateSemantics.test_gate) ... ok
-test_stage_status_cli_blocks_without_pass (tests.unit.test_s00_bootstrap.S00_T09_GateSemantics.test_stage_status_cli_blocks_without_pass) ... ok
-test_bad_schema_name_is_usage_error (tests.unit.test_s00_bootstrap.S00_T10_CliHelp.test_bad_schema_name_is_usage_error) ... error: unknown schema 'nope'
-ok
-test_help (tests.unit.test_s00_bootstrap.S00_T10_CliHelp.test_help) ... ok
-test_registered_equals_implemented (tests.unit.test_s00_bootstrap.S00_T10_CliHelp.test_registered_equals_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 93 tests in 7.579s
+Ran 65 tests in 9.376s
 
-OK (skipped=1)
+OK

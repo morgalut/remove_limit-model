@@ -44,6 +44,6 @@ Core may *mention* the worker package in prose; it may never import or add it to
 test_s08_ids_declared_mapped_implemented (tests.integration.test_s08_candidates.S08_T06_Traceability.test_s08_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 3.713s
+Ran 41 tests in 3.786s
 
 OK

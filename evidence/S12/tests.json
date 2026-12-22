@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "stage_id": "S12",
+  "round": 1,
+  "recorded_at": "2026-12-22T13:23:30Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s12_sdk_cli",
+  "exit_code": 0,
+  "totals": {
+    "ran": 65,
+    "seconds": 9.376,
+    "attributed_to_acceptance_ids": 65,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S12-T01",
+      "description": "The exit-reason set is closed, stable and operator-readable: codes are unique, never shell-reserved, round-trip through by_code, map only to the pinned worker ReasonCode taxonomy, and `llmopt contract` publishes exactly the same table",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T01_ExitReasonContract.test_codes_are_unique_and_not_shell_reserved",
+        "S12_T01_ExitReasonContract.test_contract_command_publishes_the_same_table",
+        "S12_T01_ExitReasonContract.test_every_code_round_trips_and_is_documented",
+        "S12_T01_ExitReasonContract.test_outcome_exit_code_is_the_only_source_of_the_status",
+        "S12_T01_ExitReasonContract.test_reason_codes_come_from_the_worker_taxonomy_only",
+        "S12_T01_ExitReasonContract.test_unmapped_reasons_are_exactly_the_documented_ones"
+      ]
+    },
+    {
+      "id": "S12-T02",
+      "description": "Every advertised command exists, its help renders, and no invocation of any command produces a traceback, a usage error or an undocumented exit code; the parser and IMPLEMENTED_COMMANDS agree and cover every command the spec names",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T02_AdvertisedCommands.test_every_command_has_examples_and_help",
+        "S12_T02_AdvertisedCommands.test_no_command_is_a_stub",
+        "S12_T02_AdvertisedCommands.test_registered_equals_implemented",
+        "S12_T02_AdvertisedCommands.test_spec_mandated_commands_are_all_present",
+        "S12_T02_AdvertisedCommands.test_top_level_help_lists_the_exit_code_contract",
+        "S12_T02_AdvertisedCommands.test_unknown_command_and_unknown_option_are_usage_errors"
+      ]
+    },
+    {
+      "id": "S12-T03",
+      "description": "Every example printed in help is executed against a real workspace and parses, so help can never describe an interface that does not exist",
+      "status": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T03_HelpExamplesMatchImplementation.test_cli_tour_executes_every_documented_example",
+        "S12_T03_HelpExamplesMatchImplementation.test_every_example_invokes_llmopt_and_a_registered_command",
+        "S12_T03_HelpExamplesMatchImplementation.test_examples_only_use_placeholders_the_tour_substitutes",
+        "S12_T03_HelpExamplesMatchImplementation.test_plan_and_explain_example_runs_offline"
+      ]
+    },
+    {
+      "id": "S12-T04",
+      "description": "The local SDK smoke succeeds end to end offline (doctor, plan, dry run, register, status, report, promote refusal, rollback), every SDK method returns an Outcome rather than raising, and the CLI reaches the same conclusion as the SDK",
+      "status": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T04_LocalSdkSmoke.test_cli_is_a_thin_renderer_over_the_sdk",
+        "S12_T04_LocalSdkSmoke.test_every_sdk_command_returns_an_outcome_not_an_exception",
+        "S12_T04_LocalSdkSmoke.test_sdk_smoke_example_succeeds",
+        "S12_T04_LocalSdkSmoke.test_sdk_walk_in_process"
+      ]
+    },
+    {
+      "id": "S12-T05",
+      "description": "Every exit reason is reachable from a real invocation and carries an actionable message, cause or remedy: usage, invalid config, unsupported and ambiguous goals, safeguard-removal refusal, blocked licence, missing offline dependency, not found, nothing runnable, worker failure, OOM and integrity",
+      "status": "PASS",
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T05_ActionableExitReasons.test_failed_when_the_worker_exits_non_zero",
+        "S12_T05_ActionableExitReasons.test_integrity_error_when_the_stored_bytes_moved",
+        "S12_T05_ActionableExitReasons.test_invalid_config_from_broken_json_and_a_forged_decision",
+        "S12_T05_ActionableExitReasons.test_license_blocked_when_every_method_waits_on_a_licence_decision",
+        "S12_T05_ActionableExitReasons.test_not_found_for_an_absent_registry_pointer_and_artifact",
+        "S12_T05_ActionableExitReasons.test_nothing_runnable_when_no_capability_contract_exists",
+        "S12_T05_ActionableExitReasons.test_offline_missing_dep_when_a_routable_method_has_no_wheel",
+        "S12_T05_ActionableExitReasons.test_ok",
+        "S12_T05_ActionableExitReasons.test_oom_is_reported_as_transient",
+        "S12_T05_ActionableExitReasons.test_policy_refused_for_safeguard_removal_and_a_missing_safety_protocol",
+        "S12_T05_ActionableExitReasons.test_text_mode_sends_refusals_to_stderr",
+        "S12_T05_ActionableExitReasons.test_the_cli_prints_one_json_object_for_a_refusal",
+        "S12_T05_ActionableExitReasons.test_unsupported_objective_for_unknown_and_ambiguous_goals",
+        "S12_T05_ActionableExitReasons.test_usage_from_a_missing_goal_and_a_reasonless_rollback"
+      ]
+    },
+    {
+      "id": "S12-T06",
+      "description": "Cancellation (SIGTERM and SIGINT) and timeout tear down the worker's process group, exit with CANCELLED or TIMEOUT, leave no orphan, restore the signal handlers, and a dry run starts no process at all",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T06_CancellationAndTeardown.test_a_dry_run_starts_no_process_at_all",
+        "S12_T06_CancellationAndTeardown.test_sigint_cancels_the_same_way",
+        "S12_T06_CancellationAndTeardown.test_signal_handlers_are_restored_after_a_run",
+        "S12_T06_CancellationAndTeardown.test_sigterm_cancels_with_the_cancelled_reason_and_no_orphans",
+        "S12_T06_CancellationAndTeardown.test_timeout_tears_the_group_down_and_is_transient"
+      ]
+    },
+    {
+      "id": "S12-T07",
+      "description": "A rendered report always carries lineage, skipped/blocked reasons, evaluation and host/memory evidence, validates against schemas/report.json, names the cause of every absent section, and refuses a forged gate decision",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T07_ReportEvidence.test_a_full_report_carries_real_lineage_eval_and_memory_evidence",
+        "S12_T07_ReportEvidence.test_a_gate_decision_cannot_be_laundered_through_a_report",
+        "S12_T07_ReportEvidence.test_a_report_on_a_fresh_checkout_names_every_absence",
+        "S12_T07_ReportEvidence.test_schema_requires_every_mandatory_section",
+        "S12_T07_ReportEvidence.test_text_rendering_shows_the_same_facts_as_the_json",
+        "S12_T07_ReportEvidence.test_the_cli_report_validates_against_the_shipped_schema"
+      ]
+    },
+    {
+      "id": "S12-T08",
+      "description": "Promotion requires a PASS gate decision plus an approval bound to its digest: it refuses a missing decision, an unbound approval, an unauthorized role, self-approval by the evaluator and a decision for another candidate; a fully approved promotion succeeds and rollback undoes it without deleting anything",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T08_PromotionIsRefusable.test_a_decision_for_another_candidate_cannot_be_reused",
+        "S12_T08_PromotionIsRefusable.test_a_fully_approved_promotion_succeeds_and_rollback_undoes_it",
+        "S12_T08_PromotionIsRefusable.test_can_promote_agrees_with_the_command",
+        "S12_T08_PromotionIsRefusable.test_promote_never_creates_an_approval",
+        "S12_T08_PromotionIsRefusable.test_promote_refuses_each_broken_precondition_with_its_own_cause",
+        "S12_T08_PromotionIsRefusable.test_rollback_refuses_a_target_that_was_never_active",
+        "S12_T08_PromotionIsRefusable.test_shipped_policy_cannot_reach_pass_so_promote_refuses"
+      ]
+    },
+    {
+      "id": "S12-T09",
+      "description": "The SDK and CLI run with sockets disabled, import no heavy or vendored library, contain no installer or fetch call, and doctor reports blocked work (no GPU, no wheelhouse, pending licences, unapproved safety margin) without fetching and without failing",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T09_OfflineAndPurity.test_archive_only_capabilities_are_never_runnable",
+        "S12_T09_OfflineAndPurity.test_doctor_fails_when_an_invariant_is_broken",
+        "S12_T09_OfflineAndPurity.test_doctor_reports_blocked_work_without_fetching_and_without_failing",
+        "S12_T09_OfflineAndPurity.test_every_command_runs_with_sockets_disabled",
+        "S12_T09_OfflineAndPurity.test_no_scope_file_mentions_an_installer_or_a_fetch",
+        "S12_T09_OfflineAndPurity.test_the_api_package_imports_nothing_heavy"
+      ]
+    },
+    {
+      "id": "S12-T10",
+      "description": "Every declared S12 acceptance id is implemented and every requirement it maps to exists in traceability.json",
+      "status": "PASS",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T10_Traceability.test_declared_ids_are_implemented",
+        "S12_T10_Traceability.test_requirement_ids_exist_in_traceability",
+        "S12_T10_Traceability.test_traceability_matrix_agrees_once_the_lead_has_merged"
+      ]
+    },
+    {
+      "id": "S12-T11",
+      "description": "The stage's scope paths exist and the operator documentation matches the shipped exit-code table and command list",
+      "status": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S12_T11_ScopeAndDocs.test_no_gate_file_is_written_by_this_stage",
+        "S12_T11_ScopeAndDocs.test_scope_paths_exist",
+        "S12_T11_ScopeAndDocs.test_the_operator_cli_doc_lists_exactly_the_implemented_commands",
+        "S12_T11_ScopeAndDocs.test_the_operator_exit_code_table_matches_the_code"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S12/unittest-verbose.log"
+}

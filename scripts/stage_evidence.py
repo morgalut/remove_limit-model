@@ -52,21 +52,49 @@ def class_to_id(stage: str) -> dict[str, str]:
     return mapping
 
 
+#: unittest -v writes "<status>" after "... " — on the test's own line, or, when the test METHOD has
+#: a docstring, after the docstring on a following line. Reading only the first line and assuming
+#: "ok" silently records a failure or a skip as a pass, so the status is never assumed here.
+_STATUS = re.compile(r"\.\.\. (ok|FAIL|ERROR|skipped.*|expected failure|unexpected success)\s*$")
+
+
+def _classify(status: str) -> str:
+    if status == "ok" or status == "expected failure":
+        return "passed"
+    if status in {"FAIL", "ERROR", "unexpected success"}:
+        return "failed"
+    if status.startswith("skipped"):
+        return "skipped"
+    raise SystemExit(f"error: unrecognised unittest status {status!r}; refusing to guess")
+
+
 def parse_verbose(raw: str, mapping: dict[str, str]) -> tuple[dict[str, dict], list[str]]:
     per: dict[str, dict] = {}
     unattributed: list[str] = []
-    for line in raw.splitlines():
+    lines = raw.splitlines()
+    for index, line in enumerate(lines):
         m = re.match(r"^(\w+) \(([\w.]+)\.(\w+)\.\w+\)", line)
         if not m:
             continue
-        parts = line.rsplit("... ", 1)
-        status = parts[1].strip() if len(parts) > 1 else "ok"
+        found = _STATUS.search(line)
+        if found is None:
+            # The status is on a later line, after this method's docstring. Scan forward until a
+            # status appears, stopping at the next test so statuses can never be mis-assigned.
+            for ahead in lines[index + 1:]:
+                if re.match(r"^(\w+) \(([\w.]+)\.(\w+)\.\w+\)", ahead):
+                    break
+                found = _STATUS.search(ahead)
+                if found:
+                    break
+        if found is None:
+            raise SystemExit(f"error: no status found for {m.group(3)}.{m.group(1)}; "
+                             f"refusing to record it as a pass")
         tid = mapping.get(m.group(3))
         if tid is None:
             unattributed.append(f"{m.group(3)}.{m.group(1)}")
             continue
         entry = per.setdefault(tid, {"passed": 0, "failed": 0, "skipped": 0, "tests": []})
-        entry[{"ok": "passed", "FAIL": "failed", "ERROR": "failed"}.get(status, "skipped")] += 1
+        entry[_classify(found.group(1).strip())] += 1
         entry["tests"].append(f"{m.group(3)}.{m.group(1)}")
     return per, unattributed
 

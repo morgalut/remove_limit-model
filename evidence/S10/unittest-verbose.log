@@ -53,6 +53,6 @@ test_promotion_requires_confirmation_and_a_bound_approval (tests.integration.tes
 test_the_report_carries_lineage_settings_evidence_and_rollback (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_the_report_carries_lineage_settings_evidence_and_rollback) ... ok
 
 ----------------------------------------------------------------------
-Ran 51 tests in 1.647s
+Ran 51 tests in 1.605s
 
 OK

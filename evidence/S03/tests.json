@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage_id": "S03",
   "round": 1,
-  "recorded_at": "2026-12-22T08:38:01Z",
+  "recorded_at": "2026-12-22T13:16:47Z",
   "runner": "python3 -m unittest -v tests.unit.test_s03_cas_registry tests.concurrency.test_s03_registry_concurrency tests.recovery.test_s03_recovery",
   "exit_code": 0,
   "totals": {
     "ran": 66,
-    "seconds": 3.239,
+    "seconds": 3.085,
     "attributed_to_acceptance_ids": 66,
     "failed": 0,
     "skipped": 0

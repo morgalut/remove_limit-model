@@ -55,6 +55,6 @@ test_cache_classes_cover_the_spec_table (tests.concurrency.test_s05_singleflight
 test_scope_paths_exist (tests.concurrency.test_s05_singleflight.S05_T07_TraceabilityScope.test_scope_paths_exist) ... ok
 
 ----------------------------------------------------------------------
-Ran 50 tests in 1.336s
+Ran 50 tests in 1.266s
 
 OK

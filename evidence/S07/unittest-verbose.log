@@ -54,6 +54,6 @@ test_shipped_policy_is_not_relaxed_and_validates (tests.unit.test_s07_evaluation
 test_s07_ids_declared_mapped_implemented (tests.unit.test_s07_evaluation_gate.S07_T06_Traceability.test_s07_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 51 tests in 2.005s
+Ran 51 tests in 2.109s
 
 OK

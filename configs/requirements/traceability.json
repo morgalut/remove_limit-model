@@ -69,7 +69,10 @@
         "S10-T07",
         "S11-T09",
         "S13-T03",
-        "S13-T04"
+        "S13-T04",
+        "S12-T04",
+        "S12-T07",
+        "S12-T08"
       ]
     },
     {
@@ -95,7 +98,8 @@
         "S01-T05",
         "S02-T04",
         "S13-T09",
-        "S14-T02"
+        "S14-T02",
+        "S12-T09"
       ]
     },
     {
@@ -115,7 +119,8 @@
         "S11-T05",
         "S13-T08",
         "S14-T03",
-        "S14-T06"
+        "S14-T06",
+        "S12-T08"
       ]
     },
     {
@@ -135,7 +140,8 @@
         "S09-T07",
         "S11-T10",
         "S13-T10",
-        "S14-T07"
+        "S14-T07",
+        "S12-T10"
       ]
     },
     {
@@ -149,7 +155,8 @@
         "S09-T06",
         "S11-T09",
         "S13-T09",
-        "S14-T01"
+        "S14-T01",
+        "S12-T07"
       ]
     },
     {
@@ -198,7 +205,8 @@
         "S11-T07",
         "S13-T01",
         "S13-T02",
-        "S13-T09"
+        "S13-T09",
+        "S12-T06"
       ]
     },
     {
@@ -272,7 +280,8 @@
         "S03-T05",
         "S03-T06",
         "S14-T02",
-        "S14-T03"
+        "S14-T03",
+        "S12-T08"
       ]
     },
     {
@@ -280,7 +289,12 @@
       "text": "CLI help works and advertises only implemented commands",
       "spec_section": "16",
       "test_ids": [
-        "S00-T10"
+        "S00-T10",
+        "S12-T01",
+        "S12-T02",
+        "S12-T03",
+        "S12-T05",
+        "S12-T11"
       ]
     }
   ],
@@ -393,6 +407,19 @@
     "S11-T08": "A run is reconstructable from persisted state: the state round-trips through canonical JSON without loss, a run crashed after two trials resumes to the identical decision digest without re-running a completed trial, a state from a different config is refused, and a reservation persisted mid-trial still blocks an overspending resume",
     "S11-T09": "The experiment report is the gate artifact: it validates against schemas/experiment_report.json, lists completed, pruned, failed and skipped trials each with reasons, metrics, budget and resource usage, pins the policy and decision digests, the shipped configs/optimization config loads and validates, the schema refuses a relaxed config, and pruning stricter than the gate is refused",
     "S11-T10": "Declared acceptance ids match the class markers in the suite, requirement mappings use existing requirement ids, configs/requirements/traceability.json carries the s11_tests block (merged by the lead), the stage imports no heavy or third-party module, and every scope path exists"
+  },
+  "s12_tests": {
+    "S12-T01": "The exit-reason set is closed, stable and operator-readable: codes are unique, never shell-reserved, round-trip through by_code, map only to the pinned worker ReasonCode taxonomy, and `llmopt contract` publishes exactly the same table",
+    "S12-T02": "Every advertised command exists, its help renders, and no invocation of any command produces a traceback, a usage error or an undocumented exit code; the parser and IMPLEMENTED_COMMANDS agree and cover every command the spec names",
+    "S12-T03": "Every example printed in help is executed against a real workspace and parses, so help can never describe an interface that does not exist",
+    "S12-T04": "The local SDK smoke succeeds end to end offline (doctor, plan, dry run, register, status, report, promote refusal, rollback), every SDK method returns an Outcome rather than raising, and the CLI reaches the same conclusion as the SDK",
+    "S12-T05": "Every exit reason is reachable from a real invocation and carries an actionable message, cause or remedy: usage, invalid config, unsupported and ambiguous goals, safeguard-removal refusal, blocked licence, missing offline dependency, not found, nothing runnable, worker failure, OOM and integrity",
+    "S12-T06": "Cancellation (SIGTERM and SIGINT) and timeout tear down the worker's process group, exit with CANCELLED or TIMEOUT, leave no orphan, restore the signal handlers, and a dry run starts no process at all",
+    "S12-T07": "A rendered report always carries lineage, skipped/blocked reasons, evaluation and host/memory evidence, validates against schemas/report.json, names the cause of every absent section, and refuses a forged gate decision",
+    "S12-T08": "Promotion requires a PASS gate decision plus an approval bound to its digest: it refuses a missing decision, an unbound approval, an unauthorized role, self-approval by the evaluator and a decision for another candidate; a fully approved promotion succeeds and rollback undoes it without deleting anything",
+    "S12-T09": "The SDK and CLI run with sockets disabled, import no heavy or vendored library, contain no installer or fetch call, and doctor reports blocked work (no GPU, no wheelhouse, pending licences, unapproved safety margin) without fetching and without failing",
+    "S12-T10": "Every declared S12 acceptance id is implemented and every requirement it maps to exists in traceability.json",
+    "S12-T11": "The stage's scope paths exist and the operator documentation matches the shipped exit-code table and command list"
   },
   "s13_tests": {
     "S13-T01": "An unmeasured figure can never be populated: GPU/model metrics are refused on this host and recorded as null with a blocked reason, and the audit catches a forged, zeroed or missing one",

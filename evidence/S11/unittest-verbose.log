@@ -66,6 +66,6 @@ test_traceability_contains_the_s11_block (tests.unit.test_s11_optimizer.S11_T10_
 Expected to FAIL until the lead merges docs/stages/S11/test_ids.json (see README of S11). ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.601s
+Ran 61 tests in 0.454s
 
 OK
