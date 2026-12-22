@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog.json",
+  "title": "Repository preservation catalog (spec sections 04, 06)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "spec_revision",
+    "source",
+    "note",
+    "repositories"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "spec_revision": {
+      "const": "2.0"
+    },
+    "source": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo_id",
+          "display_name",
+          "source_url",
+          "former_urls",
+          "upstream_slug",
+          "track",
+          "track_note",
+          "capability",
+          "observed_license",
+          "documented_install",
+          "executable",
+          "license_decision",
+          "auto_update"
+        ],
+        "properties": {
+          "repo_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+__[a-z0-9_.-]+$"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://github\\.com/[^/]+/[^/]+\\.git$"
+          },
+          "former_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "upstream_slug": {
+            "type": "string"
+          },
+          "track": {
+            "enum": [
+              "preferred",
+              "research",
+              "archive_only"
+            ]
+          },
+          "track_note": {
+            "type": "string"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "observed_license": {
+            "type": "string"
+          },
+          "documented_install": {
+            "type": "string"
+          },
+          "executable": {
+            "type": "boolean"
+          },
+          "license_decision": {
+            "enum": [
+              "pending",
+              "approved_private_use",
+              "approved_redistribution",
+              "blocked"
+            ]
+          },
+          "auto_update": {
+            "const": false
+          }
+        }
+      }
+    }
+  }
+}

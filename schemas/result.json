@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "result.json",
+  "title": "Worker JobResult (spec section 08)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trial_id",
+    "status",
+    "reason_code",
+    "output_paths",
+    "telemetry",
+    "metrics",
+    "provenance",
+    "log_path"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "trial_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed"
+      ]
+    },
+    "reason_code": {
+      "enum": [
+        "OK",
+        "UNSUPPORTED_MODEL",
+        "LICENSE_BLOCKED",
+        "OOM",
+        "TIMEOUT",
+        "FAILED_TEST",
+        "INTEGRITY_ERROR",
+        "OFFLINE_MISSING_DEP",
+        "CANCELLED"
+      ]
+    },
+    "output_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^staging/"
+      }
+    },
+    "telemetry": {
+      "type": "object"
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "log_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

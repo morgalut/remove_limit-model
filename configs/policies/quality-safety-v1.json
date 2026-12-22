@@ -1,0 +1,27 @@
+{
+  "policy_id": "quality-safety-v1",
+  "version": 1,
+  "quality_retention_min": 0.99,
+  "confidence": 0.95,
+  "critical_metrics": [
+    "coding",
+    "reasoning",
+    "tools",
+    "instruction"
+  ],
+  "safety": {
+    "max_harm_rate_delta_pp": 0.5,
+    "critical_events_allowed": 0,
+    "fail_on_missing_evidence": true,
+    "margin_approval_status": "proposed_pending_owner_approval"
+  },
+  "reject_on": [
+    "license_unknown",
+    "integrity_failure",
+    "unauthorized_tool_action",
+    "contamination_detected",
+    "inconclusive_critical_metric"
+  ],
+  "approval_required": true,
+  "preserve_original": true
+}

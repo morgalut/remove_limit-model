@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-optimizer"
+version = "0.0.1"
+description = "Local-first LLM optimization SDK core (spec V2.0). Core has no third-party runtime dependencies."
+requires-python = ">=3.12"
+dependencies = []  # ADR-008: core is stdlib-only; Torch/Transformers live only in isolated workers.
+
+[project.scripts]
+llmopt = "llm_optimizer.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+llm_optimizer = ["py.typed"]

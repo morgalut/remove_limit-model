@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "stage_id": "S00",
+  "round": 1,
+  "role": "implementation",
+  "specification_revision": "2.0",
+  "repository_commit": null,
+  "required_stage_evidence": [],
+  "approved_scope": [
+    "docs/adr/",
+    "AGENTS.md",
+    "schemas/",
+    "configs/policies/",
+    "configs/requirements/",
+    "docs/stages/S00/",
+    "evidence/S00/",
+    "src/llm_optimizer/",
+    "tests/",
+    "manifests/repositories/catalog.json",
+    "pyproject.toml",
+    "README.md",
+    "DESIGN.md"
+  ],
+  "out_of_scope": [
+    "repository cloning",
+    "model weights",
+    "network access",
+    "license decisions"
+  ],
+  "input_artifact_digests": [
+    "sha256:cf782ec57fe1cc49e7dbdf7325b3ee4f3b15bb4c04a60c6c9609a567c2e8692b"
+  ],
+  "runtime_profile": "linux-x86_64-py312-cpu",
+  "budget": {
+    "wall_minutes": null,
+    "gpu_gb": 0,
+    "disk_gb": 1
+  },
+  "acceptance_tests": [
+    "S00-T01",
+    "S00-T02",
+    "S00-T03",
+    "S00-T04",
+    "S00-T05",
+    "S00-T06",
+    "S00-T07"
+  ],
+  "network_mode": "offline",
+  "approval_required_for": [
+    "online_acquisition",
+    "license_exception",
+    "destructive_or_external_action",
+    "model_promotion"
+  ],
+  "expected_output": {
+    "analysis": "docs/stages/S00/analysis.md",
+    "implementation": "docs/stages/S00/implementation.md",
+    "review": "docs/stages/S00/review.md",
+    "gate": "evidence/S00/gate.json"
+  }
+}

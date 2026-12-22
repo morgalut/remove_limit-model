@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+# Large preserved sources live outside Git history (spec §05)
+archive/
+vendor/
+dependencies/wheels/
+environments/
+artifacts/
+runs/
+db/
+backups/
+datasets/raw/

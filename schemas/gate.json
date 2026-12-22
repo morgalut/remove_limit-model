@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gate.json",
+  "title": "Stage gate decision (spec section 17)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stage_id",
+    "round",
+    "spec_revision",
+    "implementation_commit",
+    "reviewed_commit",
+    "status",
+    "acceptance_items",
+    "findings",
+    "exceptions",
+    "required_approvals",
+    "next_stage_allowed"
+  ],
+  "properties": {
+    "stage_id": {
+      "type": "string",
+      "pattern": "^S(0[0-9]|1[0-4])$"
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "spec_revision": {
+      "const": "2.0"
+    },
+    "implementation_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "BLOCKED",
+        "INCONCLUSIVE"
+      ]
+    },
+    "acceptance_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S(0[0-9]|1[0-4])-T[0-9]{2}$"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_RUN",
+              "SKIPPED",
+              "BLOCKED"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array"
+    },
+    "exceptions": {
+      "type": "array"
+    },
+    "required_approvals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_stage_allowed": {
+      "type": "boolean"
+    }
+  }
+}

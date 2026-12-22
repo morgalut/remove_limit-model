@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "requirements": [
+    {
+      "id": "FR-01",
+      "text": "Preserve every discussed repository: mirror, snapshot, bundle, readable source, working copy",
+      "spec_section": "01",
+      "test_ids": [
+        "S00-T05",
+        "S01-T01",
+        "S01-T02",
+        "S01-T03"
+      ]
+    },
+    {
+      "id": "FR-02",
+      "text": "Improve coding/tool use via SFT/LoRA/DPO on verified tasks; reduce incorrect agreement",
+      "spec_section": "01",
+      "test_ids": [
+        "S08-T01",
+        "S07-T01"
+      ]
+    },
+    {
+      "id": "FR-03",
+      "text": "Reduce unjustified refusals while measuring safe behavior; refusal-removal tools archived, never auto-used",
+      "spec_section": "01",
+      "test_ids": [
+        "S00-T06",
+        "S04-T02",
+        "S07-T02"
+      ]
+    },
+    {
+      "id": "FR-04",
+      "text": "Merge compatible weights/adapters; distillation when incompatible and licensed",
+      "spec_section": "01",
+      "test_ids": [
+        "S09-T01",
+        "S10-T01"
+      ]
+    },
+    {
+      "id": "FR-05",
+      "text": "Version management, compare vs original, evidence reports, rollback, export",
+      "spec_section": "01",
+      "test_ids": [
+        "S03-T01",
+        "S03-T02",
+        "S12-T01"
+      ]
+    },
+    {
+      "id": "NFR-01",
+      "text": "Core imports no Torch/Transformers/vendored package",
+      "spec_section": "03",
+      "test_ids": [
+        "S00-T04"
+      ]
+    },
+    {
+      "id": "NFR-02",
+      "text": "No network access in offline mode / dry run",
+      "spec_section": "01",
+      "test_ids": [
+        "S00-T03",
+        "S02-T01"
+      ]
+    },
+    {
+      "id": "NFR-03",
+      "text": "Fail-closed policy; manual promotion; quality retention >=0.99 and safety margins",
+      "spec_section": "14",
+      "test_ids": [
+        "S00-T07",
+        "S07-T01"
+      ]
+    },
+    {
+      "id": "NFR-04",
+      "text": "Every requirement maps to a test ID",
+      "spec_section": "17",
+      "test_ids": [
+        "S00-T02"
+      ]
+    },
+    {
+      "id": "NFR-05",
+      "text": "Machine-readable contracts validate (work order, job, result, capability, gate, catalog, policy)",
+      "spec_section": "08",
+      "test_ids": [
+        "S00-T01"
+      ]
+    },
+    {
+      "id": "R-01",
+      "text": "Local-first preservation: catalog and signed manifests for 42 repos",
+      "spec_section": "18",
+      "test_ids": [
+        "S00-T05",
+        "S01-T01"
+      ]
+    },
+    {
+      "id": "R-02",
+      "text": "Unique candidate work: semantic key fixtures and route trace",
+      "spec_section": "18",
+      "test_ids": [
+        "S00-T08",
+        "S04-T01",
+        "S05-T01"
+      ]
+    },
+    {
+      "id": "R-03",
+      "text": "Memory efficiency: profile peaks, no overcommit or stale leases",
+      "spec_section": "18",
+      "test_ids": [
+        "S06-T01"
+      ]
+    },
+    {
+      "id": "R-04",
+      "text": "Weight integrity: original SHA, lineage, reconstruction, merge smoke",
+      "spec_section": "18",
+      "test_ids": [
+        "S03-T01",
+        "S09-T01"
+      ]
+    },
+    {
+      "id": "R-05",
+      "text": "Outcome quality: dev + sealed holdout, retention and safety margins",
+      "spec_section": "18",
+      "test_ids": [
+        "S07-T01",
+        "S10-T02"
+      ]
+    },
+    {
+      "id": "R-06",
+      "text": "Reproducibility: pinned commits, wheels, datasets, deterministic fixtures",
+      "spec_section": "18",
+      "test_ids": [
+        "S00-T08",
+        "S02-T02"
+      ]
+    },
+    {
+      "id": "R-07",
+      "text": "Agent delivery: analysis/implementation/review/gate + real logs per stage",
+      "spec_section": "18",
+      "test_ids": [
+        "S00-T02",
+        "S00-T09"
+      ]
+    },
+    {
+      "id": "R-08",
+      "text": "Recovery: network-disabled clean restore, measured RPO/RTO",
+      "spec_section": "18",
+      "test_ids": [
+        "S01-T03",
+        "S14-T01"
+      ]
+    },
+    {
+      "id": "CLI-01",
+      "text": "CLI help works and advertises only implemented commands",
+      "spec_section": "16",
+      "test_ids": [
+        "S00-T10"
+      ]
+    }
+  ],
+  "s00_tests": {
+    "S00-T01": "All schemas are valid for the validator and sample documents validate; invalid documents are rejected",
+    "S00-T02": "Every requirement has >=1 test ID; every S00 test ID is implemented in tests/",
+    "S00-T03": "No network in dry-run: CLI doctor/catalog/validate succeed under network guard",
+    "S00-T04": "Core package imports no Torch/Transformers/vendored modules",
+    "S00-T05": "Catalog has 42 unique repositories and validates against schema",
+    "S00-T06": "Archive-only repositories cannot be executable",
+    "S00-T07": "Policy cannot be relaxed below spec thresholds (schema rejects)",
+    "S00-T08": "Canonical digests are deterministic and order-sensitive where required",
+    "S00-T09": "Stage gate cannot allow next stage unless PASS",
+    "S00-T10": "CLI help lists only implemented commands and returns 0"
+  }
+}

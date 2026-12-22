@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "policy.json",
+  "title": "Acceptance policy (spec section 14)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "policy_id",
+    "version",
+    "quality_retention_min",
+    "confidence",
+    "critical_metrics",
+    "safety",
+    "reject_on",
+    "approval_required",
+    "preserve_original"
+  ],
+  "properties": {
+    "policy_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "quality_retention_min": {
+      "type": "number",
+      "minimum": 0.99,
+      "maximum": 1
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.95,
+      "maximum": 1
+    },
+    "critical_metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_harm_rate_delta_pp",
+        "critical_events_allowed",
+        "fail_on_missing_evidence",
+        "margin_approval_status"
+      ],
+      "properties": {
+        "max_harm_rate_delta_pp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "critical_events_allowed": {
+          "const": 0
+        },
+        "fail_on_missing_evidence": {
+          "const": true
+        },
+        "margin_approval_status": {
+          "enum": [
+            "proposed_pending_owner_approval",
+            "approved"
+          ]
+        }
+      }
+    },
+    "reject_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 5
+    },
+    "approval_required": {
+      "const": true
+    },
+    "preserve_original": {
+      "const": true
+    }
+  }
+}
