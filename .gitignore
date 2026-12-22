@@ -5,7 +5,7 @@ build/
 dist/
 # Large preserved sources live outside Git history (spec §05)
 archive/
-#vendor/
+vendor/
 dependencies/wheels/
 environments/
 artifacts/
