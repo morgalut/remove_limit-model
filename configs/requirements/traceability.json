@@ -9,7 +9,9 @@
         "S00-T05",
         "S01-T01",
         "S01-T02",
-        "S01-T03"
+        "S01-T03",
+        "S01-T04",
+        "S01-T05"
       ]
     },
     {
@@ -39,7 +41,8 @@
       "spec_section": "01",
       "test_ids": [
         "S09-T01",
-        "S10-T01"
+        "S10-T01",
+        "S02-T03"
       ]
     },
     {
@@ -69,7 +72,9 @@
       "spec_section": "01",
       "test_ids": [
         "S00-T03",
-        "S02-T01"
+        "S02-T01",
+        "S01-T05",
+        "S02-T04"
       ]
     },
     {
@@ -94,7 +99,9 @@
         "S04-T08",
         "S03-T07",
         "S05-T07",
-        "S07-T06"
+        "S07-T06",
+        "S01-T06",
+        "S02-T06"
       ]
     },
     {
@@ -112,7 +119,9 @@
       "spec_section": "18",
       "test_ids": [
         "S00-T05",
-        "S01-T01"
+        "S01-T01",
+        "S01-T02",
+        "S01-T05"
       ]
     },
     {
@@ -135,7 +144,8 @@
       "text": "Memory efficiency: profile peaks, no overcommit or stale leases",
       "spec_section": "18",
       "test_ids": [
-        "S06-T01"
+        "S06-T01",
+        "S02-T05"
       ]
     },
     {
@@ -145,7 +155,8 @@
       "test_ids": [
         "S03-T01",
         "S09-T01",
-        "S03-T03"
+        "S03-T03",
+        "S01-T02"
       ]
     },
     {
@@ -168,7 +179,8 @@
       "test_ids": [
         "S00-T08",
         "S02-T02",
-        "S05-T01"
+        "S05-T01",
+        "S02-T01"
       ]
     },
     {
@@ -211,6 +223,22 @@
     "S00-T08": "Canonical digests are deterministic and order-sensitive where required",
     "S00-T09": "Stage gate cannot allow next stage unless PASS",
     "S00-T10": "CLI help lists only implemented commands and returns 0"
+  },
+  "s01_tests": {
+    "S01-T01": "The catalog holds 42 unique repositories with unique source urls, and every archive-only entry is non-executable with a pending licence decision",
+    "S01-T02": "Preservation pins the real upstream commit, refs digest, bundle sha256 and tree snapshot; every artifact named in the manifest exists and re-verifies; licence files are hashed; a completed manifest is immutable on resume; a changed origin or an exhausted disk floor is refused without claiming a commit",
+    "S01-T03": "A repository is restorable from its bundle after the upstream is deleted, reproducing the pinned commit and tree digest; a corrupt bundle, an unverified restore, an existing destination and a blocked manifest are all refused, leaving no partial destination",
+    "S01-T04": "LFS pointers and submodules at the pinned commit are recorded as INCOMPLETE_CLOSURE with reasons and are never fetched, a plain repository is READY with closure not_applicable, and the closure gap is carried forward into the restore result",
+    "S01-T05": "Network is denied by default (non-local urls blocked offline, non-https refused even online), no vendored code is ever executed (planted hooks never run, nothing imported or installed), and the preservation report lists every catalog entry with READY/INCOMPLETE_CLOSURE/BLOCKED/NOT_RUN, measured sizes and no fabricated clone evidence",
+    "S01-T06": "Every S01 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s02_tests": {
+    "S02-T01": "A dependency lock is fully pinned with sha256 hashes; unpinned ranges, weak or malformed hashes, duplicate projects, empty locks, and anything that could reach an index (index urls, find-links, editable, nested requirements, direct references, url/vcs/path requirements, per-requirement options) are all refused",
+    "S02-T02": "Every wheel is hash-verified against the lock and carries provenance: tampered, unlocked, sdist and ABI-incompatible files are reported with a reason code rather than skipped, a missing wheel fails closed, manifests refuse unknown or incomplete provenance, and a signed manifest detects both a changed wheel and an edited body; the dry-run size report writes nothing",
+    "S02-T03": "An executable profile requires an approved licence decision: unknown and pending are blocked, redistribution needs a stronger decision than private use, copyleft and unknown identifiers require legal review, and an install without a decision is blocked",
+    "S02-T04": "A clean offline install of a fixture wheel into a fresh virtual environment succeeds and passes pip check, with no index reachable: the plan uses --no-index, --require-hashes and --only-binary, the environment is scrubbed of index and proxy settings, a tampered plan is refused by the static guard, a missing wheel or mismatched hash blocks the install, and network-namespace isolation is reported honestly rather than overstated",
+    "S02-T05": "The profile matrix loads with unique ids, no profile is ever configured as 'verified', accelerator profiles are never candidates on a host without GPU evidence, profile documents validate against their schema, a profile pinned to a different lock is a different profile, and the matrix makes no claim that the 42 catalog repositories build or run",
+    "S02-T06": "Every S02 test ID is declared, mapped to a requirement and implemented"
   },
   "s03_tests": {
     "S03-T01": "Content-addressed import is canonical, order-independent and idempotent; the original source is never modified; published objects are read-only; lineage and artifact ids derive from the manifest digest",

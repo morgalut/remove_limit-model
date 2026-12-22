@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "stage_id": "S01",
+  "round": 1,
+  "recorded_at": "2026-12-22T07:57:15Z",
+  "runner": "python3 -m unittest -v tests.recovery.test_s01_preservation",
+  "exit_code": 0,
+  "totals": {
+    "ran": 25,
+    "seconds": 4.098,
+    "attributed_to_acceptance_ids": 25,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S01-T01",
+      "description": "The catalog holds 42 unique repositories with unique source urls, and every archive-only entry is non-executable with a pending licence decision",
+      "status": "PASS",
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S01_T01_PreservationArtifacts.test_archive_only_entries_are_never_executable",
+        "S01_T01_PreservationArtifacts.test_catalog_has_42_unique_repositories"
+      ]
+    },
+    {
+      "id": "S01-T02",
+      "description": "Preservation pins the real upstream commit, refs digest, bundle sha256 and tree snapshot; every artifact named in the manifest exists and re-verifies; licence files are hashed; a completed manifest is immutable on resume; a changed origin or an exhausted disk floor is refused without claiming a commit",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S01_T02_SourceRevisionPins.test_a_different_origin_for_the_same_id_is_refused",
+        "S01_T02_SourceRevisionPins.test_corrupt_bundle_is_detected_on_reverification",
+        "S01_T02_SourceRevisionPins.test_disk_floor_blocks_without_attempting",
+        "S01_T02_SourceRevisionPins.test_every_artifact_named_in_the_manifest_exists_and_hashes",
+        "S01_T02_SourceRevisionPins.test_license_files_are_hashed",
+        "S01_T02_SourceRevisionPins.test_manifest_pins_the_revision_and_validates",
+        "S01_T02_SourceRevisionPins.test_resume_reverifies_and_does_not_refetch"
+      ]
+    },
+    {
+      "id": "S01-T03",
+      "description": "A repository is restorable from its bundle after the upstream is deleted, reproducing the pinned commit and tree digest; a corrupt bundle, an unverified restore, an existing destination and a blocked manifest are all refused, leaving no partial destination",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S01_T03_RestoreFromBundle.test_a_blocked_manifest_has_nothing_to_restore",
+        "S01_T03_RestoreFromBundle.test_restore_after_the_upstream_is_deleted",
+        "S01_T03_RestoreFromBundle.test_restore_never_overwrites_an_existing_destination",
+        "S01_T03_RestoreFromBundle.test_restore_refuses_a_corrupt_bundle",
+        "S01_T03_RestoreFromBundle.test_restore_without_an_expected_hash_is_refused"
+      ]
+    },
+    {
+      "id": "S01-T04",
+      "description": "LFS pointers and submodules at the pinned commit are recorded as INCOMPLETE_CLOSURE with reasons and are never fetched, a plain repository is READY with closure not_applicable, and the closure gap is carried forward into the restore result",
+      "status": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S01_T04_IncompleteClosure.test_a_plain_repository_is_ready_with_closure_not_applicable",
+        "S01_T04_IncompleteClosure.test_incomplete_closure_is_still_restorable_as_source",
+        "S01_T04_IncompleteClosure.test_lfs_pointers_are_recorded_as_incomplete",
+        "S01_T04_IncompleteClosure.test_submodules_are_recorded_as_incomplete"
+      ]
+    },
+    {
+      "id": "S01-T05",
+      "description": "Network is denied by default (non-local urls blocked offline, non-https refused even online), no vendored code is ever executed (planted hooks never run, nothing imported or installed), and the preservation report lists every catalog entry with READY/INCOMPLETE_CLOSURE/BLOCKED/NOT_RUN, measured sizes and no fabricated clone evidence",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S01_T05_OfflineAndReport.test_not_run_entries_are_reported_as_such",
+        "S01_T05_OfflineAndReport.test_online_mode_still_refuses_non_https",
+        "S01_T05_OfflineAndReport.test_preserved_working_copy_contains_no_executable_entry_point",
+        "S01_T05_OfflineAndReport.test_remote_urls_are_refused_offline",
+        "S01_T05_OfflineAndReport.test_report_lists_every_catalog_entry_with_its_status",
+        "S01_T05_OfflineAndReport.test_the_adapter_itself_refuses_remote_urls_offline"
+      ]
+    },
+    {
+      "id": "S01-T06",
+      "description": "Every S01 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S01_T06_Traceability.test_s01_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S01/unittest-verbose.log"
+}

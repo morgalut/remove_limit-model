@@ -1,0 +1,49 @@
+test_continuation_lines_and_markers (tests.offline.test_s02_offline_build.S02_T01_HashedLock.test_continuation_lines_and_markers) ... ok
+test_duplicate_projects_are_refused (tests.offline.test_s02_offline_build.S02_T01_HashedLock.test_duplicate_projects_are_refused) ... ok
+test_empty_lock_is_refused (tests.offline.test_s02_offline_build.S02_T01_HashedLock.test_empty_lock_is_refused) ... ok
+test_index_and_source_escapes_are_refused (tests.offline.test_s02_offline_build.S02_T01_HashedLock.test_index_and_source_escapes_are_refused) ... ok
+test_unpinned_or_unhashed_requirements_are_refused (tests.offline.test_s02_offline_build.S02_T01_HashedLock.test_unpinned_or_unhashed_requirements_are_refused) ... ok
+test_valid_lock_parses (tests.offline.test_s02_offline_build.S02_T01_HashedLock.test_valid_lock_parses) ... ok
+test_dry_run_size_report_writes_nothing (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_dry_run_size_report_writes_nothing) ... ok
+test_edited_manifest_body_is_detected (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_edited_manifest_body_is_detected) ... ok
+test_manifest_rejects_unknown_or_incomplete_provenance (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_manifest_rejects_unknown_or_incomplete_provenance) ... ok
+test_manifest_requires_provenance_for_every_wheel (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_manifest_requires_provenance_for_every_wheel) ... ok
+test_manifest_signature_is_bound_to_the_key (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_manifest_signature_is_bound_to_the_key) ... ok
+test_matching_wheelhouse_verifies (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_matching_wheelhouse_verifies) ... ok
+test_missing_wheel_is_reported (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_missing_wheel_is_reported) ... ok
+test_sdists_are_rejected (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_sdists_are_rejected) ... ok
+test_signed_manifest_round_trip_and_tamper_detection (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_signed_manifest_round_trip_and_tamper_detection) ... ok
+test_tampered_wheel_fails_the_hash_check (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_tampered_wheel_fails_the_hash_check) ... ok
+test_unlocked_wheel_is_rejected (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_unlocked_wheel_is_rejected) ... ok
+test_wheel_compatibility_rules (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_wheel_compatibility_rules) ... ok
+test_wrong_abi_is_reported_not_silently_skipped (tests.offline.test_s02_offline_build.S02_T02_WheelhouseProvenance.test_wrong_abi_is_reported_not_silently_skipped) ... ok
+test_approved_decision_allows_execution (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_approved_decision_allows_execution) ... ok
+test_copyleft_requires_legal_review (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_copyleft_requires_legal_review) ... ok
+test_install_is_blocked_without_a_license_decision (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_install_is_blocked_without_a_license_decision) ... ok
+test_license_decision_documents_validate (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_license_decision_documents_validate) ... ok
+test_pending_decision_blocks_execution (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_pending_decision_blocks_execution) ... ok
+test_redistribution_needs_a_stronger_decision_than_private_use (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_redistribution_needs_a_stronger_decision_than_private_use) ... ok
+test_unknown_license_blocks_execution (tests.offline.test_s02_offline_build.S02_T03_LicenseBoundary.test_unknown_license_blocks_execution) ... ok
+test_a_plan_with_an_index_is_refused_by_the_static_guard (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_a_plan_with_an_index_is_refused_by_the_static_guard) ... ok
+test_clean_offline_install_and_pip_check (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_clean_offline_install_and_pip_check)
+The real thing: fresh venv, install from the wheelhouse with no index, then ``pip check``. ... ok
+test_environment_is_scrubbed_of_index_settings (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_environment_is_scrubbed_of_index_settings) ... ok
+test_install_is_blocked_when_a_hash_does_not_match (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_install_is_blocked_when_a_hash_does_not_match) ... ok
+test_install_is_blocked_when_a_wheel_is_missing (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_install_is_blocked_when_a_wheel_is_missing) ... ok
+test_network_namespace_support_is_reported_honestly (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_network_namespace_support_is_reported_honestly) ... ok
+test_plan_cannot_reach_an_index (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_plan_cannot_reach_an_index) ... ok
+test_the_offline_guard_blocks_sockets (tests.offline.test_s02_offline_build.S02_T04_OfflineInstall.test_the_offline_guard_blocks_sockets) ... ok
+test_gpu_evidence_does_not_downgrade_the_cpu_profile (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_gpu_evidence_does_not_downgrade_the_cpu_profile) ... ok
+test_matrix_loads_and_covers_the_cpu_profile (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_matrix_loads_and_covers_the_cpu_profile) ... ok
+test_no_accelerator_profile_is_a_candidate_without_gpu_evidence (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_no_accelerator_profile_is_a_candidate_without_gpu_evidence)
+Unsupported hardware is listed as such; a GPU profile is never claimed to work here. ... ok
+test_no_profile_claims_to_be_verified (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_no_profile_claims_to_be_verified) ... ok
+test_profile_documents_validate (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_profile_documents_validate) ... ok
+test_profile_identity_includes_the_lock (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_profile_identity_includes_the_lock) ... ok
+test_profile_matrix_makes_no_claim_about_the_42_repositories (tests.offline.test_s02_offline_build.S02_T05_ProfileMatrix.test_profile_matrix_makes_no_claim_about_the_42_repositories) ... ok
+test_s02_ids_declared_mapped_implemented (tests.offline.test_s02_offline_build.S02_T06_Traceability.test_s02_ids_declared_mapped_implemented) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 5.108s
+
+OK

@@ -1,0 +1,33 @@
+test_archive_only_entries_are_never_executable (tests.recovery.test_s01_preservation.S01_T01_PreservationArtifacts.test_archive_only_entries_are_never_executable) ... ok
+test_catalog_has_42_unique_repositories (tests.recovery.test_s01_preservation.S01_T01_PreservationArtifacts.test_catalog_has_42_unique_repositories) ... ok
+test_a_different_origin_for_the_same_id_is_refused (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_a_different_origin_for_the_same_id_is_refused) ... ok
+test_corrupt_bundle_is_detected_on_reverification (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_corrupt_bundle_is_detected_on_reverification) ... ok
+test_disk_floor_blocks_without_attempting (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_disk_floor_blocks_without_attempting) ... ok
+test_every_artifact_named_in_the_manifest_exists_and_hashes (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_every_artifact_named_in_the_manifest_exists_and_hashes) ... ok
+test_license_files_are_hashed (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_license_files_are_hashed) ... ok
+test_manifest_pins_the_revision_and_validates (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_manifest_pins_the_revision_and_validates) ... ok
+test_resume_reverifies_and_does_not_refetch (tests.recovery.test_s01_preservation.S01_T02_SourceRevisionPins.test_resume_reverifies_and_does_not_refetch) ... ok
+test_a_blocked_manifest_has_nothing_to_restore (tests.recovery.test_s01_preservation.S01_T03_RestoreFromBundle.test_a_blocked_manifest_has_nothing_to_restore) ... ok
+test_restore_after_the_upstream_is_deleted (tests.recovery.test_s01_preservation.S01_T03_RestoreFromBundle.test_restore_after_the_upstream_is_deleted) ... ok
+test_restore_never_overwrites_an_existing_destination (tests.recovery.test_s01_preservation.S01_T03_RestoreFromBundle.test_restore_never_overwrites_an_existing_destination) ... ok
+test_restore_refuses_a_corrupt_bundle (tests.recovery.test_s01_preservation.S01_T03_RestoreFromBundle.test_restore_refuses_a_corrupt_bundle) ... ok
+test_restore_without_an_expected_hash_is_refused (tests.recovery.test_s01_preservation.S01_T03_RestoreFromBundle.test_restore_without_an_expected_hash_is_refused) ... ok
+test_a_plain_repository_is_ready_with_closure_not_applicable (tests.recovery.test_s01_preservation.S01_T04_IncompleteClosure.test_a_plain_repository_is_ready_with_closure_not_applicable) ... ok
+test_incomplete_closure_is_still_restorable_as_source (tests.recovery.test_s01_preservation.S01_T04_IncompleteClosure.test_incomplete_closure_is_still_restorable_as_source)
+Source preservation succeeds even when the closure is incomplete; the gap stays recorded. ... ok
+test_lfs_pointers_are_recorded_as_incomplete (tests.recovery.test_s01_preservation.S01_T04_IncompleteClosure.test_lfs_pointers_are_recorded_as_incomplete) ... ok
+test_submodules_are_recorded_as_incomplete (tests.recovery.test_s01_preservation.S01_T04_IncompleteClosure.test_submodules_are_recorded_as_incomplete) ... ok
+test_not_run_entries_are_reported_as_such (tests.recovery.test_s01_preservation.S01_T05_OfflineAndReport.test_not_run_entries_are_reported_as_such) ... ok
+test_online_mode_still_refuses_non_https (tests.recovery.test_s01_preservation.S01_T05_OfflineAndReport.test_online_mode_still_refuses_non_https)
+Online acquisition is opt-in and still restricted; this never contacts the network. ... ok
+test_preserved_working_copy_contains_no_executable_entry_point (tests.recovery.test_s01_preservation.S01_T05_OfflineAndReport.test_preserved_working_copy_contains_no_executable_entry_point)
+Preservation copies source; it never installs, builds or imports it. ... ok
+test_remote_urls_are_refused_offline (tests.recovery.test_s01_preservation.S01_T05_OfflineAndReport.test_remote_urls_are_refused_offline) ... ok
+test_report_lists_every_catalog_entry_with_its_status (tests.recovery.test_s01_preservation.S01_T05_OfflineAndReport.test_report_lists_every_catalog_entry_with_its_status) ... ok
+test_the_adapter_itself_refuses_remote_urls_offline (tests.recovery.test_s01_preservation.S01_T05_OfflineAndReport.test_the_adapter_itself_refuses_remote_urls_offline) ... ok
+test_s01_ids_declared_mapped_implemented (tests.recovery.test_s01_preservation.S01_T06_Traceability.test_s01_ids_declared_mapped_implemented) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 4.098s
+
+OK

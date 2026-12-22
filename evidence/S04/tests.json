@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "stage_id": "S04",
+  "round": 1,
+  "recorded_at": "2026-12-22T08:05:17Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s04_router tests.contract.test_s04_capability_contracts",
+  "exit_code": 0,
+  "totals": {
+    "ran": 51,
+    "seconds": 0.2,
+    "attributed_to_acceptance_ids": 51,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S04-T01",
+      "description": "Deterministic routing on fixed config (identical trace digest for identical input, any registration order); duplicate candidates in one equivalence class suppressed in default mode with duplicate_semantics in the route trace; research mode compares all; shared operations listed once",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T01_DeterministicRoutingAndDuplicates.test_default_mode_keeps_one_implementation_per_equivalence_class",
+        "S04_T01_DeterministicRoutingAndDuplicates.test_identical_input_identical_trace_digest",
+        "S04_T01_DeterministicRoutingAndDuplicates.test_research_mode_compares_all_implementations",
+        "S04_T01_DeterministicRoutingAndDuplicates.test_shared_operations_listed_once_with_consumers",
+        "S04_T01_DeterministicRoutingAndDuplicates.test_shared_operations_only_from_runnable",
+        "S04_T01_DeterministicRoutingAndDuplicates.test_tie_break_prefers_verified_then_capability_id",
+        "S04_T01_DeterministicRoutingAndDuplicates.test_trace_digest_changes_when_input_changes"
+      ]
+    },
+    {
+      "id": "S04-T02",
+      "description": "Archive-only providers can never be registered as executable or routed; behavior methods serve only reviewed benign goals; unreviewed objectives cannot be declared; enabled requires VERIFIED evidence and approved catalog license",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_archive_only_provider_cannot_be_executable",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_archive_only_record_is_inventory_only_and_rejected_by_router",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_archive_only_via_alias_also_rejected",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_archive_status_on_matching_capability_is_rejected_by_router",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_behavior_method_only_for_reviewed_benign_goals",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_enabled_requires_verified_and_approved_license",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_rejected_evidence_never_enabled",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_router_double_checks_behavior_goals",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_shipped_configs_use_no_archive_only_provider",
+        "S04_T02_ArchiveOnlyAndUnreviewedBehavior.test_unreviewed_objective_strings_cannot_be_declared"
+      ]
+    },
+    {
+      "id": "S04-T03",
+      "description": "Shipped configs/capabilities contracts validate against schemas/capability.json, reference preferred/research catalog providers only and are all PROPOSED + disabled_until_verified",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T03_CapabilityInventory.test_behavior_contract_is_style_only",
+        "S04_T03_CapabilityInventory.test_every_file_validates_against_schema",
+        "S04_T03_CapabilityInventory.test_loader_rejects_bad_files",
+        "S04_T03_CapabilityInventory.test_nothing_is_verified_or_enabled",
+        "S04_T03_CapabilityInventory.test_preference_contract_matches_spec_example",
+        "S04_T03_CapabilityInventory.test_providers_are_preferred_or_research_catalog_entries",
+        "S04_T03_CapabilityInventory.test_sft_implementations_share_one_equivalence_class",
+        "S04_T03_CapabilityInventory.test_spec_capability_example_still_validates"
+      ]
+    },
+    {
+      "id": "S04-T04",
+      "description": "ObjectiveSpec is immutable with stable digest; ambiguous/unknown goals rejected; safeguard-removal requests rejected with explanation; reduce_overrefusal_benign requires a safety evaluation protocol",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T04_ObjectiveSpec.test_ambiguous_goals_rejected",
+        "S04_T04_ObjectiveSpec.test_exact_goals_accepted",
+        "S04_T04_ObjectiveSpec.test_immutable_and_digest_is_order_independent",
+        "S04_T04_ObjectiveSpec.test_invalid_fields",
+        "S04_T04_ObjectiveSpec.test_overrefusal_requires_safety_protocol",
+        "S04_T04_ObjectiveSpec.test_safeguard_removal_requests_rejected_with_explanation",
+        "S04_T04_ObjectiveSpec.test_unknown_goals_rejected"
+      ]
+    },
+    {
+      "id": "S04-T05",
+      "description": "Every eligible/blocked/skipped capability is explained: unsupported model, unavailable profile, budget exhaustion, license blocked, execution disabled, unknown estimate, not matching objective",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T05_EveryMethodExplained.test_budget_exhaustion_candidate_count",
+        "S04_T05_EveryMethodExplained.test_budget_override_and_cost_units",
+        "S04_T05_EveryMethodExplained.test_license_blocked_precedes_execution_disabled",
+        "S04_T05_EveryMethodExplained.test_no_model_traits_means_no_claimed_support",
+        "S04_T05_EveryMethodExplained.test_not_matching_objective_is_skipped",
+        "S04_T05_EveryMethodExplained.test_unavailable_profile",
+        "S04_T05_EveryMethodExplained.test_unknown_resource_estimate",
+        "S04_T05_EveryMethodExplained.test_unsupported_model",
+        "S04_T05_EveryMethodExplained.test_zero_budget_blocks_everything_eligible"
+      ]
+    },
+    {
+      "id": "S04-T06",
+      "description": "Alias providers resolve to canonical catalog repo_ids; one library serves several zones; distinct methods of one library all routable; matching labels never imply equivalence",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T06_ProvidersAndAliases.test_alias_providers_resolve_to_canonical_repo",
+        "S04_T06_ProvidersAndAliases.test_alias_providers_with_same_equivalence_class_are_duplicates",
+        "S04_T06_ProvidersAndAliases.test_distinct_methods_same_library_all_runnable",
+        "S04_T06_ProvidersAndAliases.test_matching_labels_do_not_imply_equivalence",
+        "S04_T06_ProvidersAndAliases.test_one_library_serves_multiple_zones",
+        "S04_T06_ProvidersAndAliases.test_registry_canonicalizes_alias_and_rejects_double_alias"
+      ]
+    },
+    {
+      "id": "S04-T07",
+      "description": "With shipped configs routing yields zero runnable candidates for every goal and mode, each explained; route traces and objectives validate against their schemas",
+      "status": "PASS",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T07_ShippedConfigRouteEvidence.test_enabled_fixture_trace_validates_and_is_stable",
+        "S04_T07_ShippedConfigRouteEvidence.test_objective_documents_validate",
+        "S04_T07_ShippedConfigRouteEvidence.test_zero_runnable_for_every_goal_even_with_all_profiles"
+      ]
+    },
+    {
+      "id": "S04-T08",
+      "description": "Every S04 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S04_T08_Traceability.test_s04_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S04/unittest-verbose.log"
+}

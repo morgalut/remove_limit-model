@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "stage_id": "S02",
+  "round": 1,
+  "recorded_at": "2026-12-22T08:02:59Z",
+  "runner": "python3 -m unittest -v tests.offline.test_s02_offline_build",
+  "exit_code": 0,
+  "totals": {
+    "ran": 42,
+    "seconds": 5.108,
+    "attributed_to_acceptance_ids": 42,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S02-T01",
+      "description": "A dependency lock is fully pinned with sha256 hashes; unpinned ranges, weak or malformed hashes, duplicate projects, empty locks, and anything that could reach an index (index urls, find-links, editable, nested requirements, direct references, url/vcs/path requirements, per-requirement options) are all refused",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S02_T01_HashedLock.test_continuation_lines_and_markers",
+        "S02_T01_HashedLock.test_duplicate_projects_are_refused",
+        "S02_T01_HashedLock.test_empty_lock_is_refused",
+        "S02_T01_HashedLock.test_index_and_source_escapes_are_refused",
+        "S02_T01_HashedLock.test_unpinned_or_unhashed_requirements_are_refused",
+        "S02_T01_HashedLock.test_valid_lock_parses"
+      ]
+    },
+    {
+      "id": "S02-T02",
+      "description": "Every wheel is hash-verified against the lock and carries provenance: tampered, unlocked, sdist and ABI-incompatible files are reported with a reason code rather than skipped, a missing wheel fails closed, manifests refuse unknown or incomplete provenance, and a signed manifest detects both a changed wheel and an edited body; the dry-run size report writes nothing",
+      "status": "PASS",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S02_T02_WheelhouseProvenance.test_dry_run_size_report_writes_nothing",
+        "S02_T02_WheelhouseProvenance.test_edited_manifest_body_is_detected",
+        "S02_T02_WheelhouseProvenance.test_manifest_rejects_unknown_or_incomplete_provenance",
+        "S02_T02_WheelhouseProvenance.test_manifest_requires_provenance_for_every_wheel",
+        "S02_T02_WheelhouseProvenance.test_manifest_signature_is_bound_to_the_key",
+        "S02_T02_WheelhouseProvenance.test_matching_wheelhouse_verifies",
+        "S02_T02_WheelhouseProvenance.test_missing_wheel_is_reported",
+        "S02_T02_WheelhouseProvenance.test_sdists_are_rejected",
+        "S02_T02_WheelhouseProvenance.test_signed_manifest_round_trip_and_tamper_detection",
+        "S02_T02_WheelhouseProvenance.test_tampered_wheel_fails_the_hash_check",
+        "S02_T02_WheelhouseProvenance.test_unlocked_wheel_is_rejected",
+        "S02_T02_WheelhouseProvenance.test_wheel_compatibility_rules",
+        "S02_T02_WheelhouseProvenance.test_wrong_abi_is_reported_not_silently_skipped"
+      ]
+    },
+    {
+      "id": "S02-T03",
+      "description": "An executable profile requires an approved licence decision: unknown and pending are blocked, redistribution needs a stronger decision than private use, copyleft and unknown identifiers require legal review, and an install without a decision is blocked",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S02_T03_LicenseBoundary.test_approved_decision_allows_execution",
+        "S02_T03_LicenseBoundary.test_copyleft_requires_legal_review",
+        "S02_T03_LicenseBoundary.test_install_is_blocked_without_a_license_decision",
+        "S02_T03_LicenseBoundary.test_license_decision_documents_validate",
+        "S02_T03_LicenseBoundary.test_pending_decision_blocks_execution",
+        "S02_T03_LicenseBoundary.test_redistribution_needs_a_stronger_decision_than_private_use",
+        "S02_T03_LicenseBoundary.test_unknown_license_blocks_execution"
+      ]
+    },
+    {
+      "id": "S02-T04",
+      "description": "A clean offline install of a fixture wheel into a fresh virtual environment succeeds and passes pip check, with no index reachable: the plan uses --no-index, --require-hashes and --only-binary, the environment is scrubbed of index and proxy settings, a tampered plan is refused by the static guard, a missing wheel or mismatched hash blocks the install, and network-namespace isolation is reported honestly rather than overstated",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S02_T04_OfflineInstall.test_a_plan_with_an_index_is_refused_by_the_static_guard",
+        "S02_T04_OfflineInstall.test_clean_offline_install_and_pip_check",
+        "S02_T04_OfflineInstall.test_environment_is_scrubbed_of_index_settings",
+        "S02_T04_OfflineInstall.test_install_is_blocked_when_a_hash_does_not_match",
+        "S02_T04_OfflineInstall.test_install_is_blocked_when_a_wheel_is_missing",
+        "S02_T04_OfflineInstall.test_network_namespace_support_is_reported_honestly",
+        "S02_T04_OfflineInstall.test_plan_cannot_reach_an_index",
+        "S02_T04_OfflineInstall.test_the_offline_guard_blocks_sockets"
+      ]
+    },
+    {
+      "id": "S02-T05",
+      "description": "The profile matrix loads with unique ids, no profile is ever configured as 'verified', accelerator profiles are never candidates on a host without GPU evidence, profile documents validate against their schema, a profile pinned to a different lock is a different profile, and the matrix makes no claim that the 42 catalog repositories build or run",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S02_T05_ProfileMatrix.test_gpu_evidence_does_not_downgrade_the_cpu_profile",
+        "S02_T05_ProfileMatrix.test_matrix_loads_and_covers_the_cpu_profile",
+        "S02_T05_ProfileMatrix.test_no_accelerator_profile_is_a_candidate_without_gpu_evidence",
+        "S02_T05_ProfileMatrix.test_no_profile_claims_to_be_verified",
+        "S02_T05_ProfileMatrix.test_profile_documents_validate",
+        "S02_T05_ProfileMatrix.test_profile_identity_includes_the_lock",
+        "S02_T05_ProfileMatrix.test_profile_matrix_makes_no_claim_about_the_42_repositories"
+      ]
+    },
+    {
+      "id": "S02-T06",
+      "description": "Every S02 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S02_T06_Traceability.test_s02_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S02/unittest-verbose.log"
+}

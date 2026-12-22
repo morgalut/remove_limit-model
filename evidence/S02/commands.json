@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "stage_id": "S02",
+  "round": 1,
+  "recorded_at": "2026-12-22T08:03:25Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "5d48d7f5d3becfba708d9675430b97fdceffb19f",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 1,
+      "duration_seconds": 21.25,
+      "last_lines": [
+        "Ran 313 tests in 21.030s",
+        "",
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.offline.test_s02_offline_build",
+      "exit_code": 0,
+      "duration_seconds": 5.19,
+      "last_lines": [
+        "Ran 42 tests in 5.076s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "5d48d7f5d3becfba708d9675430b97fdceffb19f"
+      ]
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "duration_seconds": 0.01,
+      "last_lines": [
+        "?? tests/offline/s02_fixtures.py",
+        "?? tests/offline/test_s02_offline_build.py",
+        "?? tests/recovery/test_s01_preservation.py"
+      ]
+    }
+  ],
+  "verbose_run_seconds": 5.23
+}
