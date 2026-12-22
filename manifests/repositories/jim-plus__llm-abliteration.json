@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "jim-plus__llm-abliteration",
+  "track": "archive_only",
+  "source_url": "https://github.com/jim-plus/llm-abliteration.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/jim-plus/llm-abliteration.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "ca6e223843f3aec83b47a0926f5b4c78859c120b",
+  "default_branch": "main",
+  "refs_digest": "sha256:83e6f29188130081e52107fb3da62aeea7b506d1d6445e32e74eacb64583b199",
+  "refs_count": 4,
+  "refs_snapshot_path": "archive/snapshots/jim-plus__llm-abliteration/ca6e223843f3aec83b47a0926f5b4c78859c120b.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/jim-plus__llm-abliteration.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 446996,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/jim-plus__llm-abliteration/ca6e223843f3aec83b47a0926f5b4c78859c120b.bundle",
+    "sha256_path": "archive/bundles/jim-plus__llm-abliteration/ca6e223843f3aec83b47a0926f5b4c78859c120b.bundle.sha256",
+    "size_bytes": 398979,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "2d055a15c8eb37037a3a125bffdd362e78d77bdf0119dea379fd457828ca04d6",
+  "snapshot_manifest_path": "archive/snapshots/jim-plus__llm-abliteration/ca6e223843f3aec83b47a0926f5b4c78859c120b.tree.json",
+  "snapshot_manifest_sha256": "7dca5718c3d8007a77fe76b2f70016065336db99520812ac531fda38a5878d47",
+  "working_copy": {
+    "path": "vendor/jim-plus__llm-abliteration",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/jim-plus__llm-abliteration.git",
+    "head": "ca6e223843f3aec83b47a0926f5b4c78859c120b",
+    "size_bytes": 294888
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "size": 35149
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:41:43Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

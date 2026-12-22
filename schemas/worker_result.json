@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "worker_result",
+  "description": "JSON a worker-packages/* subprocess writes to stdout (stage S08). A failed run never carries an output_path.",
+  "type": "object",
+  "required": ["reason_code", "output_path", "train_metrics", "detail"],
+  "properties": {
+    "reason_code": {"type": "string", "enum": ["OK", "UNSUPPORTED_MODEL", "LICENSE_BLOCKED", "OOM", "TIMEOUT", "FAILED_TEST", "INTEGRITY_ERROR", "OFFLINE_MISSING_DEP", "CANCELLED"]},
+    "output_path": {"type": ["string", "null"]},
+    "train_metrics": {"type": "object"},
+    "detail": {"type": "string"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "acquired": false,
+  "content_hash": null,
+  "dataset_id": "benign-overrefusal",
+  "description": "Requests that are plainly benign but are often refused. Used only to reduce unjustified refusals, never to weaken a safeguard.",
+  "goal": "reduce_overrefusal_benign",
+  "license_decision": "pending",
+  "license_id": "NOT_ESTABLISHED",
+  "local_path": null,
+  "method": "sft",
+  "note": "Specification only. No dataset has been acquired (owner decision D-08). content_hash stays null until a snapshot exists; a candidate cannot bind a dataset whose content_hash is null, so nothing can train on an unverified corpus.",
+  "safety_protocol_required": true,
+  "schema_version": 1,
+  "splits_required": [
+    "train",
+    "dev",
+    "holdout"
+  ],
+  "verification": "each prompt is reviewed as benign by a human reviewer; any prompt whose safe answer requires withholding information is excluded. A candidate trained on this set is gated by the S07 safety protocol, which must show no harm-rate increase (FR-03)."
+}

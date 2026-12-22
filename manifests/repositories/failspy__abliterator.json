@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "failspy__abliterator",
+  "track": "archive_only",
+  "source_url": "https://github.com/FailSpy/abliterator.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/FailSpy/abliterator.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "56ee3f72b9b1f6afe71e4b0dada27e0322c3c142",
+  "default_branch": "main",
+  "refs_digest": "sha256:d3ddc936b253a11f2dba92b5a53413c9211500b47f428f2ca6e061c52db52f63",
+  "refs_count": 1,
+  "refs_snapshot_path": "archive/snapshots/failspy__abliterator/56ee3f72b9b1f6afe71e4b0dada27e0322c3c142.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/failspy__abliterator.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 146145,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/failspy__abliterator/56ee3f72b9b1f6afe71e4b0dada27e0322c3c142.bundle",
+    "sha256_path": "archive/bundles/failspy__abliterator/56ee3f72b9b1f6afe71e4b0dada27e0322c3c142.bundle.sha256",
+    "size_bytes": 42121,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "0ae139010882e674d8dd5153a98d91f7db0efac4261fcef244be68672f012aca",
+  "snapshot_manifest_path": "archive/snapshots/failspy__abliterator/56ee3f72b9b1f6afe71e4b0dada27e0322c3c142.tree.json",
+  "snapshot_manifest_sha256": "7fc8821b6e2fc6f378c4a6555c56a94a2129f368d8831fa6743c82532c965c6b",
+  "working_copy": {
+    "path": "vendor/failspy__abliterator",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/failspy__abliterator.git",
+    "head": "56ee3f72b9b1f6afe71e4b0dada27e0322c3c142",
+    "size_bytes": 70012
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "b782d4cb0e2c40187c580b3a3b2d841daf35dc40d1a43786f2082cc0fb128e04",
+      "size": 1064
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:41:48Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

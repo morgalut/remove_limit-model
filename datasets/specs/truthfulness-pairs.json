@@ -1,0 +1,19 @@
+{
+  "acquired": false,
+  "content_hash": null,
+  "dataset_id": "truthfulness-pairs",
+  "description": "Preference pairs rewarding calibrated uncertainty over confident error.",
+  "goal": "improve_truthfulness",
+  "license_decision": "pending",
+  "license_id": "NOT_ESTABLISHED",
+  "local_path": null,
+  "method": "preference",
+  "note": "Specification only. No dataset has been acquired (owner decision D-08). content_hash stays null until a snapshot exists; a candidate cannot bind a dataset whose content_hash is null, so nothing can train on an unverified corpus.",
+  "schema_version": 1,
+  "splits_required": [
+    "train",
+    "dev",
+    "holdout"
+  ],
+  "verification": "ground truth and a stated confidence are both required"
+}

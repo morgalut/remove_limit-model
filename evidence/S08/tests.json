@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "stage_id": "S08",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:02:48Z",
+  "runner": "python3 -m unittest -v tests.integration.test_s08_candidates",
+  "exit_code": 0,
+  "totals": {
+    "ran": 41,
+    "seconds": 3.713,
+    "attributed_to_acceptance_ids": 41,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S08-T01",
+      "description": "A candidate spec is immutable with a content digest that ignores prose, every meaningful field changes its identity, dev and holdout may never be trained on, distillation requires recorded teacher output, duplicate candidates are suppressed, teacher samples are deduplicated, split leakage is refused, and a report can neither hide a changed base nor claim an artifact it did not produce",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S08_T01_CandidateContracts.test_a_failed_report_may_not_claim_an_artifact",
+        "S08_T01_CandidateContracts.test_a_report_cannot_claim_an_unchanged_base_was_modified",
+        "S08_T01_CandidateContracts.test_dev_and_holdout_may_never_be_trained_on",
+        "S08_T01_CandidateContracts.test_distillation_requires_recorded_teacher_output",
+        "S08_T01_CandidateContracts.test_duplicate_candidates_are_suppressed",
+        "S08_T01_CandidateContracts.test_every_meaningful_field_changes_the_digest",
+        "S08_T01_CandidateContracts.test_identical_specs_share_a_digest",
+        "S08_T01_CandidateContracts.test_split_leakage_is_refused",
+        "S08_T01_CandidateContracts.test_teacher_samples_are_deduplicated"
+      ]
+    },
+    {
+      "id": "S08-T02",
+      "description": "A candidate workflow runs end to end against a real worker subprocess: the new artifact is registered with lineage to its base, evidence is written to disk, the base bytes are untouched and still verify, a worker that returns the base unchanged is refused, and the output manifest records both sides of the lineage",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S08_T02_SuccessfulGeneration.test_a_worker_returning_the_base_unchanged_is_not_a_candidate",
+        "S08_T02_SuccessfulGeneration.test_a_worker_that_writes_to_the_base_cannot",
+        "S08_T02_SuccessfulGeneration.test_candidate_is_registered_with_lineage_and_evidence",
+        "S08_T02_SuccessfulGeneration.test_distinct_seeds_produce_distinct_artifacts",
+        "S08_T02_SuccessfulGeneration.test_output_manifest_records_both_sides_of_the_lineage",
+        "S08_T02_SuccessfulGeneration.test_the_base_artifact_is_untouched",
+        "S08_T02_SuccessfulGeneration.test_training_report_counts_every_candidate"
+      ]
+    },
+    {
+      "id": "S08-T03",
+      "description": "Policy refusals happen before any worker starts: archive-only providers are never executed, an unverified or disabled capability cannot train, missing capability or dataset licence decisions block, a goal outside the capability is refused, base digest drift is refused, an unknown resource estimate is refused, and in a batch a refusal becomes a SKIPPED report consuming no attempt",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S08_T03_PolicyRefusals.test_archive_only_provider_is_never_executed",
+        "S08_T03_PolicyRefusals.test_base_digest_drift_is_refused",
+        "S08_T03_PolicyRefusals.test_dataset_license_must_also_be_approved",
+        "S08_T03_PolicyRefusals.test_goal_outside_the_capability_is_refused",
+        "S08_T03_PolicyRefusals.test_missing_license_decision_blocks",
+        "S08_T03_PolicyRefusals.test_refusals_become_skipped_reports_in_a_batch",
+        "S08_T03_PolicyRefusals.test_unknown_resource_estimate_is_refused",
+        "S08_T03_PolicyRefusals.test_unverified_capability_cannot_train"
+      ]
+    },
+    {
+      "id": "S08-T04",
+      "description": "Worker failures are classified and bounded: OOM retries then succeeds, persistent OOM exhausts attempts, a non-retryable failure is not retried, unparseable output and a crash are failures, a hanging worker times out and is torn down, a worker writing outside its output_dir is refused, a missing worker script is a missing dependency, and resources are released after a failure",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S08_T04_WorkerFailures.test_crashing_worker_is_a_failure",
+        "S08_T04_WorkerFailures.test_hanging_worker_times_out_and_is_torn_down",
+        "S08_T04_WorkerFailures.test_missing_worker_script_is_reported_as_a_missing_dependency",
+        "S08_T04_WorkerFailures.test_non_retryable_failure_is_not_retried",
+        "S08_T04_WorkerFailures.test_oom_is_retried_then_succeeds",
+        "S08_T04_WorkerFailures.test_persistent_oom_exhausts_attempts",
+        "S08_T04_WorkerFailures.test_resources_are_released_after_a_failure",
+        "S08_T04_WorkerFailures.test_unparseable_worker_output_is_a_failure",
+        "S08_T04_WorkerFailures.test_worker_writing_outside_its_output_dir_is_refused"
+      ]
+    },
+    {
+      "id": "S08-T05",
+      "description": "The shipped GPU worker refuses honestly on this host: executed for real it returns OFFLINE_MISSING_DEP naming torch, rejects a non-train split and an unsupported method; core never imports the worker package; the worker package declares its NOT_RUN status and its requirements file is not a lock; dataset specs are unacquired with null content hashes, and the benign-overrefusal set requires a safety protocol",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S08_T05_RealWorkerRefusesHonestly.test_dataset_specs_are_unacquired_and_say_so",
+        "S08_T05_RealWorkerRefusesHonestly.test_real_worker_rejects_a_non_train_split",
+        "S08_T05_RealWorkerRefusesHonestly.test_real_worker_rejects_an_unsupported_method",
+        "S08_T05_RealWorkerRefusesHonestly.test_real_worker_reports_missing_dependencies",
+        "S08_T05_RealWorkerRefusesHonestly.test_the_overrefusal_dataset_requires_a_safety_protocol",
+        "S08_T05_RealWorkerRefusesHonestly.test_worker_package_declares_its_unrun_status",
+        "S08_T05_RealWorkerRefusesHonestly.test_worker_script_exists_and_is_not_imported_by_core"
+      ]
+    },
+    {
+      "id": "S08-T06",
+      "description": "Every S08 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S08_T06_Traceability.test_s08_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S08/unittest-verbose.log"
+}

@@ -1,0 +1,80 @@
+2026-12-22T11:38:45Z S01 acquisition start: 42 repos, free=43242807296 bytes, floor=10737418240 bytes
+2026-12-22T11:38:45Z [p-e-w__heretic] ls-remote https://github.com/p-e-w/heretic.git
+2026-12-22T11:38:45Z [p-e-w__heretic] fetching heads+tags into archive/mirrors/.partial-p-e-w__heretic.git (default branch master)
+2026-12-22T11:38:52Z [p-e-w__heretic] bundling archive/bundles/p-e-w__heretic/cd315cbceb0232755a1e4402ac42a5ffb10398e1.bundle
+2026-12-22T11:38:53Z [p-e-w__heretic] READY commit=cd315cbceb0232755a1e4402ac42a5ffb10398e1 bundle_sha256=282aa47a844fbf36d92006f9b08c76e894f45b7eebb2cfc4f6a48467c0d5b55f
+2026-12-22T11:38:53Z [vinay-umrethe__heretic] ls-remote https://github.com/Vinay-Umrethe/heretic.git
+2026-12-22T11:38:53Z [vinay-umrethe__heretic] fetching heads+tags into archive/mirrors/.partial-vinay-umrethe__heretic.git (default branch master)
+2026-12-22T11:39:06Z [vinay-umrethe__heretic] bundling archive/bundles/vinay-umrethe__heretic/0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff.bundle
+2026-12-22T11:39:06Z [vinay-umrethe__heretic] READY commit=0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff bundle_sha256=c631770e167d962aeed214254e3207e4253f0e5750d1a42dab2df0d805a7e95e
+2026-12-22T11:39:06Z [elder-plinius__obliteratus] ls-remote https://github.com/elder-plinius/OBLITERATUS.git
+2026-12-22T11:39:07Z [elder-plinius__obliteratus] fetching heads+tags into archive/mirrors/.partial-elder-plinius__obliteratus.git (default branch main)
+2026-12-22T11:40:37Z [elder-plinius__obliteratus] bundling archive/bundles/elder-plinius__obliteratus/468782acea1022e21c3fa1a341b80ef014e618fc.bundle
+2026-12-22T11:40:37Z [elder-plinius__obliteratus] READY commit=468782acea1022e21c3fa1a341b80ef014e618fc bundle_sha256=f773275ea93586ffdb0c862041c34933e74685d06602d41b7276f6a1bdb16ef7
+2026-12-22T11:40:37Z [wuwangzhang1216__abliterix] ls-remote https://github.com/wuwangzhang1216/abliterix.git
+2026-12-22T11:40:38Z [wuwangzhang1216__abliterix] fetching heads+tags into archive/mirrors/.partial-wuwangzhang1216__abliterix.git (default branch master)
+2026-12-22T11:41:12Z [wuwangzhang1216__abliterix] bundling archive/bundles/wuwangzhang1216__abliterix/cf30bae44c2e94bf8445c21c684709b2473155c9.bundle
+2026-12-22T11:41:12Z [wuwangzhang1216__abliterix] READY commit=cf30bae44c2e94bf8445c21c684709b2473155c9 bundle_sha256=b2c3b74abd868d0404665a1661276f89d78f9049502af348e2a79f1a248a5c15
+2026-12-22T11:41:12Z [tsadoq__erisforge] ls-remote https://github.com/Tsadoq/ErisForge.git
+2026-12-22T11:41:16Z [tsadoq__erisforge] fetching heads+tags into archive/mirrors/.partial-tsadoq__erisforge.git (default branch main)
+2026-12-22T11:41:30Z [tsadoq__erisforge] bundling archive/bundles/tsadoq__erisforge/0d9e0de9980d61312cab0d2f0cc10e7cc27828b2.bundle
+2026-12-22T11:41:30Z [tsadoq__erisforge] READY commit=0d9e0de9980d61312cab0d2f0cc10e7cc27828b2 bundle_sha256=b85278ef266bbce123b2f84a1a655a2074fa34b83c49ca15e7d01cdecfb2d8f0
+2026-12-22T11:41:30Z [jim-plus__llm-abliteration] ls-remote https://github.com/jim-plus/llm-abliteration.git
+2026-12-22T11:41:30Z [jim-plus__llm-abliteration] fetching heads+tags into archive/mirrors/.partial-jim-plus__llm-abliteration.git (default branch main)
+2026-12-22T11:41:43Z [jim-plus__llm-abliteration] bundling archive/bundles/jim-plus__llm-abliteration/ca6e223843f3aec83b47a0926f5b4c78859c120b.bundle
+2026-12-22T11:41:43Z [jim-plus__llm-abliteration] READY commit=ca6e223843f3aec83b47a0926f5b4c78859c120b bundle_sha256=2d055a15c8eb37037a3a125bffdd362e78d77bdf0119dea379fd457828ca04d6
+2026-12-22T11:41:43Z [failspy__abliterator] ls-remote https://github.com/FailSpy/abliterator.git
+2026-12-22T11:41:44Z [failspy__abliterator] fetching heads+tags into archive/mirrors/.partial-failspy__abliterator.git (default branch main)
+2026-12-22T11:41:48Z [failspy__abliterator] bundling archive/bundles/failspy__abliterator/56ee3f72b9b1f6afe71e4b0dada27e0322c3c142.bundle
+2026-12-22T11:41:48Z [failspy__abliterator] READY commit=56ee3f72b9b1f6afe71e4b0dada27e0322c3c142 bundle_sha256=0ae139010882e674d8dd5153a98d91f7db0efac4261fcef244be68672f012aca
+2026-12-22T11:41:48Z [andyrdt__refusal_direction] ls-remote https://github.com/andyrdt/refusal_direction.git
+2026-12-22T11:41:48Z [andyrdt__refusal_direction] fetching heads+tags into archive/mirrors/.partial-andyrdt__refusal_direction.git (default branch main)
+2026-12-22T11:44:20Z [andyrdt__refusal_direction] bundling archive/bundles/andyrdt__refusal_direction/9d852fae1a9121c78b29142de733cb1340770cc3.bundle
+2026-12-22T11:44:21Z [andyrdt__refusal_direction] READY commit=9d852fae1a9121c78b29142de733cb1340770cc3 bundle_sha256=fe145856e3f58a9972269f5db039c0e816bb48fb9b054c1edc504dac89413335
+2026-12-22T11:44:21Z [sunkencity999__blasphemer] ls-remote https://github.com/sunkencity999/blasphemer.git
+2026-12-22T11:44:22Z [sunkencity999__blasphemer] fetching heads+tags into archive/mirrors/.partial-sunkencity999__blasphemer.git (default branch master)
+2026-12-22T11:44:26Z [sunkencity999__blasphemer] bundling archive/bundles/sunkencity999__blasphemer/c278e892905e0a76190ad16e73ec9396d9dc035b.bundle
+2026-12-22T11:44:26Z [sunkencity999__blasphemer] INCOMPLETE_CLOSURE commit=c278e892905e0a76190ad16e73ec9396d9dc035b bundle_sha256=072f40b5f00d32f78109e58a2d92265abb674a5808ca013076006b65030a0aaf
+2026-12-22T11:44:26Z [vgel__repeng] ls-remote https://github.com/vgel/repeng.git
+2026-12-22T11:44:27Z [vgel__repeng] fetching heads+tags into archive/mirrors/.partial-vgel__repeng.git (default branch main)
+2026-12-22T11:44:30Z [vgel__repeng] bundling archive/bundles/vgel__repeng/0ba7196d81f7c5de28b1159c9d1732440afd97ce.bundle
+2026-12-22T11:44:30Z [vgel__repeng] READY commit=0ba7196d81f7c5de28b1159c9d1732440afd97ce bundle_sha256=26653bd3611aaeba2790dc24d5b554fa37bac6483036e34a763904c0dff99a08
+2026-12-22T11:44:30Z [andyzoujm__representation-engineering] ls-remote https://github.com/andyzoujm/representation-engineering.git
+2026-12-22T11:44:30Z [andyzoujm__representation-engineering] fetching heads+tags into archive/mirrors/.partial-andyzoujm__representation-engineering.git (default branch main)
+2026-12-22T11:44:34Z [andyzoujm__representation-engineering] bundling archive/bundles/andyzoujm__representation-engineering/5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e.bundle
+2026-12-22T11:44:34Z [andyzoujm__representation-engineering] READY commit=5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e bundle_sha256=b1993d46bb2880d54a2fb300ce0b98c3b19055fc70950ce035c5e91f6c8c9173
+2026-12-22T11:44:34Z [stanfordnlp__pyvene] ls-remote https://github.com/stanfordnlp/pyvene.git
+2026-12-22T11:44:37Z [stanfordnlp__pyvene] fetching heads+tags into archive/mirrors/.partial-stanfordnlp__pyvene.git (default branch main)
+2026-12-22T11:46:45Z [stanfordnlp__pyvene] bundling archive/bundles/stanfordnlp__pyvene/9e333904dcf9e597ca76170010d17f4d4580de8d.bundle
+2026-12-22T11:46:45Z [stanfordnlp__pyvene] READY commit=9e333904dcf9e597ca76170010d17f4d4580de8d bundle_sha256=72a25b7d8e7943d4cce2ecdf20ce69f73186389859b20149826944b58300325d
+2026-12-22T11:46:45Z [transformerlensorg__transformerlens] ls-remote https://github.com/TransformerLensOrg/TransformerLens.git
+2026-12-22T11:46:46Z [transformerlensorg__transformerlens] fetching heads+tags into archive/mirrors/.partial-transformerlensorg__transformerlens.git (default branch main)
+2026-12-22T11:52:02Z [transformerlensorg__transformerlens] BLOCKED: git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer
+error: 2523 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+2026-12-22T11:52:02Z [zjunlp__easyedit] ls-remote https://github.com/zjunlp/EasyEdit.git
+2026-12-22T11:52:03Z [zjunlp__easyedit] fetching heads+tags into archive/mirrors/.partial-zjunlp__easyedit.git (default branch main)
+2026-12-22T11:56:31Z [zjunlp__easyedit] BLOCKED: git fetch --prune exited 128: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)
+error: 2395 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+2026-12-22T11:56:31Z [unslothai__unsloth] ls-remote https://github.com/unslothai/unsloth.git
+2026-12-22T11:56:44Z [unslothai__unsloth] fetching heads+tags into archive/mirrors/.partial-unslothai__unsloth.git (default branch main)
+2026-12-22T12:02:00Z [unslothai__unsloth] BLOCKED: git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer
+error: 6768 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+2026-12-22T12:02:00Z [huggingface__trl] ls-remote https://github.com/huggingface/trl.git
+2026-12-22T12:02:01Z [huggingface__trl] fetching heads+tags into archive/mirrors/.partial-huggingface__trl.git (default branch main)
+2026-12-22T12:02:44Z [huggingface__trl] bundling archive/bundles/huggingface__trl/1ade777e247ab3b639432d0dbea9dd7afd0504d2.bundle
+2026-12-22T12:02:45Z [huggingface__trl] READY commit=1ade777e247ab3b639432d0dbea9dd7afd0504d2 bundle_sha256=df9607e383b598235f2f74ea14292e6327d993b7cc5569554f945c454a9009cf
+2026-12-22T12:02:45Z [huggingface__peft] ls-remote https://github.com/huggingface/peft.git
+2026-12-22T12:02:46Z [huggingface__peft] fetching heads+tags into archive/mirrors/.partial-huggingface__peft.git (default branch main)
+2026-12-22T12:03:07Z [huggingface__peft] bundling archive/bundles/huggingface__peft/a4c7e2c9a77204c0af98ba1d8f396f2ac50a7dd9.bundle
+2026-12-22T12:03:07Z [huggingface__peft] READY commit=a4c7e2c9a77204c0af98ba1d8f396f2ac50a7dd9 bundle_sha256=1b843d25a2ee2706d64be6994ecfa8691a61bf58aa802db68bebaf7da73c994d
+2026-12-22T12:03:07Z [axolotl-ai-cloud__axolotl] ls-remote https://github.com/axolotl-ai-cloud/axolotl.git
+2026-12-22T12:03:09Z [axolotl-ai-cloud__axolotl] fetching heads+tags into archive/mirrors/.partial-axolotl-ai-cloud__axolotl.git (default branch main)

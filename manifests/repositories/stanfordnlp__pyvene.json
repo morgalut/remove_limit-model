@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "stanfordnlp__pyvene",
+  "track": "research",
+  "source_url": "https://github.com/stanfordnlp/pyvene.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/stanfordnlp/pyvene.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "9e333904dcf9e597ca76170010d17f4d4580de8d",
+  "default_branch": "main",
+  "refs_digest": "sha256:d3b7c729fa4747ac99558b17df62d7ca8679ac8c9d514759610d402052247bbf",
+  "refs_count": 81,
+  "refs_snapshot_path": "archive/snapshots/stanfordnlp__pyvene/9e333904dcf9e597ca76170010d17f4d4580de8d.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/stanfordnlp__pyvene.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 27019698,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/stanfordnlp__pyvene/9e333904dcf9e597ca76170010d17f4d4580de8d.bundle",
+    "sha256_path": "archive/bundles/stanfordnlp__pyvene/9e333904dcf9e597ca76170010d17f4d4580de8d.bundle.sha256",
+    "size_bytes": 26819658,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "72a25b7d8e7943d4cce2ecdf20ce69f73186389859b20149826944b58300325d",
+  "snapshot_manifest_path": "archive/snapshots/stanfordnlp__pyvene/9e333904dcf9e597ca76170010d17f4d4580de8d.tree.json",
+  "snapshot_manifest_sha256": "768add14bcb2b21dcb425bf7a24e88d83c8fe87302acb784cf0178cf142d789c",
+  "working_copy": {
+    "path": "vendor/stanfordnlp__pyvene",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/stanfordnlp__pyvene.git",
+    "head": "9e333904dcf9e597ca76170010d17f4d4580de8d",
+    "size_bytes": 10373819
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:46:45Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "huggingface__trl",
+  "track": "preferred",
+  "source_url": "https://github.com/huggingface/trl.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/huggingface/trl.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "1ade777e247ab3b639432d0dbea9dd7afd0504d2",
+  "default_branch": "main",
+  "refs_digest": "sha256:fdf1017063cbef0a60b1db9f3c74b014b5d6ac76e947a82dff68c1cba10f421c",
+  "refs_count": 717,
+  "refs_snapshot_path": "archive/snapshots/huggingface__trl/1ade777e247ab3b639432d0dbea9dd7afd0504d2.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/huggingface__trl.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 62735935,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/huggingface__trl/1ade777e247ab3b639432d0dbea9dd7afd0504d2.bundle",
+    "sha256_path": "archive/bundles/huggingface__trl/1ade777e247ab3b639432d0dbea9dd7afd0504d2.bundle.sha256",
+    "size_bytes": 60754257,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "df9607e383b598235f2f74ea14292e6327d993b7cc5569554f945c454a9009cf",
+  "snapshot_manifest_path": "archive/snapshots/huggingface__trl/1ade777e247ab3b639432d0dbea9dd7afd0504d2.tree.json",
+  "snapshot_manifest_sha256": "882ee52aa0ca7d84d272e2591c9b6c4b2b5e26d0ff9674ba22e260a36e0cc827",
+  "working_copy": {
+    "path": "vendor/huggingface__trl",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/huggingface__trl.git",
+    "head": "1ade777e247ab3b639432d0dbea9dd7afd0504d2",
+    "size_bytes": 12365551
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "1bf614b1fdc40fbd344aa58d00d17d5fd0d252ea333a05be018a38959c8b2998",
+      "size": 11355
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T12:02:45Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

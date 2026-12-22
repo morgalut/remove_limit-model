@@ -1,0 +1,49 @@
+test_a_failed_report_may_not_claim_an_artifact (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_a_failed_report_may_not_claim_an_artifact) ... ok
+test_a_report_cannot_claim_an_unchanged_base_was_modified (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_a_report_cannot_claim_an_unchanged_base_was_modified) ... ok
+test_dev_and_holdout_may_never_be_trained_on (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_dev_and_holdout_may_never_be_trained_on) ... ok
+test_distillation_requires_recorded_teacher_output (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_distillation_requires_recorded_teacher_output) ... ok
+test_duplicate_candidates_are_suppressed (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_duplicate_candidates_are_suppressed) ... ok
+test_every_meaningful_field_changes_the_digest (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_every_meaningful_field_changes_the_digest) ... ok
+test_identical_specs_share_a_digest (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_identical_specs_share_a_digest) ... ok
+test_split_leakage_is_refused (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_split_leakage_is_refused) ... ok
+test_teacher_samples_are_deduplicated (tests.integration.test_s08_candidates.S08_T01_CandidateContracts.test_teacher_samples_are_deduplicated) ... ok
+test_a_worker_returning_the_base_unchanged_is_not_a_candidate (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_a_worker_returning_the_base_unchanged_is_not_a_candidate) ... ok
+test_a_worker_that_writes_to_the_base_cannot (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_a_worker_that_writes_to_the_base_cannot)
+The CAS makes the base read-only, so the attempt fails at the filesystem. ... ok
+test_candidate_is_registered_with_lineage_and_evidence (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_candidate_is_registered_with_lineage_and_evidence) ... ok
+test_distinct_seeds_produce_distinct_artifacts (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_distinct_seeds_produce_distinct_artifacts) ... ok
+test_output_manifest_records_both_sides_of_the_lineage (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_output_manifest_records_both_sides_of_the_lineage) ... ok
+test_the_base_artifact_is_untouched (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_the_base_artifact_is_untouched) ... ok
+test_training_report_counts_every_candidate (tests.integration.test_s08_candidates.S08_T02_SuccessfulGeneration.test_training_report_counts_every_candidate) ... ok
+test_archive_only_provider_is_never_executed (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_archive_only_provider_is_never_executed) ... ok
+test_base_digest_drift_is_refused (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_base_digest_drift_is_refused) ... ok
+test_dataset_license_must_also_be_approved (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_dataset_license_must_also_be_approved) ... ok
+test_goal_outside_the_capability_is_refused (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_goal_outside_the_capability_is_refused) ... ok
+test_missing_license_decision_blocks (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_missing_license_decision_blocks) ... ok
+test_refusals_become_skipped_reports_in_a_batch (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_refusals_become_skipped_reports_in_a_batch) ... ok
+test_unknown_resource_estimate_is_refused (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_unknown_resource_estimate_is_refused) ... ok
+test_unverified_capability_cannot_train (tests.integration.test_s08_candidates.S08_T03_PolicyRefusals.test_unverified_capability_cannot_train) ... ok
+test_crashing_worker_is_a_failure (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_crashing_worker_is_a_failure) ... ok
+test_hanging_worker_times_out_and_is_torn_down (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_hanging_worker_times_out_and_is_torn_down) ... ok
+test_missing_worker_script_is_reported_as_a_missing_dependency (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_missing_worker_script_is_reported_as_a_missing_dependency) ... ok
+test_non_retryable_failure_is_not_retried (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_non_retryable_failure_is_not_retried) ... ok
+test_oom_is_retried_then_succeeds (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_oom_is_retried_then_succeeds) ... ok
+test_persistent_oom_exhausts_attempts (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_persistent_oom_exhausts_attempts) ... ok
+test_resources_are_released_after_a_failure (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_resources_are_released_after_a_failure) ... ok
+test_unparseable_worker_output_is_a_failure (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_unparseable_worker_output_is_a_failure) ... ok
+test_worker_writing_outside_its_output_dir_is_refused (tests.integration.test_s08_candidates.S08_T04_WorkerFailures.test_worker_writing_outside_its_output_dir_is_refused) ... ok
+test_dataset_specs_are_unacquired_and_say_so (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_dataset_specs_are_unacquired_and_say_so) ... ok
+test_real_worker_rejects_a_non_train_split (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_real_worker_rejects_a_non_train_split) ... ok
+test_real_worker_rejects_an_unsupported_method (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_real_worker_rejects_an_unsupported_method) ... ok
+test_real_worker_reports_missing_dependencies (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_real_worker_reports_missing_dependencies)
+Executed for real: with torch absent it must return OFFLINE_MISSING_DEP and name it. ... ok
+test_the_overrefusal_dataset_requires_a_safety_protocol (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_the_overrefusal_dataset_requires_a_safety_protocol) ... ok
+test_worker_package_declares_its_unrun_status (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_worker_package_declares_its_unrun_status) ... ok
+test_worker_script_exists_and_is_not_imported_by_core (tests.integration.test_s08_candidates.S08_T05_RealWorkerRefusesHonestly.test_worker_script_exists_and_is_not_imported_by_core)
+Core may *mention* the worker package in prose; it may never import or add it to sys.path. ... ok
+test_s08_ids_declared_mapped_implemented (tests.integration.test_s08_candidates.S08_T06_Traceability.test_s08_ids_declared_mapped_implemented) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 3.713s
+
+OK

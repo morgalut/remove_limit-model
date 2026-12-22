@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "repo_id": "zjunlp__easyedit",
+  "track": "research",
+  "source_url": "https://github.com/zjunlp/EasyEdit.git",
+  "former_urls": [],
+  "resolved_url": null,
+  "resolved_url_method": "not_contacted",
+  "status": "BLOCKED",
+  "reasons": [
+    {
+      "code": "GIT_FAILED_TEST",
+      "detail": "git fetch --prune exited 128: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 2395 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output"
+    }
+  ],
+  "commit": null,
+  "default_branch": null,
+  "refs_digest": null,
+  "refs_count": null,
+  "refs_snapshot_path": null,
+  "mirror": null,
+  "bundle": null,
+  "bundle_sha256": null,
+  "snapshot_manifest_path": null,
+  "snapshot_manifest_sha256": null,
+  "working_copy": null,
+  "closure": {
+    "lfs": "unknown",
+    "submodules": "unknown",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": null,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:56:31Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

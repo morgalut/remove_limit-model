@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "worker_request",
+  "description": "JSON handed to a worker-packages/* subprocess on stdin (stage S08).",
+  "type": "object",
+  "required": ["candidate_key", "spec", "base_path", "output_dir", "attempt", "timeout_seconds"],
+  "properties": {
+    "candidate_key": {"type": "string", "pattern": "^cnd-[0-9a-f]{32}$"},
+    "spec": {"type": "object"},
+    "base_path": {"type": "string", "minLength": 1},
+    "output_dir": {"type": "string", "minLength": 1},
+    "attempt": {"type": "integer", "minimum": 1},
+    "timeout_seconds": {"type": "integer", "minimum": 1},
+    "spec_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

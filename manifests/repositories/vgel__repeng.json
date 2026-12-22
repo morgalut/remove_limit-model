@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "vgel__repeng",
+  "track": "research",
+  "source_url": "https://github.com/vgel/repeng.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/vgel/repeng.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "0ba7196d81f7c5de28b1159c9d1732440afd97ce",
+  "default_branch": "main",
+  "refs_digest": "sha256:ef2721604d519c0594b07ba5fd02b5ddaf1899c6f2e2c01495d4b937f93d5f61",
+  "refs_count": 4,
+  "refs_snapshot_path": "archive/snapshots/vgel__repeng/0ba7196d81f7c5de28b1159c9d1732440afd97ce.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/vgel__repeng.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 408118,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/vgel__repeng/0ba7196d81f7c5de28b1159c9d1732440afd97ce.bundle",
+    "sha256_path": "archive/bundles/vgel__repeng/0ba7196d81f7c5de28b1159c9d1732440afd97ce.bundle.sha256",
+    "size_bytes": 373940,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "26653bd3611aaeba2790dc24d5b554fa37bac6483036e34a763904c0dff99a08",
+  "snapshot_manifest_path": "archive/snapshots/vgel__repeng/0ba7196d81f7c5de28b1159c9d1732440afd97ce.tree.json",
+  "snapshot_manifest_sha256": "f39427da5fc17a17f7f4b4af3b81de11d366c08d2eff2f0b7e4850c89fb29ac2",
+  "working_copy": {
+    "path": "vendor/vgel__repeng",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/vgel__repeng.git",
+    "head": "0ba7196d81f7c5de28b1159c9d1732440afd97ce",
+    "size_bytes": 658202
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "243ba6b588caafb711566c4e0f9825ba16567f2e90e1fefad57ebb6e7330b7c3",
+      "size": 1068
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:44:30Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

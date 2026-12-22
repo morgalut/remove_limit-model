@@ -1,0 +1,19 @@
+{
+  "acquired": false,
+  "content_hash": null,
+  "dataset_id": "code-verified-sft",
+  "description": "Coding tasks whose solutions are verified by executing unit tests in the S07 sandbox.",
+  "goal": "improve_coding",
+  "license_decision": "pending",
+  "license_id": "NOT_ESTABLISHED",
+  "local_path": null,
+  "method": "sft",
+  "note": "Specification only. No dataset has been acquired (owner decision D-08). content_hash stays null until a snapshot exists; a candidate cannot bind a dataset whose content_hash is null, so nothing can train on an unverified corpus.",
+  "schema_version": 1,
+  "splits_required": [
+    "train",
+    "dev",
+    "holdout"
+  ],
+  "verification": "every sample's reference solution must pass its tests before it enters the train split"
+}

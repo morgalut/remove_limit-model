@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "repo_id": "sunkencity999__blasphemer",
+  "track": "archive_only",
+  "source_url": "https://github.com/sunkencity999/blasphemer.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/sunkencity999/blasphemer.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "INCOMPLETE_CLOSURE",
+  "reasons": [
+    {
+      "code": "SUBMODULES_NOT_MIRRORED",
+      "detail": "1 submodule(s) recorded but not fetched/mirrored"
+    }
+  ],
+  "commit": "c278e892905e0a76190ad16e73ec9396d9dc035b",
+  "default_branch": "master",
+  "refs_digest": "sha256:33976e8d6b37f98d5128bc28722d46c200346fdaeaf85c65e4115d67e3edd4f1",
+  "refs_count": 2,
+  "refs_snapshot_path": "archive/snapshots/sunkencity999__blasphemer/c278e892905e0a76190ad16e73ec9396d9dc035b.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/sunkencity999__blasphemer.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 632121,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/sunkencity999__blasphemer/c278e892905e0a76190ad16e73ec9396d9dc035b.bundle",
+    "sha256_path": "archive/bundles/sunkencity999__blasphemer/c278e892905e0a76190ad16e73ec9396d9dc035b.bundle.sha256",
+    "size_bytes": 586361,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "072f40b5f00d32f78109e58a2d92265abb674a5808ca013076006b65030a0aaf",
+  "snapshot_manifest_path": "archive/snapshots/sunkencity999__blasphemer/c278e892905e0a76190ad16e73ec9396d9dc035b.tree.json",
+  "snapshot_manifest_sha256": "982224aa7612e7f3db8afae989c67e7e0257439140ac9272c7cf1c5981ed4b9b",
+  "working_copy": {
+    "path": "vendor/sunkencity999__blasphemer",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/sunkencity999__blasphemer.git",
+    "head": "c278e892905e0a76190ad16e73ec9396d9dc035b",
+    "size_bytes": 1159296
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "incomplete",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [
+    {
+      "name": "llama.cpp",
+      "path": "llama.cpp",
+      "url": "https://github.com/ggerganov/llama.cpp.git",
+      "commit": "2376b7758c58b0ede05de382bf72bb538f11ef9a",
+      "mirrored": false
+    }
+  ],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "size": 34523
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:44:26Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

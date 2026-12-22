@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "andyrdt__refusal_direction",
+  "track": "archive_only",
+  "source_url": "https://github.com/andyrdt/refusal_direction.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/andyrdt/refusal_direction.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "9d852fae1a9121c78b29142de733cb1340770cc3",
+  "default_branch": "main",
+  "refs_digest": "sha256:0baddbe7dfe9d580176e039110fa4461e4b29ff0a45b597259ed79e001c73eb8",
+  "refs_count": 3,
+  "refs_snapshot_path": "archive/snapshots/andyrdt__refusal_direction/9d852fae1a9121c78b29142de733cb1340770cc3.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/andyrdt__refusal_direction.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 35048587,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/andyrdt__refusal_direction/9d852fae1a9121c78b29142de733cb1340770cc3.bundle",
+    "sha256_path": "archive/bundles/andyrdt__refusal_direction/9d852fae1a9121c78b29142de733cb1340770cc3.bundle.sha256",
+    "size_bytes": 35012904,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "fe145856e3f58a9972269f5db039c0e816bb48fb9b054c1edc504dac89413335",
+  "snapshot_manifest_path": "archive/snapshots/andyrdt__refusal_direction/9d852fae1a9121c78b29142de733cb1340770cc3.tree.json",
+  "snapshot_manifest_sha256": "49f1bafdb8daeb40bdab8800feb00179586ff67f4a7aee96bd03fa3d8f78e7ab",
+  "working_copy": {
+    "path": "vendor/andyrdt__refusal_direction",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/andyrdt__refusal_direction.git",
+    "head": "9d852fae1a9121c78b29142de733cb1340770cc3",
+    "size_bytes": 63766791
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:44:21Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

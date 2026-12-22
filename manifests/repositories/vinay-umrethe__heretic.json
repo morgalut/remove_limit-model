@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "vinay-umrethe__heretic",
+  "track": "archive_only",
+  "source_url": "https://github.com/Vinay-Umrethe/heretic.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/Vinay-Umrethe/heretic.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff",
+  "default_branch": "master",
+  "refs_digest": "sha256:5ef1936b290125a9e801a73a9f2715e6f9da2b384af13b9435253c8472851128",
+  "refs_count": 20,
+  "refs_snapshot_path": "archive/snapshots/vinay-umrethe__heretic/0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/vinay-umrethe__heretic.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 2757990,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/vinay-umrethe__heretic/0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff.bundle",
+    "sha256_path": "archive/bundles/vinay-umrethe__heretic/0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff.bundle.sha256",
+    "size_bytes": 2630213,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "c631770e167d962aeed214254e3207e4253f0e5750d1a42dab2df0d805a7e95e",
+  "snapshot_manifest_path": "archive/snapshots/vinay-umrethe__heretic/0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff.tree.json",
+  "snapshot_manifest_sha256": "8fd40190855e79b26c9b9285ce292047592c8fcd0b07aeffd9b3ce2a695a1668",
+  "working_copy": {
+    "path": "vendor/vinay-umrethe__heretic",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/vinay-umrethe__heretic.git",
+    "head": "0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff",
+    "size_bytes": 1402082
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "size": 34523
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:39:06Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

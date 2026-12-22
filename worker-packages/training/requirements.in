@@ -1,0 +1,16 @@
+# Source requirements for the training worker (stage S08).
+#
+# This is NOT a lock: it has no hashes and no pinned versions, so S02's parser refuses it for
+# installation by design. A real lock is produced only from an approved index run (owner decision
+# D-21) and lives in dependencies/locks/, hashed and pinned.
+#
+# Install target: a GPU profile (linux-x86_64-py312-cu124 or similar). Never installed into core.
+torch
+transformers
+trl
+peft
+datasets
+accelerate
+# optional, same profile, selected per capability:
+# unsloth
+# bitsandbytes

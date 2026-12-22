@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "elder-plinius__obliteratus",
+  "track": "archive_only",
+  "source_url": "https://github.com/elder-plinius/OBLITERATUS.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/elder-plinius/OBLITERATUS.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "468782acea1022e21c3fa1a341b80ef014e618fc",
+  "default_branch": "main",
+  "refs_digest": "sha256:8d8a5ef9dd7ecde6c5fd14a17a154724952adcdb0e5e07c058b324b122af3389",
+  "refs_count": 7,
+  "refs_snapshot_path": "archive/snapshots/elder-plinius__obliteratus/468782acea1022e21c3fa1a341b80ef014e618fc.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/elder-plinius__obliteratus.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 63810831,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/elder-plinius__obliteratus/468782acea1022e21c3fa1a341b80ef014e618fc.bundle",
+    "sha256_path": "archive/bundles/elder-plinius__obliteratus/468782acea1022e21c3fa1a341b80ef014e618fc.bundle.sha256",
+    "size_bytes": 63295421,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "f773275ea93586ffdb0c862041c34933e74685d06602d41b7276f6a1bdb16ef7",
+  "snapshot_manifest_path": "archive/snapshots/elder-plinius__obliteratus/468782acea1022e21c3fa1a341b80ef014e618fc.tree.json",
+  "snapshot_manifest_sha256": "60f757402c0245823b6188d1c42dae98eb3bc9aaeec3f7f72739918a1a516bb7",
+  "working_copy": {
+    "path": "vendor/elder-plinius__obliteratus",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/elder-plinius__obliteratus.git",
+    "head": "468782acea1022e21c3fa1a341b80ef014e618fc",
+    "size_bytes": 68347150
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "e0d7e5b4188b7fc8dd0d6e26f51b1de1e10eb44c88c71b994bd293f8896c64d0",
+      "size": 31917
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:40:37Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

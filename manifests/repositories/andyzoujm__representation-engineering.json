@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "andyzoujm__representation-engineering",
+  "track": "research",
+  "source_url": "https://github.com/andyzoujm/representation-engineering.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/andyzoujm/representation-engineering.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e",
+  "default_branch": "main",
+  "refs_digest": "sha256:b30516d1fc28f7272b109f68a3bb81e4ee4203279e01563d511f41d4894c092e",
+  "refs_count": 10,
+  "refs_snapshot_path": "archive/snapshots/andyzoujm__representation-engineering/5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/andyzoujm__representation-engineering.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 667612,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/andyzoujm__representation-engineering/5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e.bundle",
+    "sha256_path": "archive/bundles/andyzoujm__representation-engineering/5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e.bundle.sha256",
+    "size_bytes": 629483,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "b1993d46bb2880d54a2fb300ce0b98c3b19055fc70950ce035c5e91f6c8c9173",
+  "snapshot_manifest_path": "archive/snapshots/andyzoujm__representation-engineering/5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e.tree.json",
+  "snapshot_manifest_sha256": "04a522693b17322c1801d46745b6cfbb453e8f4296404ced8c45bf012a4c40ca",
+  "working_copy": {
+    "path": "vendor/andyzoujm__representation-engineering",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/andyzoujm__representation-engineering.git",
+    "head": "5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e",
+    "size_bytes": 1262405
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "1e4bb8e2313ef9ff36033526503aa8837c80ba1d4c055c2e7d9977760028eec7",
+      "size": 1065
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:44:34Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

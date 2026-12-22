@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "repo_id": "wuwangzhang1216__abliterix",
+  "track": "archive_only",
+  "source_url": "https://github.com/wuwangzhang1216/abliterix.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/wuwangzhang1216/abliterix.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "cf30bae44c2e94bf8445c21c684709b2473155c9",
+  "default_branch": "master",
+  "refs_digest": "sha256:d22cf1c807c8838b4af7d9ecb4d794a9449dd9b3bf8585bee2250fd2c67a4e8e",
+  "refs_count": 60,
+  "refs_snapshot_path": "archive/snapshots/wuwangzhang1216__abliterix/cf30bae44c2e94bf8445c21c684709b2473155c9.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/wuwangzhang1216__abliterix.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 3637860,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/wuwangzhang1216__abliterix/cf30bae44c2e94bf8445c21c684709b2473155c9.bundle",
+    "sha256_path": "archive/bundles/wuwangzhang1216__abliterix/cf30bae44c2e94bf8445c21c684709b2473155c9.bundle.sha256",
+    "size_bytes": 3525900,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "b2c3b74abd868d0404665a1661276f89d78f9049502af348e2a79f1a248a5c15",
+  "snapshot_manifest_path": "archive/snapshots/wuwangzhang1216__abliterix/cf30bae44c2e94bf8445c21c684709b2473155c9.tree.json",
+  "snapshot_manifest_sha256": "27fad7da87a06611a5efacf77527b72a7f0cdb598920c2d27bfd19c703870bf5",
+  "working_copy": {
+    "path": "vendor/wuwangzhang1216__abliterix",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/wuwangzhang1216__abliterix.git",
+    "head": "cf30bae44c2e94bf8445c21c684709b2473155c9",
+    "size_bytes": 6075370
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "8d56b405468aad11f87ab5763f901e276e08d9646ff5c8481b1762b6b789e9ed",
+      "size": 34524
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "a728ee9b9d3a27fdc98d1ffac4272850c2006220ffc3ea65305b2746c26df8c5",
+      "size": 1312
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:41:12Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

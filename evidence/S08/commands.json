@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "stage_id": "S08",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:03:12Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "c36873f5d992dcb1eabe2a0ec55c64d810077e64",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 0,
+      "duration_seconds": 19.69,
+      "last_lines": [
+        "Ran 393 tests in 19.556s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.integration.test_s08_candidates",
+      "exit_code": 0,
+      "duration_seconds": 3.71,
+      "last_lines": [
+        "Ran 41 tests in 3.621s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "c36873f5d992dcb1eabe2a0ec55c64d810077e64"
+      ]
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "?? src/llm_optimizer/infrastructure/adapters/",
+        "?? tests/integration/",
+        "?? worker-packages/"
+      ]
+    }
+  ],
+  "verbose_run_seconds": 3.81
+}

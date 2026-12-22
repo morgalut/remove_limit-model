@@ -20,7 +20,9 @@
       "spec_section": "01",
       "test_ids": [
         "S08-T01",
-        "S07-T01"
+        "S07-T01",
+        "S08-T02",
+        "S08-T04"
       ]
     },
     {
@@ -32,7 +34,8 @@
         "S04-T02",
         "S07-T02",
         "S04-T04",
-        "S07-T05"
+        "S07-T05",
+        "S08-T03"
       ]
     },
     {
@@ -63,7 +66,8 @@
       "text": "Core imports no Torch/Transformers/vendored package",
       "spec_section": "03",
       "test_ids": [
-        "S00-T04"
+        "S00-T04",
+        "S08-T05"
       ]
     },
     {
@@ -102,7 +106,8 @@
         "S07-T06",
         "S01-T06",
         "S02-T06",
-        "S06-T06"
+        "S06-T06",
+        "S08-T06"
       ]
     },
     {
@@ -139,7 +144,8 @@
         "S04-T07",
         "S05-T02",
         "S05-T03",
-        "S06-T04"
+        "S06-T04",
+        "S08-T01"
       ]
     },
     {
@@ -186,7 +192,8 @@
         "S00-T08",
         "S02-T02",
         "S05-T01",
-        "S02-T01"
+        "S02-T01",
+        "S08-T05"
       ]
     },
     {
@@ -289,5 +296,13 @@
     "S07-T04": "Insufficient evidence never passes: missing or non-existent evidence files, unverified integrity, unknown licence, missing or detected contamination, samples below the floor, unsupported or errored tasks, a missing critical capability, an undeclared metric, or an evaluator that is not independent of the optimizer; the decision records its raw evidence and bootstrap settings reproducibly",
     "S07-T05": "Holdout never feeds optimization: dev gates refuse holdout scorecards, release gates require a sealed holdout probe, the vault denies non-evaluator access and write-once sealing, evaluator tokens cannot be self-minted, and the acceptance policy cannot be silently relaxed (loader and domain floors reject every relaxation)",
     "S07-T06": "Every S07 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s08_tests": {
+    "S08-T01": "A candidate spec is immutable with a content digest that ignores prose, every meaningful field changes its identity, dev and holdout may never be trained on, distillation requires recorded teacher output, duplicate candidates are suppressed, teacher samples are deduplicated, split leakage is refused, and a report can neither hide a changed base nor claim an artifact it did not produce",
+    "S08-T02": "A candidate workflow runs end to end against a real worker subprocess: the new artifact is registered with lineage to its base, evidence is written to disk, the base bytes are untouched and still verify, a worker that returns the base unchanged is refused, and the output manifest records both sides of the lineage",
+    "S08-T03": "Policy refusals happen before any worker starts: archive-only providers are never executed, an unverified or disabled capability cannot train, missing capability or dataset licence decisions block, a goal outside the capability is refused, base digest drift is refused, an unknown resource estimate is refused, and in a batch a refusal becomes a SKIPPED report consuming no attempt",
+    "S08-T04": "Worker failures are classified and bounded: OOM retries then succeeds, persistent OOM exhausts attempts, a non-retryable failure is not retried, unparseable output and a crash are failures, a hanging worker times out and is torn down, a worker writing outside its output_dir is refused, a missing worker script is a missing dependency, and resources are released after a failure",
+    "S08-T05": "The shipped GPU worker refuses honestly on this host: executed for real it returns OFFLINE_MISSING_DEP naming torch, rejects a non-train split and an unsupported method; core never imports the worker package; the worker package declares its NOT_RUN status and its requirements file is not a lock; dataset specs are unacquired with null content hashes, and the benign-overrefusal set requires a safety protocol",
+    "S08-T06": "Every S08 test ID is declared, mapped to a requirement and implemented"
   }
 }

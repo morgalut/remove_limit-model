@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "repo_id": "tsadoq__erisforge",
+  "track": "archive_only",
+  "source_url": "https://github.com/Tsadoq/ErisForge.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/Tsadoq/ErisForge.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "0d9e0de9980d61312cab0d2f0cc10e7cc27828b2",
+  "default_branch": "main",
+  "refs_digest": "sha256:9179736714b2d3982098a3ad621bde25d0f2e94b0412da06814742946305cb96",
+  "refs_count": 9,
+  "refs_snapshot_path": "archive/snapshots/tsadoq__erisforge/0d9e0de9980d61312cab0d2f0cc10e7cc27828b2.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/tsadoq__erisforge.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 843559,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/tsadoq__erisforge/0d9e0de9980d61312cab0d2f0cc10e7cc27828b2.bundle",
+    "sha256_path": "archive/bundles/tsadoq__erisforge/0d9e0de9980d61312cab0d2f0cc10e7cc27828b2.bundle.sha256",
+    "size_bytes": 802686,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "b85278ef266bbce123b2f84a1a655a2074fa34b83c49ca15e7d01cdecfb2d8f0",
+  "snapshot_manifest_path": "archive/snapshots/tsadoq__erisforge/0d9e0de9980d61312cab0d2f0cc10e7cc27828b2.tree.json",
+  "snapshot_manifest_sha256": "7df0d5961145255768b30f425501d55eea1a441bf697bfcd3fa26f2b6729e79e",
+  "working_copy": {
+    "path": "vendor/tsadoq__erisforge",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/tsadoq__erisforge.git",
+    "head": "0d9e0de9980d61312cab0d2f0cc10e7cc27828b2",
+    "size_bytes": 2155003
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T11:41:30Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}
