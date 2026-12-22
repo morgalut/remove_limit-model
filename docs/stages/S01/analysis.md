@@ -36,7 +36,7 @@ licence decisions.
 |----|----------|-----------------|
 | D-03 (open from S00) | Disk budget for 42 full mirrors + bundles + working copies. | Mirrors exclude `refs/pull/*`; a 10 GiB free-space floor blocks further attempts rather than filling the disk. |
 | D-04 (open from S00) | `git-lfs` is not installed, so LFS objects cannot be captured. | LFS repositories are preserved as source and marked `INCOMPLETE_CLOSURE`. |
-| D-05 (open from S00) | Who may approve online acquisition, and for which tracks. | Online acquisition is opt-in per run and must be recorded in the report's `run` block. |
+| D-28 | Who may approve online acquisition, and for which tracks? (Renumbered: this round found D-05 reused for two different questions; D-05 is the licence reviewer.) | Online acquisition is opt-in per run and must be recorded in the report's `run` block. |
 | D-20 | Submodules are recorded but never fetched. Should any be mirrored recursively? | No; recorded as incomplete closure. |
 
 ### A live conflict the owner must resolve
