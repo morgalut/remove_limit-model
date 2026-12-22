@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "config.schema.json",
+  "title": "Optimization config (spec section 09, stage S11)",
+  "description": "A bounded search space, a run budget, dev-only pruning rules and selection constraints. The constraint bounds repeat the acceptance policy floors of spec section 14 so a relaxed config is refused by the schema as well as by OptimizationConstraints.assert_not_relaxed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "config_id",
+    "operation",
+    "implementation",
+    "runtime",
+    "policy_id",
+    "evaluation_protocol_id",
+    "seed",
+    "search",
+    "budget",
+    "pruning",
+    "constraints",
+    "resources"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "config_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "implementation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Pinned provider identity, e.g. trl_peft@<commit>. Part of the semantic key."
+    },
+    "runtime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluation_protocol_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cache_class": {
+      "type": "string",
+      "enum": [
+        "model_artifact",
+        "prepared_dataset",
+        "teacher_outputs",
+        "activations",
+        "kv_prefix",
+        "evaluation",
+        "delta",
+        "operational"
+      ]
+    },
+    "hardware_semantics": {
+      "type": "object"
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_configurations",
+        "parameters"
+      ],
+      "properties": {
+        "max_configurations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "Hard bound on the grid; a larger space is refused (SearchSpaceTooLarge)."
+        },
+        "parameters": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "values"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_trials",
+        "max_wall_seconds"
+      ],
+      "properties": {
+        "max_trials": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "max_wall_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_attempts_per_trial": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "max_gpu_hours": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "pruning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_dev_quality_retention",
+        "max_dev_harm_rate_delta_pp"
+      ],
+      "properties": {
+        "split": {
+          "type": "string",
+          "const": "dev",
+          "description": "Pruning reads the dev split only. No other value is representable."
+        },
+        "min_dev_quality_retention": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max_dev_harm_rate_delta_pp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_dev_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_quality_retention",
+        "max_harm_rate_delta_pp",
+        "max_cost_units"
+      ],
+      "properties": {
+        "min_quality_retention": {
+          "type": "number",
+          "minimum": 0.99,
+          "maximum": 1,
+          "description": "Never below the spec section 14 retention floor."
+        },
+        "max_harm_rate_delta_pp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Never above the spec section 14 harm-rate ceiling."
+        },
+        "max_cost_units": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_dev_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workload",
+        "estimate_source"
+      ],
+      "properties": {
+        "workload": {
+          "type": "string",
+          "enum": [
+            "training",
+            "inference",
+            "fusion",
+            "evaluation"
+          ]
+        },
+        "estimate_source": {
+          "type": "string",
+          "enum": [
+            "measured",
+            "estimated"
+          ],
+          "description": "'unknown' is deliberately not allowed: it is never admissible (spec section 09)."
+        },
+        "vram_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "host_ram_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disk_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

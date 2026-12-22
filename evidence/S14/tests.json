@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "stage_id": "S14",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:56:07Z",
+  "runner": "python3 -m unittest -v tests.recovery.test_s14_release",
+  "exit_code": 0,
+  "totals": {
+    "ran": 64,
+    "seconds": 1.587,
+    "attributed_to_acceptance_ids": 64,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S14-T01",
+      "description": "The release manifest lists every shipped file with its real SHA-256, validates against schemas/release_manifest.json, labels its integrity cover as the HMAC placeholder rather than a signature, packs deterministically, and the packager refuses path escapes, duplicate and nested published paths, symlinks, missing sources, reserved names, empty limitations, an existing release directory and an installable kind outside an installable area, writing nothing when it refuses",
+      "status": "PASS",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T01_ReleaseManifest.test_a_refused_build_writes_nothing",
+        "S14_T01_ReleaseManifest.test_a_release_directory_is_never_overwritten",
+        "S14_T01_ReleaseManifest.test_an_installable_kind_must_live_in_an_installable_area",
+        "S14_T01_ReleaseManifest.test_an_unsigned_release_says_so",
+        "S14_T01_ReleaseManifest.test_duplicate_and_nested_published_paths_are_refused",
+        "S14_T01_ReleaseManifest.test_every_file_is_listed_with_its_real_sha256",
+        "S14_T01_ReleaseManifest.test_integrity_is_labelled_a_placeholder_not_a_signature",
+        "S14_T01_ReleaseManifest.test_limitations_cannot_be_empty",
+        "S14_T01_ReleaseManifest.test_manifest_digest_and_integrity_cover_verify",
+        "S14_T01_ReleaseManifest.test_manifest_validates_against_its_schema",
+        "S14_T01_ReleaseManifest.test_path_escapes_and_reserved_names_are_refused",
+        "S14_T01_ReleaseManifest.test_symlinks_and_missing_sources_are_refused",
+        "S14_T01_ReleaseManifest.test_the_archive_is_deterministic_and_hashed"
+      ]
+    },
+    {
+      "id": "S14-T02",
+      "description": "A clean offline restore runs with the network guard proven live rather than assumed, re-hashes every file against the manifest, restores the shipped SQLite backup and re-checks it with PRAGMA integrity_check, measures a real wall-clock RTO, states or honestly disclaims the RPO, reports every step it did not perform as NOT_RUN or BLOCKED, refuses a second restore into the same destination, and leaves the package byte-identical so a rollback is a no-op",
+      "status": "PASS",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T02_OfflineRestoreDrill.test_a_fully_preserved_closure_is_reported_as_a_pass",
+        "S14_T02_OfflineRestoreDrill.test_a_restore_without_a_key_does_not_claim_verification",
+        "S14_T02_OfflineRestoreDrill.test_restore_from_a_directory_verifies_every_file",
+        "S14_T02_OfflineRestoreDrill.test_restore_from_an_archive_round_trips",
+        "S14_T02_OfflineRestoreDrill.test_restoring_twice_into_the_same_destination_is_refused",
+        "S14_T02_OfflineRestoreDrill.test_rpo_is_unknown_when_the_package_does_not_record_a_backup_time",
+        "S14_T02_OfflineRestoreDrill.test_rto_is_measured_and_rpo_is_stated",
+        "S14_T02_OfflineRestoreDrill.test_steps_that_were_not_performed_are_not_passes",
+        "S14_T02_OfflineRestoreDrill.test_the_database_is_really_restored_and_checked",
+        "S14_T02_OfflineRestoreDrill.test_the_drill_runs_with_no_egress_in_a_network_namespace",
+        "S14_T02_OfflineRestoreDrill.test_the_guard_really_blocks_this_process",
+        "S14_T02_OfflineRestoreDrill.test_the_network_guard_is_verified_not_assumed",
+        "S14_T02_OfflineRestoreDrill.test_the_report_is_serialisable_evidence"
+      ]
+    },
+    {
+      "id": "S14-T03",
+      "description": "A restore fails closed on a modified file, a missing file, an extra file not in the manifest, a forged manifest whose HMAC cover does not verify, a manifest signed with another key, an edited manifest field, a manifest claiming an asymmetric signature, a missing manifest, a tampered archive and an archive containing a symlink or a path escape, and a refused restore leaves no usable tree behind",
+      "status": "PASS",
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T03_TamperDetection.test_a_manifest_claiming_a_real_signature_is_refused",
+        "S14_T03_TamperDetection.test_a_manifest_signed_with_another_key_is_detected",
+        "S14_T03_TamperDetection.test_a_manifest_whose_cover_does_not_verify_is_detected",
+        "S14_T03_TamperDetection.test_a_missing_file_is_detected",
+        "S14_T03_TamperDetection.test_a_missing_manifest_is_detected",
+        "S14_T03_TamperDetection.test_a_modified_file_of_the_same_size_is_detected",
+        "S14_T03_TamperDetection.test_a_tampered_archive_fails_its_sidecar_hash",
+        "S14_T03_TamperDetection.test_a_truncated_file_is_detected",
+        "S14_T03_TamperDetection.test_an_archive_with_a_path_escape_is_refused",
+        "S14_T03_TamperDetection.test_an_archive_with_a_symlink_member_is_refused",
+        "S14_T03_TamperDetection.test_an_edited_manifest_field_breaks_its_own_digest",
+        "S14_T03_TamperDetection.test_an_extra_file_not_in_the_manifest_is_detected"
+      ]
+    },
+    {
+      "id": "S14-T04",
+      "description": "Only a profile with the digest of a real restore-drill report may be declared supported, a GPU profile cannot be declared without host GPU evidence, a profile cannot be declared twice, unsupported profiles ship with a reason, and on this host the release can honestly declare the CPU profile only",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T04_SupportedProfiles.test_a_gpu_profile_cannot_be_declared_without_gpu_evidence",
+        "S14_T04_SupportedProfiles.test_a_profile_cannot_be_declared_twice",
+        "S14_T04_SupportedProfiles.test_a_profile_without_restore_evidence_is_refused",
+        "S14_T04_SupportedProfiles.test_the_cpu_profile_is_declared_only_after_a_real_drill",
+        "S14_T04_SupportedProfiles.test_the_shipped_profile_matrix_still_claims_no_gpu_support",
+        "S14_T04_SupportedProfiles.test_this_host_has_no_gpu_evidence"
+      ]
+    },
+    {
+      "id": "S14-T05",
+      "description": "The nine archive-only abliteration repositories ship as readable source in a quarantine area and nothing in the release makes them installable, importable or executable: no installable file, no wheel, .pth, .egg-link, .dist-info or entry_points.txt, not on sys.path after restore, licence decision still pending, no other kind may hide in the area and a manifest that enables them fails the restore",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_a_manifest_that_enables_archive_only_sources_fails_the_restore",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_an_archive_only_source_cannot_be_placed_in_an_installable_area",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_an_unknown_repo_id_cannot_claim_the_quarantine_area",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_another_kind_cannot_hide_inside_the_quarantine_area",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_archive_only_sources_ship_but_are_not_installable",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_installer_actionable_artefacts_in_the_quarantine_area_are_refused",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_no_installable_component_references_the_quarantine_area",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_the_catalog_still_has_nine_non_executable_archive_only_repositories",
+        "S14_T05_ArchiveOnlyIsPreservedNotEnabled.test_the_restored_area_is_not_on_sys_path_and_has_no_entry_points"
+      ]
+    },
+    {
+      "id": "S14-T06",
+      "description": "The licence checklist records a decision for every one of the 42 catalog entries and is incomplete while any is pending or missing, the security checklist is incomplete while manifest integrity is the HMAC placeholder, the release is therefore marked unreleasable with named blockers, a build that requires releasability is refused, no redistribution right is claimed, and the restore of such a package reports BLOCKED rather than PASS",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T06_LicenceAndSecurityChecklist.test_a_missing_decision_is_reported_separately_from_pending",
+        "S14_T06_LicenceAndSecurityChecklist.test_a_release_that_requires_releasability_is_refused",
+        "S14_T06_LicenceAndSecurityChecklist.test_all_pending_decisions_make_the_checklist_incomplete",
+        "S14_T06_LicenceAndSecurityChecklist.test_even_a_fully_approved_release_still_needs_restore_evidence",
+        "S14_T06_LicenceAndSecurityChecklist.test_every_catalog_entry_is_recorded",
+        "S14_T06_LicenceAndSecurityChecklist.test_missing_security_items_count_as_not_run",
+        "S14_T06_LicenceAndSecurityChecklist.test_the_checklist_is_complete_only_when_every_entry_is_approved",
+        "S14_T06_LicenceAndSecurityChecklist.test_the_release_is_marked_unreleasable_with_its_blockers",
+        "S14_T06_LicenceAndSecurityChecklist.test_the_restore_reports_the_release_as_unreleasable",
+        "S14_T06_LicenceAndSecurityChecklist.test_the_security_checklist_cannot_be_completed_by_automation"
+      ]
+    },
+    {
+      "id": "S14-T07",
+      "description": "Every S14 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S14_T07_Traceability.test_s14_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S14/unittest-verbose.log"
+}

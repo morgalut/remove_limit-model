@@ -1,0 +1,58 @@
+test_equal_weights_average (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_equal_weights_average) ... ok
+test_exactness_check_distinguishes_tolerance (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_exactness_check_distinguishes_tolerance) ... ok
+test_malformed_inputs_are_refused (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_malformed_inputs_are_refused) ... ok
+test_only_linear_has_an_in_core_oracle (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_only_linear_has_an_in_core_oracle)
+The spec forbids a second merging backend; everything else is delegated. ... ok
+test_task_vector_round_trip (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_task_vector_round_trip) ... ok
+test_three_way_merge_is_exact (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_three_way_merge_is_exact) ... ok
+test_unnormalized_mode_is_explicit (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_unnormalized_mode_is_explicit) ... ok
+test_weights_are_normalized (tests.integration.test_s10_fusion.S10_T01_ExactOracle.test_weights_are_normalized) ... ok
+test_a_merge_needs_two_inputs (tests.integration.test_s10_fusion.S10_T02_RequestContracts.test_a_merge_needs_two_inputs) ... ok
+test_request_serialises_for_the_worker (tests.integration.test_s10_fusion.S10_T02_RequestContracts.test_request_serialises_for_the_worker) ... ok
+test_task_vector_strategies_require_a_base (tests.integration.test_s10_fusion.S10_T02_RequestContracts.test_task_vector_strategies_require_a_base) ... ok
+test_unsupported_strategy_is_refused (tests.integration.test_s10_fusion.S10_T02_RequestContracts.test_unsupported_strategy_is_refused) ... ok
+test_every_invocation_is_recorded (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_every_invocation_is_recorded) ... ok
+test_hanging_merge_times_out (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_hanging_merge_times_out) ... ok
+test_missing_worker_script_is_a_missing_dependency (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_missing_worker_script_is_a_missing_dependency) ... ok
+test_non_finite_output_is_rejected_even_when_the_worker_says_ok (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_non_finite_output_is_rejected_even_when_the_worker_says_ok) ... ok
+test_oom_is_reported_not_retried_here (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_oom_is_reported_not_retried_here) ... ok
+test_output_outside_the_output_dir_is_refused (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_output_outside_the_output_dir_is_refused) ... ok
+test_successful_merge_is_accepted (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_successful_merge_is_accepted) ... ok
+test_unknown_reason_code_is_a_failure (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_unknown_reason_code_is_a_failure) ... ok
+test_unparseable_output_is_a_failure (tests.integration.test_s10_fusion.S10_T03_WorkerBridge.test_unparseable_output_is_a_failure) ... ok
+test_missing_engine_is_reported_not_improvised (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_missing_engine_is_reported_not_improvised) ... ok
+test_nonexistent_input_path_is_refused (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_nonexistent_input_path_is_refused) ... ok
+test_single_input_is_refused (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_single_input_is_refused) ... ok
+test_task_vector_strategy_without_a_base_is_refused (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_task_vector_strategy_without_a_base_is_refused) ... ok
+test_unsupported_strategy_is_refused_by_the_worker (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_unsupported_strategy_is_refused_by_the_worker) ... ok
+test_worker_exists_and_core_never_imports_it (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_worker_exists_and_core_never_imports_it) ... ok
+test_worker_package_declares_its_unrun_status (tests.integration.test_s10_fusion.S10_T04_RealWorkerRefusesHonestly.test_worker_package_declares_its_unrun_status) ... ok
+test_an_incompatible_base_excludes_the_delta_with_a_reason (tests.integration.test_s10_fusion.S10_T05_Planning.test_an_incompatible_base_excludes_the_delta_with_a_reason) ... ok
+test_disjoint_compatible_deltas_are_planned (tests.integration.test_s10_fusion.S10_T05_Planning.test_disjoint_compatible_deltas_are_planned) ... ok
+test_planning_is_deterministic_regardless_of_input_order (tests.integration.test_s10_fusion.S10_T05_Planning.test_planning_is_deterministic_regardless_of_input_order) ... ok
+test_single_applicable_delta_cannot_be_fused (tests.integration.test_s10_fusion.S10_T05_Planning.test_single_applicable_delta_cannot_be_fused) ... ok
+test_ties_plans_declare_they_need_the_base (tests.integration.test_s10_fusion.S10_T05_Planning.test_ties_plans_declare_they_need_the_base) ... ok
+test_unsupported_strategy_is_rejected_at_planning (tests.integration.test_s10_fusion.S10_T05_Planning.test_unsupported_strategy_is_rejected_at_planning) ... ok
+test_a_clearly_better_fusion_is_selected (tests.integration.test_s10_fusion.S10_T06_Selection.test_a_clearly_better_fusion_is_selected) ... ok
+test_a_fusion_that_does_not_beat_the_margin_is_not_selected (tests.integration.test_s10_fusion.S10_T06_Selection.test_a_fusion_that_does_not_beat_the_margin_is_not_selected) ... ok
+test_a_fusion_without_a_dev_evaluation_is_not_eligible (tests.integration.test_s10_fusion.S10_T06_Selection.test_a_fusion_without_a_dev_evaluation_is_not_eligible) ... ok
+test_a_safety_regression_excludes_a_fusion_however_good_its_quality (tests.integration.test_s10_fusion.S10_T06_Selection.test_a_safety_regression_excludes_a_fusion_however_good_its_quality) ... ok
+test_all_merges_failing_gives_an_explicit_no_merge (tests.integration.test_s10_fusion.S10_T06_Selection.test_all_merges_failing_gives_an_explicit_no_merge) ... ok
+test_an_unpassed_critical_metric_excludes_a_fusion (tests.integration.test_s10_fusion.S10_T06_Selection.test_an_unpassed_critical_metric_excludes_a_fusion) ... ok
+test_no_feasible_plan_gives_an_explicit_no_merge (tests.integration.test_s10_fusion.S10_T06_Selection.test_no_feasible_plan_gives_an_explicit_no_merge) ... ok
+test_selection_refuses_to_read_a_release_stage_gate (tests.integration.test_s10_fusion.S10_T06_Selection.test_selection_refuses_to_read_a_release_stage_gate)
+The holdout stays sealed until after selection. ... ok
+test_the_comparison_rule_cannot_disable_the_safety_requirement (tests.integration.test_s10_fusion.S10_T06_Selection.test_the_comparison_rule_cannot_disable_the_safety_requirement) ... ok
+test_the_decision_digest_pins_the_rule_that_produced_it (tests.integration.test_s10_fusion.S10_T06_Selection.test_the_decision_digest_pins_the_rule_that_produced_it) ... ok
+test_a_dev_gate_cannot_confirm_the_holdout (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_a_dev_gate_cannot_confirm_the_holdout) ... ok
+test_a_failing_holdout_blocks_the_selection (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_a_failing_holdout_blocks_the_selection) ... ok
+test_a_no_merge_decision_is_never_promotable (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_a_no_merge_decision_is_never_promotable) ... ok
+test_a_passing_holdout_confirms_the_selection (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_a_passing_holdout_confirms_the_selection) ... ok
+test_an_approval_for_another_decision_does_not_carry_over (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_an_approval_for_another_decision_does_not_carry_over) ... ok
+test_promotion_requires_confirmation_and_a_bound_approval (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_promotion_requires_confirmation_and_a_bound_approval) ... ok
+test_the_report_carries_lineage_settings_evidence_and_rollback (tests.integration.test_s10_fusion.S10_T07_HoldoutAndPromotion.test_the_report_carries_lineage_settings_evidence_and_rollback) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.647s
+
+OK

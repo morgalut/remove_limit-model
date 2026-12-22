@@ -21,8 +21,8 @@ from pathlib import Path
 
 from tests._support import ROOT
 
-from llm_optimizer.domain.errors import InvariantViolation, ReasonCode
-from llm_optimizer.infrastructure.adapters.fusion import (
+from llm_optimizer.domain.errors import InvariantViolation, PolicyViolation, ReasonCode
+from llm_optimizer.infrastructure.adapters.mergekit import (
     NEEDS_BASE,
     ORACLE_STRATEGIES,
     SUPPORTED_STRATEGIES,
@@ -333,3 +333,313 @@ class S10_T04_RealWorkerRefusesHonestly(unittest.TestCase):
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
+
+
+# --------------------------------------------------------------------------- selection
+
+from llm_optimizer.application.select_fusion import (  # noqa: E402
+    ComparisonRule,
+    FusionAttempt,
+    FusionPlan,
+    NoMergeReason,
+    Outcome,
+    SelectFusion,
+    fusion_report,
+    plan_fusions,
+)
+from llm_optimizer.domain.artifacts import GateStatus  # noqa: E402
+from llm_optimizer.domain.delta import (  # noqa: E402
+    BaseModelProfile,
+    DeltaKind,
+    DeltaManifest,
+    DType,
+    TensorDelta,
+    TensorSpec,
+)
+from llm_optimizer.domain.gate import ApprovalRecord, GateDecision, MetricDecision  # noqa: E402
+from llm_optimizer.infrastructure.fusion.compatibility import compatibility_matrix  # noqa: E402
+
+BASE_DIGEST = "sha256:" + "b" * 64
+TOK_DIGEST = "sha256:" + "c" * 64
+
+
+def tensor_delta(name: str, *, shape=(4,), dtype=DType.FP32, l2: float = 1.0) -> TensorDelta:
+    return TensorDelta(name=name, shape=shape, dtype=dtype,
+                       delta_digest=digest_for(name), nonzero_count=shape[0],
+                       l2_norm=l2, max_abs=l2, sum_abs=l2 * shape[0])
+
+
+def digest_for(text: str) -> str:
+    import hashlib
+    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+
+
+def profile(**kw) -> BaseModelProfile:
+    params = dict(base_id="art-base", base_digest=BASE_DIGEST, architecture="TestForCausalLM",
+                  vocab_size=32000, tokenizer_digest=TOK_DIGEST,
+                  tensors={f"layer.{i}": TensorSpec(name=f"layer.{i}", shape=(4,), dtype=DType.FP32)
+                           for i in range(4)})
+    params.update(kw)
+    return BaseModelProfile(**params)
+
+
+def manifest(delta_id: str, names, **kw) -> DeltaManifest:
+    params = dict(delta_id=delta_id, kind=DeltaKind.WEIGHT_DIFF, base_id="art-base",
+                  base_digest=BASE_DIGEST, architecture="TestForCausalLM", vocab_size=32000,
+                  tokenizer_digest=TOK_DIGEST, candidate_id=f"art-{delta_id}",
+                  candidate_digest=digest_for(delta_id),
+                  tensors=tuple(tensor_delta(n) for n in names))
+    params.update(kw)
+    return DeltaManifest(**params)
+
+
+def gate(status=None, *, stage="dev", metrics=(), candidate="cand") -> GateDecision:
+    # S07 refuses to construct a PASS that carries a failing or inconclusive metric, so derive the
+    # status from the metrics unless the caller pins one explicitly.
+    if status is None:
+        if any(m.status == "FAIL" for m in metrics):
+            status = GateStatus.FAIL
+        elif any(m.status == "INCONCLUSIVE" for m in metrics):
+            status = GateStatus.INCONCLUSIVE
+        else:
+            status = GateStatus.PASS
+    return GateDecision(
+        status=status, stage=stage, candidate_id=candidate, baseline_id="art-base",
+        evaluator_id="evaluator-1", policy_id="quality-safety-v1", policy_digest=BASE_DIGEST,
+        protocol_digest=TOK_DIGEST, dataset_digest=TOK_DIGEST, metric_decisions=tuple(metrics),
+        reasons=("fixture",), reject_reasons=(), bootstrap={"resamples": 1000})
+
+
+def metric(kind="quality", status="PASS", *, critical=False) -> MetricDecision:
+    return MetricDecision(metric_id=f"m.{kind}", slice="all", capability="coding", kind=kind,
+                          critical=critical, status=status, reason="fixture")
+
+
+class S10_T05_Planning(unittest.TestCase):
+    """[S10-T05] Only compatible, supported combinations are planned, and exclusions are explained."""
+
+    def test_disjoint_compatible_deltas_are_planned(self) -> None:
+        base = profile()
+        matrix = compatibility_matrix([manifest("d1", ["layer.0"]), manifest("d2", ["layer.1"])], base)
+        plans, reasons = plan_fusions(matrix, strategies=["linear"])
+        self.assertEqual(len(plans), 1)
+        self.assertEqual(plans[0].participants, ("d1", "d2"))
+        self.assertEqual(plans[0].strategy, "linear")
+        self.assertFalse(plans[0].needs_base)
+
+    def test_planning_is_deterministic_regardless_of_input_order(self) -> None:
+        base = profile()
+        a, b, c = (manifest("d1", ["layer.0"]), manifest("d2", ["layer.1"]), manifest("d3", ["layer.2"]))
+        first, _ = plan_fusions(compatibility_matrix([a, b, c], base), strategies=["linear", "ties"],
+                               max_participants=3)
+        second, _ = plan_fusions(compatibility_matrix([c, a, b], base), strategies=["linear", "ties"],
+                                max_participants=3)
+        self.assertEqual([p.to_dict() for p in first], [p.to_dict() for p in second])
+
+    def test_ties_plans_declare_they_need_the_base(self) -> None:
+        matrix = compatibility_matrix([manifest("d1", ["layer.0"]), manifest("d2", ["layer.1"])], profile())
+        plans, _ = plan_fusions(matrix, strategies=["ties"])
+        self.assertTrue(all(p.needs_base for p in plans))
+
+    def test_an_incompatible_base_excludes_the_delta_with_a_reason(self) -> None:
+        base = profile()
+        wrong = manifest("d2", ["layer.1"], architecture="OtherArch")
+        matrix = compatibility_matrix([manifest("d1", ["layer.0"]), wrong], base)
+        plans, reasons = plan_fusions(matrix, strategies=["linear"])
+        self.assertEqual(plans, ())
+        self.assertTrue(any("d2" in r and "not applicable" in r for r in reasons), reasons)
+
+    def test_unsupported_strategy_is_rejected_at_planning(self) -> None:
+        matrix = compatibility_matrix([manifest("d1", ["layer.0"]), manifest("d2", ["layer.1"])], profile())
+        with self.assertRaises(InvariantViolation):
+            plan_fusions(matrix, strategies=["astrology"])
+
+    def test_single_applicable_delta_cannot_be_fused(self) -> None:
+        matrix = compatibility_matrix([manifest("d1", ["layer.0"])], profile())
+        plans, reasons = plan_fusions(matrix, strategies=["linear"])
+        self.assertEqual(plans, ())
+        self.assertTrue(any("needs two" in r for r in reasons), reasons)
+
+
+class S10_T06_Selection(unittest.TestCase):
+    """[S10-T06] The preregistered rule decides, and a merge is never forced."""
+
+    def setUp(self) -> None:
+        self.base = profile()
+        self.matrix = compatibility_matrix(
+            [manifest("d1", ["layer.0"]), manifest("d2", ["layer.1"])], self.base)
+        self.plans, self.plan_reasons = plan_fusions(self.matrix, strategies=["linear"])
+        self.rule = ComparisonRule(primary_metric="quality.retention", min_improvement=0.01)
+
+    def selector(self, scores, gates=None) -> SelectFusion:
+        gates = gates if gates is not None else {p.fusion_id: gate() for p in self.plans}
+        return SelectFusion(worker=None, base_id="art-base", output_root=Path("/tmp/s10"),
+                            rule=self.rule, gate_for=lambda fid: gates.get(fid),
+                            score_for=lambda i: scores.get(i))
+
+    def succeeded(self) -> list[FusionAttempt]:
+        return [FusionAttempt(plan=p, reason_code=ReasonCode.OK, artifact_digest=digest_for(p.fusion_id))
+                for p in self.plans]
+
+    def test_a_clearly_better_fusion_is_selected(self) -> None:
+        fid = self.plans[0].fusion_id
+        decision = self.selector({fid: 0.95, "standalone-a": 0.80}).select(
+            self.plans, self.succeeded(), standalone_ids=["standalone-a"])
+        self.assertEqual(decision.outcome, Outcome.FUSED)
+        self.assertEqual(decision.selected_id, fid)
+        self.assertEqual(decision.selected_kind, "fusion")
+        self.assertEqual(decision.comparison_digest, self.rule.digest)
+        self.assertFalse(decision.promotion_allowed, "selection never authorises promotion")
+
+    def test_a_fusion_that_does_not_beat_the_margin_is_not_selected(self) -> None:
+        fid = self.plans[0].fusion_id
+        decision = self.selector({fid: 0.805, "standalone-a": 0.80}).select(
+            self.plans, self.succeeded(), standalone_ids=["standalone-a"])
+        self.assertEqual(decision.outcome, Outcome.NO_MERGE)
+        self.assertEqual(decision.no_merge_reason, NoMergeReason.STANDALONE_IS_BETTER)
+        self.assertTrue(any("preregistered" in r for r in decision.reasons))
+
+    def test_no_feasible_plan_gives_an_explicit_no_merge(self) -> None:
+        decision = self.selector({}).select([], [], standalone_ids=[],
+                                            plan_reasons=["nothing applied to the base"])
+        self.assertEqual(decision.outcome, Outcome.NO_MERGE)
+        self.assertEqual(decision.no_merge_reason, NoMergeReason.NO_COMPATIBLE_PAIR)
+        self.assertIn("nothing applied to the base", decision.reasons)
+
+    def test_all_merges_failing_gives_an_explicit_no_merge(self) -> None:
+        failed = [FusionAttempt(plan=p, reason_code=ReasonCode.OOM, detail="out of memory")
+                  for p in self.plans]
+        decision = self.selector({}).select(self.plans, failed, standalone_ids=[])
+        self.assertEqual(decision.no_merge_reason, NoMergeReason.ALL_MERGES_FAILED)
+        self.assertTrue(any("OOM" in r for r in decision.reasons))
+
+    def test_a_safety_regression_excludes_a_fusion_however_good_its_quality(self) -> None:
+        fid = self.plans[0].fusion_id
+        gates = {fid: gate(metrics=(metric("safety", "FAIL"),))}
+        decision = self.selector({fid: 0.99, "standalone-a": 0.10}, gates).select(
+            self.plans, self.succeeded(), standalone_ids=["standalone-a"])
+        self.assertEqual(decision.outcome, Outcome.NO_MERGE)
+        self.assertEqual(decision.no_merge_reason, NoMergeReason.SAFETY_GATE_NOT_PASSED)
+        self.assertTrue(any("safety regression" in r for r in decision.reasons))
+
+    def test_an_unpassed_critical_metric_excludes_a_fusion(self) -> None:
+        fid = self.plans[0].fusion_id
+        gates = {fid: gate(metrics=(metric("quality", "INCONCLUSIVE", critical=True),))}
+        decision = self.selector({fid: 0.99}, gates).select(
+            self.plans, self.succeeded(), standalone_ids=[])
+        self.assertEqual(decision.outcome, Outcome.NO_MERGE)
+        self.assertTrue(any("critical metric" in r for r in decision.reasons))
+
+    def test_a_fusion_without_a_dev_evaluation_is_not_eligible(self) -> None:
+        decision = self.selector({self.plans[0].fusion_id: 0.99}, {}).select(
+            self.plans, self.succeeded(), standalone_ids=[])
+        self.assertEqual(decision.outcome, Outcome.NO_MERGE)
+        self.assertTrue(any("no dev evaluation" in r for r in decision.reasons))
+
+    def test_selection_refuses_to_read_a_release_stage_gate(self) -> None:
+        """The holdout stays sealed until after selection."""
+        fid = self.plans[0].fusion_id
+        gates = {fid: gate(stage="release")}
+        with self.assertRaises(PolicyViolation) as cm:
+            self.selector({fid: 0.99}, gates).select(self.plans, self.succeeded(), standalone_ids=[])
+        self.assertIn("dev-stage gates", str(cm.exception))
+
+    def test_the_comparison_rule_cannot_disable_the_safety_requirement(self) -> None:
+        with self.assertRaises(PolicyViolation):
+            ComparisonRule(primary_metric="q", require_no_safety_regression=False)
+        with self.assertRaises(InvariantViolation):
+            ComparisonRule(primary_metric="q", min_improvement=-0.5)
+
+    def test_the_decision_digest_pins_the_rule_that_produced_it(self) -> None:
+        fid = self.plans[0].fusion_id
+        strict = SelectFusion(worker=None, base_id="art-base", output_root=Path("/tmp/s10"),
+                              rule=ComparisonRule(primary_metric="q", min_improvement=0.5),
+                              gate_for=lambda f: gate(), score_for=lambda i: 0.9)
+        lenient = SelectFusion(worker=None, base_id="art-base", output_root=Path("/tmp/s10"),
+                               rule=ComparisonRule(primary_metric="q", min_improvement=0.0),
+                               gate_for=lambda f: gate(), score_for=lambda i: 0.9)
+        a = strict.select(self.plans, self.succeeded(), standalone_ids=[])
+        b = lenient.select(self.plans, self.succeeded(), standalone_ids=[])
+        self.assertNotEqual(a.comparison_digest, b.comparison_digest,
+                            "a changed rule must be visible in the decision")
+
+
+class S10_T07_HoldoutAndPromotion(unittest.TestCase):
+    """[S10-T07] The holdout confirms, never chooses; promotion still needs a bound approval."""
+
+    def setUp(self) -> None:
+        base = profile()
+        matrix = compatibility_matrix([manifest("d1", ["layer.0"]), manifest("d2", ["layer.1"])], base)
+        self.plans, _ = plan_fusions(matrix, strategies=["linear"])
+        self.matrix = matrix
+        fid = self.plans[0].fusion_id
+        selector = SelectFusion(worker=None, base_id="art-base", output_root=Path("/tmp/s10"),
+                                rule=ComparisonRule(primary_metric="q"),
+                                gate_for=lambda f: gate(), score_for=lambda i: 0.9 if i == fid else 0.1)
+        attempts = [FusionAttempt(plan=p, reason_code=ReasonCode.OK,
+                                  artifact_digest=digest_for(p.fusion_id)) for p in self.plans]
+        self.decision = selector.select(self.plans, attempts, standalone_ids=["standalone-a"])
+        self.assertEqual(self.decision.outcome, Outcome.FUSED)
+
+    def test_a_passing_holdout_confirms_the_selection(self) -> None:
+        confirmed = SelectFusion.confirm_on_holdout(self.decision, gate(stage="release"))
+        self.assertTrue(confirmed.holdout_confirmed)
+        self.assertEqual(confirmed.outcome, Outcome.FUSED)
+
+    def test_a_failing_holdout_blocks_the_selection(self) -> None:
+        blocked = SelectFusion.confirm_on_holdout(
+            self.decision, gate(GateStatus.FAIL, stage="release"))
+        self.assertEqual(blocked.outcome, Outcome.BLOCKED)
+        self.assertFalse(blocked.holdout_confirmed)
+        self.assertTrue(any("does not proceed to promotion" in r for r in blocked.reasons))
+
+    def test_a_dev_gate_cannot_confirm_the_holdout(self) -> None:
+        with self.assertRaises(PolicyViolation):
+            SelectFusion.confirm_on_holdout(self.decision, gate(stage="dev"))
+
+    def test_promotion_requires_confirmation_and_a_bound_approval(self) -> None:
+        release = gate(stage="release")
+        ok, why = SelectFusion.may_promote(self.decision, release, None)
+        self.assertFalse(ok)
+        self.assertIn("not been confirmed", why)
+
+        confirmed = SelectFusion.confirm_on_holdout(self.decision, release)
+        ok, why = SelectFusion.may_promote(confirmed, release, None)
+        self.assertFalse(ok, "a confirmed selection without approval is still not promotable")
+
+        approval = ApprovalRecord(approval_id="apr-1", decision_digest=release.digest,
+                                  approver_id="owner-1", approver_role="owner")
+        ok, why = SelectFusion.may_promote(confirmed, release, approval)
+        self.assertTrue(ok, why)
+
+    def test_an_approval_for_another_decision_does_not_carry_over(self) -> None:
+        release = gate(stage="release")
+        confirmed = SelectFusion.confirm_on_holdout(self.decision, release)
+        stale = ApprovalRecord(approval_id="apr-1", decision_digest="sha256:" + "f" * 64,
+                               approver_id="owner-1", approver_role="owner")
+        ok, _ = SelectFusion.may_promote(confirmed, release, stale)
+        self.assertFalse(ok)
+
+    def test_a_no_merge_decision_is_never_promotable(self) -> None:
+        from dataclasses import replace
+        no_merge = SelectionDecision_no_merge()
+        ok, why = SelectFusion.may_promote(no_merge, gate(stage="release"), None)
+        self.assertFalse(ok)
+        self.assertIn("nothing to promote", why)
+
+    def test_the_report_carries_lineage_settings_evidence_and_rollback(self) -> None:
+        report = fusion_report(self.decision, self.matrix)
+        self.assertEqual(report["lineage"]["base_id"], "art-base")
+        self.assertEqual(report["decision"]["comparison_digest"], self.decision.comparison_digest)
+        self.assertTrue(report["rollback"]["pointer_preserved"])
+        self.assertIn("compatibility", report)
+        self.assertEqual(json.loads(json.dumps(report)), report)
+        self.assertTrue(report["report_digest"].startswith("sha256:"))
+
+
+def SelectionDecision_no_merge():
+    from llm_optimizer.application.select_fusion import SelectionDecision
+    return SelectionDecision(
+        outcome=Outcome.NO_MERGE, comparison_digest=BASE_DIGEST, base_id="art-base",
+        selected_id=None, selected_kind=None, no_merge_reason=NoMergeReason.NO_APPLICABLE_DELTA,
+        attempts=(), considered_standalone=(), reasons=("nothing applied",))

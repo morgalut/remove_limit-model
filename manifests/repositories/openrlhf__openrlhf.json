@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "openrlhf__openrlhf",
+  "track": "research",
+  "source_url": "https://github.com/OpenRLHF/OpenRLHF.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/OpenRLHF/OpenRLHF.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "69686e5d108af8dfa7f8bcdbd9b5f741b1591a71",
+  "default_branch": "main",
+  "refs_digest": "sha256:ba7623e16c1a2ae1d9f64aba235b2dee43a97eba65d9b4a4d911e5496a469892",
+  "refs_count": 197,
+  "refs_snapshot_path": "archive/snapshots/openrlhf__openrlhf/69686e5d108af8dfa7f8bcdbd9b5f741b1591a71.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/openrlhf__openrlhf.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 5604912,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/openrlhf__openrlhf/69686e5d108af8dfa7f8bcdbd9b5f741b1591a71.bundle",
+    "sha256_path": "archive/bundles/openrlhf__openrlhf/69686e5d108af8dfa7f8bcdbd9b5f741b1591a71.bundle.sha256",
+    "size_bytes": 5031939,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "e480d983796009df5d47a901d7b856e080029b0715f0faf82a6a4ca6df8e926d",
+  "snapshot_manifest_path": "archive/snapshots/openrlhf__openrlhf/69686e5d108af8dfa7f8bcdbd9b5f741b1591a71.tree.json",
+  "snapshot_manifest_sha256": "873a24fc3aed6d473b1bc5baffa4c269e0802d9369ab9264f701a60cd02ea87e",
+  "working_copy": {
+    "path": "vendor/openrlhf__openrlhf",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/openrlhf__openrlhf.git",
+    "head": "69686e5d108af8dfa7f8bcdbd9b5f741b1591a71",
+    "size_bytes": 1163854
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+      "size": 11356
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T12:04:36Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

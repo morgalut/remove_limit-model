@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "release_manifest.json",
+  "title": "Offline release manifest (spec section 17, stage S14)",
+  "description": "Every file in a release with its SHA-256, the profiles the release declares support for, the licence and security checklists, the archive-only quarantine block and the explicit limitations. The signature block is the HMAC-SHA256 integrity placeholder (owner decision D-22), not an asymmetric signature.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "release_id", "version", "created_at", "release_status",
+               "release_blockers", "distribution", "supported_profiles", "unsupported_profiles",
+               "files", "file_count", "total_bytes", "archive_only", "license_checklist",
+               "security_checklist", "notices", "recovery", "limitations", "integrity",
+               "tree_digest", "manifest_digest", "signature"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "release_manifest"},
+    "release_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "source_commit": {"type": ["string", "null"]},
+    "release_status": {"enum": ["releasable", "unreleasable"]},
+    "release_blockers": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["redistribution_claimed", "note"],
+      "properties": {
+        "redistribution_claimed": {"type": "boolean"},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "supported_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id", "accelerator", "offline_restore_verified", "restore_evidence",
+                     "gpu_evidence", "note"],
+        "properties": {
+          "profile_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+          "accelerator": {"enum": ["cpu", "cuda", "rocm", "metal"]},
+          "offline_restore_verified": {"const": true},
+          "restore_evidence": {"type": "string", "minLength": 1},
+          "gpu_evidence": {"type": "boolean"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "unsupported_profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["profile_id", "reason"],
+        "properties": {
+          "profile_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "sha256", "size_bytes", "installable"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^[^/][^\\\\]*$"},
+          "kind": {"enum": ["core_wheel", "worker_wheel", "lock", "source_bundle",
+                            "preservation_manifest", "archive_only_source", "notice", "sbom",
+                            "sample_model", "sample_data", "database_backup", "config", "doc"]},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size_bytes": {"type": "integer", "minimum": 0},
+          "installable": {"type": "boolean"}
+        }
+      }
+    },
+    "file_count": {"type": "integer", "minimum": 0},
+    "total_bytes": {"type": "integer", "minimum": 0},
+    "archive_only": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalog_count", "shipped_repo_ids", "file_count", "area", "installable",
+                   "importable", "executable", "entry_points", "import_paths", "license_decision",
+                   "note"],
+      "properties": {
+        "catalog_count": {"type": "integer", "minimum": 0},
+        "shipped_repo_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "file_count": {"type": "integer", "minimum": 0},
+        "area": {"const": "sources/archive_only/"},
+        "installable": {"const": false},
+        "importable": {"const": false},
+        "executable": {"const": false},
+        "entry_points": {"type": "array", "items": {"type": "string"}},
+        "import_paths": {"type": "array", "items": {"type": "string"}},
+        "license_decision": {"enum": ["pending", "blocked"]},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "license_checklist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "total", "approved", "pending", "missing", "blocked",
+                   "redistributable", "note", "items"],
+      "properties": {
+        "complete": {"type": "boolean"},
+        "total": {"type": "integer", "minimum": 0},
+        "approved": {"type": "integer", "minimum": 0},
+        "pending": {"type": "array", "items": {"type": "string"}},
+        "missing": {"type": "array", "items": {"type": "string"}},
+        "blocked": {"type": "array", "items": {"type": "string"}},
+        "redistributable": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string", "minLength": 1},
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["repo_id", "track", "observed_license", "decision", "redistributable"],
+            "properties": {
+              "repo_id": {"type": "string", "minLength": 1},
+              "track": {"type": "string", "minLength": 1},
+              "observed_license": {"type": "string"},
+              "decision": {"enum": ["pending", "missing", "blocked", "approved_private_use",
+                                    "approved_redistribution"]},
+              "redistributable": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "security_checklist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "items", "outstanding", "note"],
+      "properties": {
+        "complete": {"type": "boolean"},
+        "items": {
+          "type": "object",
+          "additionalProperties": {"enum": ["pass", "fail", "pending", "not_run"]}
+        },
+        "outstanding": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "required": ["runbook", "rto_seconds", "rpo", "measured"],
+      "additionalProperties": {"type": ["string", "number", "boolean", "null"]},
+      "properties": {
+        "runbook": {"type": "string", "minLength": 1},
+        "rto_seconds": {"type": ["number", "null"], "minimum": 0},
+        "rpo": {"type": ["string", "null"]},
+        "measured": {"type": "boolean"},
+        "db_backup_taken_at": {"type": ["string", "null"]},
+        "drill_report": {"type": ["string", "null"]}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "is_asymmetric_signature", "publisher_identity_proven", "note"],
+      "properties": {
+        "algorithm": {"enum": ["hmac-sha256", "none"]},
+        "is_asymmetric_signature": {"const": false},
+        "publisher_identity_proven": {"const": false},
+        "note": {"type": "string", "minLength": 1}
+      }
+    },
+    "tree_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "manifest_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "key_id", "value", "note"],
+      "properties": {
+        "algorithm": {"enum": ["hmac-sha256", "none"]},
+        "key_id": {"type": "string", "pattern": "^(hmac-key:[0-9a-f]{32}|none)$"},
+        "value": {"type": "string", "pattern": "^([0-9a-f]{64})?$"},
+        "note": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

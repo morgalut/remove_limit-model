@@ -1,0 +1,8 @@
+{
+  "fixture_id": "cpu_digest_chain_v1",
+  "description": "Chained SHA-256 over a deterministic 4 KiB payload, 60000 rounds. Pure CPU, stdlib only, no I/O, bit-for-bit reproducible on any host. Its expected_result proves the work was actually performed rather than short-circuited.",
+  "seed": 13,
+  "payload_bytes": 4096,
+  "rounds": 60000,
+  "expected_result": "sha256:2d769470de88e1f1dc7b94a05edaede8ce60703f6ef9ef61d6a451e0795e3b10"
+}

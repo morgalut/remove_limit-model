@@ -1,0 +1,18 @@
+{
+  "s09_tests": {
+    "S09-T01": "A delta manifest is streamable per-tensor metadata with a stable identity: statistics and digests but never tensor values, produced in one pass over values it does not keep, unchanged tensors dropped, sampled statistics self-declaring, and a digest covering every meaningful field while ignoring prose",
+    "S09-T02": "Conversion is validated and anything unrepresentable is refused by name: unknown or executable containers, undeclared or unvalidated quantisation, runtime-only steering vectors, unknown tensors, shape and stream-length disagreements, an empty delta, non-finite values, and a manifest document whose recorded digest no longer matches its content",
+    "S09-T03": "Compatibility is decided from declared metadata before anything is loaded: same-base deltas agree, while an incompatible base, architecture, vocabulary or tokenizer change, shape mismatch, unknown tensor, non-finite statistic, unmergeable dtype, runtime-only vector, unknown quantisation and unverified or broken weight tying are each refused with a named reason, and the matrix explains every incompatible cell",
+    "S09-T04": "The conflict report distinguishes disjoint changes from overlapping ones, reports magnitudes, duplicates and sampled estimates per shared tensor, stays advisory by construction, never makes a pair incompatible, and refuses to compare tensors of different shape",
+    "S09-T05": "Reconstruction is checked, not assumed: base plus delta must reproduce the candidate digest in exact mode, a tampered delta or wrong base is caught, and a float triple that does not round-trip fails exact mode but passes an explicit approximate mode with a declared tolerance that is never reported as exact",
+    "S09-T06": "The stage's gate artifacts are produced and machine-checkable: delta inventory, compatibility matrix, advisory conflict report and resource estimates; manifest documents validate against schemas/delta_manifest.json, estimates declare themselves as estimates rather than measurements, and no S09 module imports a heavy library",
+    "S09-T07": "Every S09 test ID is declared, mapped to an existing requirement and implemented"
+  },
+  "requirement_mappings": {
+    "FR-04": ["S09-T01", "S09-T02", "S09-T03", "S09-T04"],
+    "R-04": ["S09-T01", "S09-T05"],
+    "NFR-01": ["S09-T06"],
+    "NFR-05": ["S09-T06"],
+    "NFR-04": ["S09-T07"]
+  }
+}

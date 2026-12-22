@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "repo_id": "verl-project__verl",
+  "track": "research",
+  "source_url": "https://github.com/verl-project/verl.git",
+  "former_urls": [
+    "https://github.com/volcengine/verl.git"
+  ],
+  "resolved_url": "https://github.com/verl-project/verl.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "INCOMPLETE_CLOSURE",
+  "reasons": [
+    {
+      "code": "SUBMODULES_NOT_MIRRORED",
+      "detail": "1 submodule(s) recorded but not fetched/mirrored"
+    }
+  ],
+  "commit": "eb5e6920883b9936ad2eaacc03b95feb47e3ab5d",
+  "default_branch": "main",
+  "refs_digest": "sha256:e2a09ec01c6cf671b67f9aaa7e3d5d02e195161fc57a858f092c13954ecba382",
+  "refs_count": 38,
+  "refs_snapshot_path": "archive/snapshots/verl-project__verl/eb5e6920883b9936ad2eaacc03b95feb47e3ab5d.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/verl-project__verl.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 43766311,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/verl-project__verl/eb5e6920883b9936ad2eaacc03b95feb47e3ab5d.bundle",
+    "sha256_path": "archive/bundles/verl-project__verl/eb5e6920883b9936ad2eaacc03b95feb47e3ab5d.bundle.sha256",
+    "size_bytes": 42155606,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "09b57b56fcc6b73504fadba42700a15670d4cec77599a1b74b2cf0417fa1f62a",
+  "snapshot_manifest_path": "archive/snapshots/verl-project__verl/eb5e6920883b9936ad2eaacc03b95feb47e3ab5d.tree.json",
+  "snapshot_manifest_sha256": "f02353cd47313de9dd63a34a42cef71fbeec046b3552ecf4f23d5e5d9c4dd90d",
+  "working_copy": {
+    "path": "vendor/verl-project__verl",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/verl-project__verl.git",
+    "head": "eb5e6920883b9936ad2eaacc03b95feb47e3ab5d",
+    "size_bytes": 18862684
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "incomplete",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [
+    {
+      "name": "recipe",
+      "path": "recipe",
+      "url": "https://github.com/verl-project/verl-recipe.git",
+      "commit": "e7f889574b8301cc0f0fc1d57c6d67f31ffeb689",
+      "mirrored": false
+    }
+  ],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    {
+      "path": "Notice.txt",
+      "sha256": "f40ed94400d2b9636afb1f8019ab817255b19892d426c40eebe0c60d4850a1c9",
+      "size": 57
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T12:05:14Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

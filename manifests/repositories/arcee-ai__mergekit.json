@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "repo_id": "arcee-ai__mergekit",
+  "track": "preferred",
+  "source_url": "https://github.com/arcee-ai/mergekit.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/arcee-ai/mergekit.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "add55c029182bbbc6f45b8867eee160ff0195bfe",
+  "default_branch": "main",
+  "refs_digest": "sha256:8f55e56f1299735fea76d8523c1f2016f4f94de09e1873cc935d01de5384486a",
+  "refs_count": 32,
+  "refs_snapshot_path": "archive/snapshots/arcee-ai__mergekit/add55c029182bbbc6f45b8867eee160ff0195bfe.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/arcee-ai__mergekit.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 1664536,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/arcee-ai__mergekit/add55c029182bbbc6f45b8867eee160ff0195bfe.bundle",
+    "sha256_path": "archive/bundles/arcee-ai__mergekit/add55c029182bbbc6f45b8867eee160ff0195bfe.bundle.sha256",
+    "size_bytes": 1492433,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "1187557ceb2478f4ff4c30433aa2bd772d072296497e1040009d5efd54f528de",
+  "snapshot_manifest_path": "archive/snapshots/arcee-ai__mergekit/add55c029182bbbc6f45b8867eee160ff0195bfe.tree.json",
+  "snapshot_manifest_sha256": "06763273bda854702d5a1f65c9b709cd2db8dc4d53ae210fc311dd5ee133dcdd",
+  "working_copy": {
+    "path": "vendor/arcee-ai__mergekit",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/arcee-ai__mergekit.git",
+    "head": "add55c029182bbbc6f45b8867eee160ff0195bfe",
+    "size_bytes": 1074764
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "size": 7652
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T12:05:23Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "s11_tests": {
+    "S11-T01": "The search space is finite, bounded and enumerated in a reproducible odometer order: parameter registration order cannot change the enumeration or the space digest, an unbounded space is refused, a trial id depends only on the configuration value, and every reuse-relevant field (base digest, config, seed, implementation, runtime, policy, protocol, hardware semantics) changes the trial's semantic key",
+    "S11-T02": "Budget accounting is exact and the trial that would exceed a cap is refused before it runs: each of max_trials, max_wall_seconds and max_gpu_hours refuses the next trial in turn, spend never exceeds any cap in four budget fixtures, a refused reservation leaves the ledger unchanged, settlement charges the actual cost and frees the surplus, an executor that exceeds the ceiling it was handed is charged only the ceiling and stops the run, an overspent ledger cannot be constructed, and cost rounding never creates budget",
+    "S11-T03": "Constrained non-dominated selection over (quality, safety, cost) with a stated deterministic tie-break: equal objective vectors both stay on the front, the tie-break order is total, front and ranking do not depend on input order, infeasible candidates are excluded with their reasons, dominated candidates name their dominators, two runs over the same results produce an identical decision digest, a config that relaxes the acceptance policy is refused, and a decision can never claim promotion",
+    "S11-T04": "With no eligible candidate the planner returns an explicit keep-base decision carrying reasons - for all-infeasible, all-pruned, all-failed and empty runs - and a keep-base decision cannot be constructed naming a candidate",
+    "S11-T05": "The sealed holdout is unreachable: a non-dev observation, candidate metric or pruning rule cannot be constructed, a holdout scorecard handed to the planner refuses the whole decision, an optimizer-scope reader hitting an evaluator-private S05 cache entry raises CacheScopeViolation, the requester scope is not a constructor argument, and the decision and report state their dev-only evidence",
+    "S11-T06": "Cache reuse over the same job DAG: cache-on and cache-off produce the identical decision digest while the second cached run executes nothing and is charged nothing, a repeated configuration is never executed twice, a different base artifact is never served from another base's cache, and a cached payload without an observation is refused",
+    "S11-T07": "Failed trials, retries and resource refusals are recorded rather than hidden: a non-retryable failure ends the trial and is still charged, a transient failure is retried up to the attempt budget, an S06 admission refusal skips one trial without charging it while the search continues, admitted trials release their leases, and an unknown resource estimate is refused by both the type and the config schema",
+    "S11-T08": "A run is reconstructable from persisted state: the state round-trips through canonical JSON without loss, a run crashed after two trials resumes to the identical decision digest without re-running a completed trial, a state from a different config is refused, and a reservation persisted mid-trial still blocks an overspending resume",
+    "S11-T09": "The experiment report is the gate artifact: it validates against schemas/experiment_report.json, lists completed, pruned, failed and skipped trials each with reasons, metrics, budget and resource usage, pins the policy and decision digests, the shipped configs/optimization config loads and validates, the schema refuses a relaxed config, and pruning stricter than the gate is refused",
+    "S11-T10": "Declared acceptance ids match the class markers in the suite, requirement mappings use existing requirement ids, configs/requirements/traceability.json carries the s11_tests block (merged by the lead), the stage imports no heavy or third-party module, and every scope path exists"
+  },
+  "requirement_mappings": {
+    "R-02": ["S11-T01", "S11-T06"],
+    "R-03": ["S11-T07"],
+    "R-05": ["S11-T03", "S11-T04", "S11-T05"],
+    "R-06": ["S11-T01", "S11-T08"],
+    "R-07": ["S11-T09", "S11-T10"],
+    "NFR-01": ["S11-T10"],
+    "NFR-03": ["S11-T02", "S11-T04", "S11-T05"],
+    "NFR-04": ["S11-T10"],
+    "NFR-05": ["S11-T09"],
+    "FR-05": ["S11-T09"]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "repo_id": "axolotl-ai-cloud__axolotl",
+  "track": "research",
+  "source_url": "https://github.com/axolotl-ai-cloud/axolotl.git",
+  "former_urls": [],
+  "resolved_url": "https://github.com/axolotl-ai-cloud/axolotl.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf",
+  "default_branch": "main",
+  "refs_digest": "sha256:706811eed807416a56c49cd00f22af1c16c577aba3aadd2b7c9c349c18bdd4e8",
+  "refs_count": 443,
+  "refs_snapshot_path": "archive/snapshots/axolotl-ai-cloud__axolotl/223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/axolotl-ai-cloud__axolotl.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 87337828,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/axolotl-ai-cloud__axolotl/223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf.bundle",
+    "sha256_path": "archive/bundles/axolotl-ai-cloud__axolotl/223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf.bundle.sha256",
+    "size_bytes": 84140429,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "07d860d7c21ca483a3fc13e5d82e99839fdbbf0503d574d63f749f93b8685772",
+  "snapshot_manifest_path": "archive/snapshots/axolotl-ai-cloud__axolotl/223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf.tree.json",
+  "snapshot_manifest_sha256": "04092daa23040005cd217f4796855018137864dbe63b027e9897bd8ac3002bb4",
+  "working_copy": {
+    "path": "vendor/axolotl-ai-cloud__axolotl",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/axolotl-ai-cloud__axolotl.git",
+    "head": "223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf",
+    "size_bytes": 21751963
+  },
+  "closure": {
+    "lfs": "complete",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": true,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    {
+      "path": "packages/tree-recurrence/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    {
+      "path": "src/axolotl/core/trainers/prm/LICENSE",
+      "sha256": "1bf614b1fdc40fbd344aa58d00d17d5fd0d252ea333a05be018a38959c8b2998",
+      "size": 11355
+    },
+    {
+      "path": "src/axolotl/core/trainers/prm/NOTICE",
+      "sha256": "eb05a2bbda6894b51b3e758282a63aeacfc9a963566ee12edc4055dc0816f970",
+      "size": 461
+    },
+    {
+      "path": "src/axolotl/integrations/LICENSE.md",
+      "sha256": "923851cf4bbc3e20df8be464d3215c6f5a30118650217adf2f16796ef52f93d1",
+      "size": 4949
+    },
+    {
+      "path": "src/axolotl/integrations/cut_cross_entropy/LICENSE",
+      "sha256": "4862c77f9bf843ff8fca191ae1d124a94849105dba5891bc33aa934440732600",
+      "size": 2684
+    },
+    {
+      "path": "src/axolotl/integrations/grokfast/LICENSE",
+      "sha256": "2dfc3f3c6948a28a963ca95c7a14423d6a27eee4cf0a0935c918d3a7db23e20d",
+      "size": 1110
+    },
+    {
+      "path": "src/axolotl/integrations/liger/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    {
+      "path": "src/axolotl/integrations/spectrum/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T12:04:11Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

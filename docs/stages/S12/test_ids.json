@@ -1,0 +1,25 @@
+{
+  "s12_tests": {
+    "S12-T01": "The exit-reason set is closed, stable and operator-readable: codes are unique, never shell-reserved, round-trip through by_code, map only to the pinned worker ReasonCode taxonomy, and `llmopt contract` publishes exactly the same table",
+    "S12-T02": "Every advertised command exists, its help renders, and no invocation of any command produces a traceback, a usage error or an undocumented exit code; the parser and IMPLEMENTED_COMMANDS agree and cover every command the spec names",
+    "S12-T03": "Every example printed in help is executed against a real workspace and parses, so help can never describe an interface that does not exist",
+    "S12-T04": "The local SDK smoke succeeds end to end offline (doctor, plan, dry run, register, status, report, promote refusal, rollback), every SDK method returns an Outcome rather than raising, and the CLI reaches the same conclusion as the SDK",
+    "S12-T05": "Every exit reason is reachable from a real invocation and carries an actionable message, cause or remedy: usage, invalid config, unsupported and ambiguous goals, safeguard-removal refusal, blocked licence, missing offline dependency, not found, nothing runnable, worker failure, OOM and integrity",
+    "S12-T06": "Cancellation (SIGTERM and SIGINT) and timeout tear down the worker's process group, exit with CANCELLED or TIMEOUT, leave no orphan, restore the signal handlers, and a dry run starts no process at all",
+    "S12-T07": "A rendered report always carries lineage, skipped/blocked reasons, evaluation and host/memory evidence, validates against schemas/report.json, names the cause of every absent section, and refuses a forged gate decision",
+    "S12-T08": "Promotion requires a PASS gate decision plus an approval bound to its digest: it refuses a missing decision, an unbound approval, an unauthorized role, self-approval by the evaluator and a decision for another candidate; a fully approved promotion succeeds and rollback undoes it without deleting anything",
+    "S12-T09": "The SDK and CLI run with sockets disabled, import no heavy or vendored library, contain no installer or fetch call, and doctor reports blocked work (no GPU, no wheelhouse, pending licences, unapproved safety margin) without fetching and without failing",
+    "S12-T10": "Every declared S12 acceptance id is implemented and every requirement it maps to exists in traceability.json",
+    "S12-T11": "The stage's scope paths exist and the operator documentation matches the shipped exit-code table and command list"
+  },
+  "requirement_mappings": {
+    "FR-05": ["S12-T04", "S12-T07", "S12-T08"],
+    "NFR-02": ["S12-T09"],
+    "NFR-03": ["S12-T08"],
+    "NFR-04": ["S12-T10"],
+    "NFR-05": ["S12-T07"],
+    "R-03": ["S12-T06"],
+    "R-08": ["S12-T08"],
+    "CLI-01": ["S12-T01", "S12-T02", "S12-T03", "S12-T05", "S12-T11"]
+  }
+}

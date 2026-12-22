@@ -1,0 +1,105 @@
+test_codes_are_unique_and_not_shell_reserved (tests.unit.test_s12_sdk_cli.S12_T01_ExitReasonContract.test_codes_are_unique_and_not_shell_reserved) ... ok
+test_contract_command_publishes_the_same_table (tests.unit.test_s12_sdk_cli.S12_T01_ExitReasonContract.test_contract_command_publishes_the_same_table) ... ok
+test_every_code_round_trips_and_is_documented (tests.unit.test_s12_sdk_cli.S12_T01_ExitReasonContract.test_every_code_round_trips_and_is_documented) ... ok
+test_outcome_exit_code_is_the_only_source_of_the_status (tests.unit.test_s12_sdk_cli.S12_T01_ExitReasonContract.test_outcome_exit_code_is_the_only_source_of_the_status) ... ok
+test_reason_codes_come_from_the_worker_taxonomy_only (tests.unit.test_s12_sdk_cli.S12_T01_ExitReasonContract.test_reason_codes_come_from_the_worker_taxonomy_only) ... ok
+test_unmapped_reasons_are_exactly_the_documented_ones (tests.unit.test_s12_sdk_cli.S12_T01_ExitReasonContract.test_unmapped_reasons_are_exactly_the_documented_ones) ... ok
+test_every_command_has_examples_and_help (tests.unit.test_s12_sdk_cli.S12_T02_AdvertisedCommands.test_every_command_has_examples_and_help) ... ok
+test_no_command_is_a_stub (tests.unit.test_s12_sdk_cli.S12_T02_AdvertisedCommands.test_no_command_is_a_stub)
+A command that cannot do its job must still answer with a reason, never a traceback. ... ok
+test_registered_equals_implemented (tests.unit.test_s12_sdk_cli.S12_T02_AdvertisedCommands.test_registered_equals_implemented) ... ok
+test_spec_mandated_commands_are_all_present (tests.unit.test_s12_sdk_cli.S12_T02_AdvertisedCommands.test_spec_mandated_commands_are_all_present) ... ok
+test_top_level_help_lists_the_exit_code_contract (tests.unit.test_s12_sdk_cli.S12_T02_AdvertisedCommands.test_top_level_help_lists_the_exit_code_contract) ... ok
+test_unknown_command_and_unknown_option_are_usage_errors (tests.unit.test_s12_sdk_cli.S12_T02_AdvertisedCommands.test_unknown_command_and_unknown_option_are_usage_errors) ... ok
+test_cli_tour_executes_every_documented_example (tests.unit.test_s12_sdk_cli.S12_T03_HelpExamplesMatchImplementation.test_cli_tour_executes_every_documented_example) ... ok
+test_every_example_invokes_llmopt_and_a_registered_command (tests.unit.test_s12_sdk_cli.S12_T03_HelpExamplesMatchImplementation.test_every_example_invokes_llmopt_and_a_registered_command) ... ok
+test_examples_only_use_placeholders_the_tour_substitutes (tests.unit.test_s12_sdk_cli.S12_T03_HelpExamplesMatchImplementation.test_examples_only_use_placeholders_the_tour_substitutes) ... ok
+test_plan_and_explain_example_runs_offline (tests.unit.test_s12_sdk_cli.S12_T03_HelpExamplesMatchImplementation.test_plan_and_explain_example_runs_offline) ... ok
+test_cli_is_a_thin_renderer_over_the_sdk (tests.unit.test_s12_sdk_cli.S12_T04_LocalSdkSmoke.test_cli_is_a_thin_renderer_over_the_sdk)
+The CLI must not reach a different conclusion than the SDK for the same request. ... ok
+test_every_sdk_command_returns_an_outcome_not_an_exception (tests.unit.test_s12_sdk_cli.S12_T04_LocalSdkSmoke.test_every_sdk_command_returns_an_outcome_not_an_exception) ... ok
+test_sdk_smoke_example_succeeds (tests.unit.test_s12_sdk_cli.S12_T04_LocalSdkSmoke.test_sdk_smoke_example_succeeds) ... ok
+test_sdk_walk_in_process (tests.unit.test_s12_sdk_cli.S12_T04_LocalSdkSmoke.test_sdk_walk_in_process) ... ok
+test_failed_when_the_worker_exits_non_zero (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_failed_when_the_worker_exits_non_zero) ... ok
+test_integrity_error_when_the_stored_bytes_moved (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_integrity_error_when_the_stored_bytes_moved) ... ok
+test_invalid_config_from_broken_json_and_a_forged_decision (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_invalid_config_from_broken_json_and_a_forged_decision) ... ok
+test_license_blocked_when_every_method_waits_on_a_licence_decision (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_license_blocked_when_every_method_waits_on_a_licence_decision) ... ok
+test_not_found_for_an_absent_registry_pointer_and_artifact (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_not_found_for_an_absent_registry_pointer_and_artifact) ... ok
+test_nothing_runnable_when_no_capability_contract_exists (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_nothing_runnable_when_no_capability_contract_exists) ... ok
+test_offline_missing_dep_when_a_routable_method_has_no_wheel (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_offline_missing_dep_when_a_routable_method_has_no_wheel)
+Route over a fixture registry where a method *is* runnable but no wheel exists. ... ok
+test_ok (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_ok) ... ok
+test_oom_is_reported_as_transient (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_oom_is_reported_as_transient) ... ok
+test_policy_refused_for_safeguard_removal_and_a_missing_safety_protocol (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_policy_refused_for_safeguard_removal_and_a_missing_safety_protocol) ... ok
+test_text_mode_sends_refusals_to_stderr (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_text_mode_sends_refusals_to_stderr) ... ok
+test_the_cli_prints_one_json_object_for_a_refusal (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_the_cli_prints_one_json_object_for_a_refusal) ... ok
+test_unsupported_objective_for_unknown_and_ambiguous_goals (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_unsupported_objective_for_unknown_and_ambiguous_goals) ... ok
+test_usage_from_a_missing_goal_and_a_reasonless_rollback (tests.unit.test_s12_sdk_cli.S12_T05_ActionableExitReasons.test_usage_from_a_missing_goal_and_a_reasonless_rollback) ... ok
+test_a_dry_run_starts_no_process_at_all (tests.unit.test_s12_sdk_cli.S12_T06_CancellationAndTeardown.test_a_dry_run_starts_no_process_at_all) ... ok
+test_sigint_cancels_the_same_way (tests.unit.test_s12_sdk_cli.S12_T06_CancellationAndTeardown.test_sigint_cancels_the_same_way) ... ok
+test_signal_handlers_are_restored_after_a_run (tests.unit.test_s12_sdk_cli.S12_T06_CancellationAndTeardown.test_signal_handlers_are_restored_after_a_run) ... ok
+test_sigterm_cancels_with_the_cancelled_reason_and_no_orphans (tests.unit.test_s12_sdk_cli.S12_T06_CancellationAndTeardown.test_sigterm_cancels_with_the_cancelled_reason_and_no_orphans) ... ok
+test_timeout_tears_the_group_down_and_is_transient (tests.unit.test_s12_sdk_cli.S12_T06_CancellationAndTeardown.test_timeout_tears_the_group_down_and_is_transient) ... ok
+test_a_full_report_carries_real_lineage_eval_and_memory_evidence (tests.unit.test_s12_sdk_cli.S12_T07_ReportEvidence.test_a_full_report_carries_real_lineage_eval_and_memory_evidence) ... ok
+test_a_gate_decision_cannot_be_laundered_through_a_report (tests.unit.test_s12_sdk_cli.S12_T07_ReportEvidence.test_a_gate_decision_cannot_be_laundered_through_a_report) ... ok
+test_a_report_on_a_fresh_checkout_names_every_absence (tests.unit.test_s12_sdk_cli.S12_T07_ReportEvidence.test_a_report_on_a_fresh_checkout_names_every_absence) ... ok
+test_schema_requires_every_mandatory_section (tests.unit.test_s12_sdk_cli.S12_T07_ReportEvidence.test_schema_requires_every_mandatory_section) ... ok
+test_text_rendering_shows_the_same_facts_as_the_json (tests.unit.test_s12_sdk_cli.S12_T07_ReportEvidence.test_text_rendering_shows_the_same_facts_as_the_json) ... ok
+test_the_cli_report_validates_against_the_shipped_schema (tests.unit.test_s12_sdk_cli.S12_T07_ReportEvidence.test_the_cli_report_validates_against_the_shipped_schema) ... ok
+test_a_decision_for_another_candidate_cannot_be_reused (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_a_decision_for_another_candidate_cannot_be_reused) ... ok
+test_a_fully_approved_promotion_succeeds_and_rollback_undoes_it (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_a_fully_approved_promotion_succeeds_and_rollback_undoes_it) ... ok
+test_can_promote_agrees_with_the_command (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_can_promote_agrees_with_the_command) ... ok
+test_promote_never_creates_an_approval (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_promote_never_creates_an_approval) ... ok
+test_promote_refuses_each_broken_precondition_with_its_own_cause (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_promote_refuses_each_broken_precondition_with_its_own_cause) ... ok
+test_rollback_refuses_a_target_that_was_never_active (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_rollback_refuses_a_target_that_was_never_active) ... ok
+test_shipped_policy_cannot_reach_pass_so_promote_refuses (tests.unit.test_s12_sdk_cli.S12_T08_PromotionIsRefusable.test_shipped_policy_cannot_reach_pass_so_promote_refuses)
+The repository as shipped: no decision can be PASS (owner decision D-07). ... ok
+test_archive_only_capabilities_are_never_runnable (tests.unit.test_s12_sdk_cli.S12_T09_OfflineAndPurity.test_archive_only_capabilities_are_never_runnable) ... ok
+test_doctor_fails_when_an_invariant_is_broken (tests.unit.test_s12_sdk_cli.S12_T09_OfflineAndPurity.test_doctor_fails_when_an_invariant_is_broken) ... ok
+test_doctor_reports_blocked_work_without_fetching_and_without_failing (tests.unit.test_s12_sdk_cli.S12_T09_OfflineAndPurity.test_doctor_reports_blocked_work_without_fetching_and_without_failing) ... ok
+test_every_command_runs_with_sockets_disabled (tests.unit.test_s12_sdk_cli.S12_T09_OfflineAndPurity.test_every_command_runs_with_sockets_disabled) ... ok
+test_no_scope_file_mentions_an_installer_or_a_fetch (tests.unit.test_s12_sdk_cli.S12_T09_OfflineAndPurity.test_no_scope_file_mentions_an_installer_or_a_fetch) ... ok
+test_the_api_package_imports_nothing_heavy (tests.unit.test_s12_sdk_cli.S12_T09_OfflineAndPurity.test_the_api_package_imports_nothing_heavy) ... ok
+test_declared_ids_are_implemented (tests.unit.test_s12_sdk_cli.S12_T10_Traceability.test_declared_ids_are_implemented) ... ok
+test_requirement_ids_exist_in_traceability (tests.unit.test_s12_sdk_cli.S12_T10_Traceability.test_requirement_ids_exist_in_traceability) ... ok
+test_traceability_matrix_agrees_once_the_lead_has_merged (tests.unit.test_s12_sdk_cli.S12_T10_Traceability.test_traceability_matrix_agrees_once_the_lead_has_merged)
+Skips until the stage lead merges the S12 block; asserts the invariant afterwards. ... skipped 'configs/requirements/traceability.json has no s12_tests block yet; the stage lead merges docs/stages/S12/test_ids.json'
+test_no_gate_file_is_written_by_this_stage (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_no_gate_file_is_written_by_this_stage) ... ok
+test_scope_paths_exist (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_scope_paths_exist) ... ok
+test_the_operator_cli_doc_lists_exactly_the_implemented_commands (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_the_operator_cli_doc_lists_exactly_the_implemented_commands) ... ok
+test_the_operator_exit_code_table_matches_the_code (tests.unit.test_s12_sdk_cli.S12_T11_ScopeAndDocs.test_the_operator_exit_code_table_matches_the_code) ... ok
+test_all_schemas_use_supported_keywords (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_all_schemas_use_supported_keywords) ... ok
+test_artifact_ref_invariants (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_artifact_ref_invariants) ... ok
+test_capability_example_from_spec_validates (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_capability_example_from_spec_validates) ... ok
+test_job_good_and_bad (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_job_good_and_bad) ... ok
+test_result_outputs_must_be_in_staging (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_result_outputs_must_be_in_staging) ... ok
+test_unsupported_keyword_raises (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_unsupported_keyword_raises) ... ok
+test_work_order_and_gate_documents_validate (tests.unit.test_s00_bootstrap.S00_T01_Schemas.test_work_order_and_gate_documents_validate) ... ok
+test_every_requirement_has_test_ids (tests.unit.test_s00_bootstrap.S00_T02_Traceability.test_every_requirement_has_test_ids) ... ok
+test_every_s00_test_id_is_implemented_and_mapped (tests.unit.test_s00_bootstrap.S00_T02_Traceability.test_every_s00_test_id_is_implemented_and_mapped) ... ok
+test_cli_commands_under_guard (tests.unit.test_s00_bootstrap.S00_T03_NoNetworkDryRun.test_cli_commands_under_guard) ... 7 item(s) blocked: gpu_workloads, worker_packages, capability_execution, archive_only_repositories, capability_verification, promotion, stage_prerequisites — each with its cause and remedy under .blocked
+ok
+test_guard_blocks (tests.unit.test_s00_bootstrap.S00_T03_NoNetworkDryRun.test_guard_blocks) ... ok
+test_runtime_import_in_clean_interpreter (tests.unit.test_s00_bootstrap.S00_T04_CoreIsolation.test_runtime_import_in_clean_interpreter) ... ok
+test_static_imports (tests.unit.test_s00_bootstrap.S00_T04_CoreIsolation.test_static_imports) ... ok
+test_catalog (tests.unit.test_s00_bootstrap.S00_T05_Catalog.test_catalog) ... ok
+test_duplicate_rejected (tests.unit.test_s00_bootstrap.S00_T05_Catalog.test_duplicate_rejected) ... ok
+test_archive_only_cannot_be_executable (tests.unit.test_s00_bootstrap.S00_T06_ArchiveOnly.test_archive_only_cannot_be_executable) ... ok
+test_catalog_archive_only_entries (tests.unit.test_s00_bootstrap.S00_T06_ArchiveOnly.test_catalog_archive_only_entries) ... ok
+test_executable_requires_license_approval (tests.unit.test_s00_bootstrap.S00_T06_ArchiveOnly.test_executable_requires_license_approval) ... ok
+test_policy_valid_and_relaxations_rejected (tests.unit.test_s00_bootstrap.S00_T07_PolicyFloor.test_policy_valid_and_relaxations_rejected) ... ok
+test_cross_process_stable (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_cross_process_stable) ... ok
+test_idempotency_key_excludes_trial_id (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_idempotency_key_excludes_trial_id) ... ok
+test_key_order_irrelevant_list_order_relevant (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_key_order_irrelevant_list_order_relevant) ... ok
+test_nan_rejected (tests.unit.test_s00_bootstrap.S00_T08_Digests.test_nan_rejected) ... ok
+test_gate (tests.unit.test_s00_bootstrap.S00_T09_GateSemantics.test_gate) ... ok
+test_stage_status_cli_blocks_without_pass (tests.unit.test_s00_bootstrap.S00_T09_GateSemantics.test_stage_status_cli_blocks_without_pass) ... ok
+test_bad_schema_name_is_usage_error (tests.unit.test_s00_bootstrap.S00_T10_CliHelp.test_bad_schema_name_is_usage_error) ... error: unknown schema 'nope'
+ok
+test_help (tests.unit.test_s00_bootstrap.S00_T10_CliHelp.test_help) ... ok
+test_registered_equals_implemented (tests.unit.test_s00_bootstrap.S00_T10_CliHelp.test_registered_equals_implemented) ... ok
+
+----------------------------------------------------------------------
+Ran 93 tests in 7.579s
+
+OK (skipped=1)

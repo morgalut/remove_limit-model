@@ -1,0 +1,8 @@
+{
+  "fixture_id": "cpu_digest_chain_quick_v1",
+  "description": "The same workload as cpu_digest_chain_v1 at 4000 rounds, for the test suite and for --quick runs. Fast enough for unit tests, but close to the timer noise floor, so comparisons made with it are less trustworthy than the full fixture.",
+  "seed": 13,
+  "payload_bytes": 4096,
+  "rounds": 4000,
+  "expected_result": "sha256:3415af2bd85281f9f9ca88a30c0ac605ca616802f5a5bdf013bf3a86a7a5439e"
+}

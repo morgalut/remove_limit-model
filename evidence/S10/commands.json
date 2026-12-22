@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "stage_id": "S10",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:48:21Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "429ba6ae5c62e09a88dc16c4fa2305d35067c0cb",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 0,
+      "duration_seconds": 71.47,
+      "last_lines": [
+        "Ran 728 tests in 71.272s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.integration.test_s10_fusion",
+      "exit_code": 0,
+      "duration_seconds": 1.76,
+      "last_lines": [
+        "Ran 51 tests in 1.650s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "429ba6ae5c62e09a88dc16c4fa2305d35067c0cb"
+      ]
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "?? tests/unit/test_s09_delta.py",
+        "?? tests/unit/test_s11_optimizer.py",
+        "?? tests/unit/test_s12_sdk_cli.py"
+      ]
+    }
+  ],
+  "verbose_run_seconds": 1.75
+}

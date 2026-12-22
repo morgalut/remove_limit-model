@@ -1,4 +1,7 @@
-"""Subprocess adapter for fusion workers, plus an exact merge oracle (stage S10).
+"""MergeKit/PEFT subprocess adapter, plus an exact merge oracle (stage S10).
+
+Named for the engine it drives, matching the specification's S10 path, and kept distinct from
+``infrastructure/fusion/`` (stage S09), which decides *whether* a merge may be attempted.
 
 Two things live here:
 

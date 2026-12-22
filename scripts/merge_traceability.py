@@ -82,7 +82,9 @@ def merge(write: bool) -> int:
         if key not in ordered:
             ordered[key] = tr[key]
 
-    problems = check_consistency(ordered)
+    all_stage_keys = {f"s{n:02d}_tests" for n in range(15)}
+    pending = all_stage_keys - {f"{st.lower()}_tests" for st in declarations}
+    problems = check_consistency(ordered, pending=pending)
     changed = json.dumps(ordered, sort_keys=True) != original
 
     if problems:
@@ -100,8 +102,15 @@ def merge(write: bool) -> int:
     return 1 if (changed and not write) else 0
 
 
-def check_consistency(tr: dict) -> list[str]:
-    """Declared ids and requirement-mapped ids must be the same set, per stage."""
+def check_consistency(tr: dict, *, pending: set[str] | None = None) -> list[str]:
+    """Declared ids and requirement-mapped ids must be the same set, per stage.
+
+    ``pending`` names stage keys that have no declaration file yet — a stage still being built, or
+    one whose ids were referenced by a requirement before it existed. Those are reported as pending
+    rather than as contradictions, because the matrix has carried some of them since S00. A stage
+    that *does* declare ids is always checked strictly.
+    """
+    pending = pending or set()
     problems = []
     mapped: dict[str, set[str]] = collections.defaultdict(set)
     for row in tr["requirements"]:
@@ -116,7 +125,11 @@ def check_consistency(tr: dict) -> list[str]:
     for key, ids in sorted(mapped.items()):
         declared = set(tr.get(key, {}))
         if not declared:
-            problems.append(f"{key} is referenced by requirements but declares nothing")
+            if key in pending:
+                print(f"PENDING: {key} is referenced by requirements but is not built yet "
+                      f"({len(ids)} id(s): {sorted(ids)})", file=sys.stderr)
+            else:
+                problems.append(f"{key} is referenced by requirements but declares nothing")
             continue
         if ids - declared:
             problems.append(f"{key}: mapped but not declared: {sorted(ids - declared)}")

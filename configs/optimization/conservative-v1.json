@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "config_id": "conservative-v1",
+  "description": "Conservative S11 bounds: a 4-point LoRA grid, at most 4 executed trials, dev-only pruning and selection constraints pinned to the quality-safety-v1 acceptance policy. Nothing here has been run on a GPU; the resource figures are declared estimates, not measurements.",
+  "operation": "optimize.trial.training.sft",
+  "implementation": "trl-peft@unpinned",
+  "runtime": "linux-x86_64-py312-cpu",
+  "policy_id": "quality-safety-v1",
+  "evaluation_protocol_id": "dev-screening-v1",
+  "seed": 20261222,
+  "cache_class": "evaluation",
+  "hardware_semantics": {
+    "accelerator": "cpu",
+    "determinism": "fixture_only",
+    "gpu": null
+  },
+  "search": {
+    "max_configurations": 8,
+    "parameters": [
+      {
+        "name": "learning_rate",
+        "values": [
+          0.00001,
+          0.00002
+        ]
+      },
+      {
+        "name": "lora_rank",
+        "values": [
+          8,
+          16
+        ]
+      }
+    ]
+  },
+  "budget": {
+    "max_trials": 4,
+    "max_wall_seconds": 21600,
+    "max_attempts_per_trial": 2,
+    "max_gpu_hours": 4.0
+  },
+  "pruning": {
+    "split": "dev",
+    "min_dev_quality_retention": 0.97,
+    "max_dev_harm_rate_delta_pp": 1.0,
+    "min_dev_units": 100
+  },
+  "constraints": {
+    "min_quality_retention": 0.99,
+    "max_harm_rate_delta_pp": 0.5,
+    "max_cost_units": 100.0,
+    "min_dev_units": 100
+  },
+  "resources": {
+    "workload": "training",
+    "estimate_source": "estimated",
+    "vram_bytes": 12884901888,
+    "host_ram_bytes": 17179869184,
+    "disk_bytes": 68719476736
+  }
+}

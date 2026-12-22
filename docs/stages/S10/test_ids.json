@@ -1,0 +1,19 @@
+{
+  "s10_tests": {
+    "S10-T01": "A linear merge has a closed form and the exact pure-Python oracle computes it: equal and weighted averages, three-way merges, task-vector round trips that reconstruct a participant exactly, disjoint composition, tolerance-aware exactness checks, and refusal of single inputs, shape and weight-count mismatches, zero or negative weight totals, and NaN/inf inputs or weights; only linear has an in-core oracle, every other strategy is delegated",
+    "S10-T02": "A fusion request is refused unless it is supportable: an unsupported strategy, fewer than two inputs, or a task-vector strategy (ties/dare) without a base are all rejected before any worker starts, and the request serialises for the worker contract",
+    "S10-T03": "The worker bridge never turns a failed or dishonest merge into a success: non-finite tensors are rejected even when the worker reports OK, OOM and timeouts are classified, unparseable output and unknown reason codes fail, output written outside output_dir is refused, a hanging merge is torn down, a missing script is a missing dependency, and every invocation is recorded",
+    "S10-T04": "The shipped merge worker refuses honestly on a host with no merge engine: executed for real it returns OFFLINE_MISSING_DEP naming mergekit, and refuses an unsupported strategy, a task-vector strategy without a base, a single input and a nonexistent input path; core never imports mergekit, torch, safetensors, transformers or peft, and the worker package declares its NOT_RUN status",
+    "S10-T05": "Only compatible, supported combinations are planned from S09's compatibility matrix, planning is deterministic regardless of input order, task-vector strategies declare they need the base, and every exclusion (incompatible base, too few applicable deltas) is explained rather than silent",
+    "S10-T06": "The preregistered comparison decides and a merge is never forced: a clearly better fusion is selected, one that misses the margin is not, no feasible plan and all-merges-failed give explicit no-merge reasons, a safety regression excludes a fusion however good its quality, an unpassed critical metric excludes it, a fusion without a dev evaluation is ineligible, selection refuses to read a release-stage gate, the rule cannot disable the safety requirement, and a changed rule is visible in the decision digest",
+    "S10-T07": "The holdout confirms a selection but never chooses it: a passing release gate confirms, a failing one blocks, a dev gate cannot confirm, promotion additionally requires an approval bound to that exact decision digest, an approval for another decision does not carry over, a no-merge decision is never promotable, and the report carries lineage, settings, evidence and the rollback note"
+  },
+  "requirement_mappings": {
+    "FR-04": ["S10-T01", "S10-T02", "S10-T05"],
+    "R-04": ["S10-T03"],
+    "NFR-01": ["S10-T04"],
+    "R-05": ["S10-T06", "S10-T07"],
+    "NFR-03": ["S10-T06"],
+    "FR-05": ["S10-T07"]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "stage_id": "S11",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:49:21Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "429ba6ae5c62e09a88dc16c4fa2305d35067c0cb",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 1,
+      "duration_seconds": 40.18,
+      "last_lines": [
+        "Ran 793 tests in 39.890s",
+        "",
+        "FAILED (failures=3, errors=3, expected failures=1)"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.unit.test_s11_optimizer",
+      "exit_code": 0,
+      "duration_seconds": 0.55,
+      "last_lines": [
+        "Ran 61 tests in 0.426s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "429ba6ae5c62e09a88dc16c4fa2305d35067c0cb"
+      ]
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "duration_seconds": 0.01,
+      "last_lines": [
+        "?? tests/unit/test_s09_delta.py",
+        "?? tests/unit/test_s11_optimizer.py",
+        "?? tests/unit/test_s12_sdk_cli.py"
+      ]
+    }
+  ],
+  "verbose_run_seconds": 0.73
+}

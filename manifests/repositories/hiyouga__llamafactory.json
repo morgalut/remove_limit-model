@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "repo_id": "hiyouga__llamafactory",
+  "track": "research",
+  "source_url": "https://github.com/hiyouga/LlamaFactory.git",
+  "former_urls": [
+    "https://github.com/hiyouga/LLaMA-Factory.git"
+  ],
+  "resolved_url": "https://github.com/hiyouga/LlamaFactory.git",
+  "resolved_url_method": "git_transport_no_redirect_observed",
+  "status": "READY",
+  "reasons": [],
+  "commit": "6f0ec85c4aca070985c00aaf9f4984f6d84bc759",
+  "default_branch": "main",
+  "refs_digest": "sha256:e0451932549417c70a81f61ba62f440607362419c587c9ed7743a3ac21111d2b",
+  "refs_count": 40,
+  "refs_snapshot_path": "archive/snapshots/hiyouga__llamafactory/6f0ec85c4aca070985c00aaf9f4984f6d84bc759.refs.txt",
+  "mirror": {
+    "path": "archive/mirrors/hiyouga__llamafactory.git",
+    "refspecs": [
+      "+refs/heads/*:refs/heads/*",
+      "+refs/tags/*:refs/tags/*"
+    ],
+    "size_bytes": 16507469,
+    "fsck": "passed"
+  },
+  "bundle": {
+    "path": "archive/bundles/hiyouga__llamafactory/6f0ec85c4aca070985c00aaf9f4984f6d84bc759.bundle",
+    "sha256_path": "archive/bundles/hiyouga__llamafactory/6f0ec85c4aca070985c00aaf9f4984f6d84bc759.bundle.sha256",
+    "size_bytes": 15536482,
+    "verified": true,
+    "heads_match_refs": true
+  },
+  "bundle_sha256": "706fabe2c8425790b73209b4bb424bb8ec6ce5e0bb03d0bfc31b2772ab61c26f",
+  "snapshot_manifest_path": "archive/snapshots/hiyouga__llamafactory/6f0ec85c4aca070985c00aaf9f4984f6d84bc759.tree.json",
+  "snapshot_manifest_sha256": "faf55e4eca07d96acfb8fa94ab368728ff197e49d7ffb0042665fb4bacb063ec",
+  "working_copy": {
+    "path": "vendor/hiyouga__llamafactory",
+    "method": "git clone --shared --no-checkout <mirror>; git checkout --detach <rev>",
+    "origin": "archive/mirrors/hiyouga__llamafactory.git",
+    "head": "6f0ec85c4aca070985c00aaf9f4984f6d84bc759",
+    "size_bytes": 14248834
+  },
+  "closure": {
+    "lfs": "not_applicable",
+    "submodules": "not_applicable",
+    "scope": "closure inspected at the pinned commit only"
+  },
+  "lfs_patterns_present": false,
+  "lfs_objects": [],
+  "submodules": [],
+  "license_decision": "pending",
+  "license_file_hashes": [
+    {
+      "path": "LICENSE",
+      "sha256": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
+      "size": 11324
+    }
+  ],
+  "patch_commit": null,
+  "build_status": "not_tested",
+  "archived_at": "2026-12-22T12:04:32Z",
+  "auto_update": false,
+  "executed_vendored_code": false,
+  "signature": null,
+  "tool_versions": {
+    "git": "git version 2.43.0"
+  },
+  "deviations": [
+    "ADR-002: mirror fetches only refs/heads/* and refs/tags/* (refs/pull/* and other refs excluded to bound disk)",
+    "ADR-002: working copy uses 'git clone --shared' (alternates onto the local mirror) instead of --no-hardlinks",
+    "ADR-002: submodules are recorded but not mirrored; LFS objects are not captured (git-lfs not installed)",
+    "ADR-002: manifests are hashed but not cryptographically signed (no signing key provisioned)"
+  ]
+}

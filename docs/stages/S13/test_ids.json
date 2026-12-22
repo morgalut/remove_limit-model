@@ -1,0 +1,27 @@
+{
+  "s13_tests": {
+    "S13-T01": "An unmeasured figure can never be populated: GPU/model metrics are refused on this host and recorded as null with a blocked reason, and the audit catches a forged, zeroed or missing one",
+    "S13-T02": "Every timing reports n and a dispersion measure; no comparison or ratio is emitted below the minimum sample size, and a difference inside the noise floor is not an improvement",
+    "S13-T03": "No comparison exists without a ClaimScope naming the fixture, its digest, the host and both sample sizes; universal-speedup phrasing is rejected anywhere in the report",
+    "S13-T04": "Negative findings are first class: 'slower' and 'no improvement' are ordinary verdicts, and a regression removed from the headline findings is caught by the audit",
+    "S13-T05": "Raw traces are retained, never overwritten, and every reported statistic is recomputed from the trace alone; a tampered trace is caught by digest and by recomputation",
+    "S13-T06": "Cold versus warm cache measured through the real S05 singleflight and SQLite ledger: the same job executes once, then is served from the verified cache",
+    "S13-T07": "A shared ancestor executes once for many concurrent callers; distinct keys never reuse (no-shared-prefix control); a quota-forced eviction re-executes exactly the evicted keys",
+    "S13-T08": "Quality and safety are blocked on this host with no values, and a supplied regression is reported with a gate-blocking flag rather than hidden",
+    "S13-T09": "The report validates against schemas/performance_report.json, states the untested GPU status prominently, carries reproduction instructions, and the runner executes offline on CPU with no heavy import",
+    "S13-T10": "Every S13 test ID is declared, mapped to a requirement and implemented"
+  },
+  "requirement_mappings": {
+    "FR-05": ["S13-T03", "S13-T04"],
+    "R-02": ["S13-T06", "S13-T07"],
+    "R-03": ["S13-T01", "S13-T02", "S13-T09"],
+    "R-05": ["S13-T08"],
+    "R-06": ["S13-T05", "S13-T09"],
+    "R-07": ["S13-T10"],
+    "NFR-01": ["S13-T09"],
+    "NFR-02": ["S13-T09"],
+    "NFR-03": ["S13-T08"],
+    "NFR-04": ["S13-T10"],
+    "NFR-05": ["S13-T09"]
+  }
+}

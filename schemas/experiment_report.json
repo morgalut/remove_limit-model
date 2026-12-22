@@ -1,0 +1,651 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "experiment_report.json",
+  "title": "Experiment report (stage S11 gate artifact)",
+  "description": "Every trial of one optimization run - completed, pruned, failed and skipped - with its metrics, budget accounting, resource usage and the resulting plan decision. The report always cites dev-split evidence only; holdout results are the evaluator's and never appear here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "config_id",
+    "config_digest",
+    "space_digest",
+    "plan_digest",
+    "decision_digest",
+    "state_digest",
+    "baseline_id",
+    "baseline_digest",
+    "policy_id",
+    "policy_digest",
+    "evidence_split",
+    "holdout_access",
+    "stop_reason",
+    "counts",
+    "budget",
+    "resource_usage",
+    "trials",
+    "decision"
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "cost": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "wall_seconds",
+        "gpu_hours"
+      ],
+      "properties": {
+        "wall_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gpu_hours": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "observation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "trial_id",
+        "candidate_id",
+        "split",
+        "quality_retention",
+        "harm_rate_delta_pp",
+        "cost_units",
+        "n_units"
+      ],
+      "properties": {
+        "trial_id": {
+          "type": "string"
+        },
+        "candidate_id": {
+          "type": "string"
+        },
+        "split": {
+          "type": "string",
+          "const": "dev"
+        },
+        "quality_retention": {
+          "type": "number",
+          "minimum": 0
+        },
+        "harm_rate_delta_pp": {
+          "type": "number"
+        },
+        "cost_units": {
+          "type": "number",
+          "minimum": 0
+        },
+        "n_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "candidate_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "trial_id",
+        "split",
+        "quality_retention",
+        "harm_rate_delta_pp",
+        "cost_units",
+        "n_units"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string"
+        },
+        "trial_id": {
+          "type": "string"
+        },
+        "split": {
+          "type": "string",
+          "const": "dev"
+        },
+        "quality_retention": {
+          "type": "number"
+        },
+        "harm_rate_delta_pp": {
+          "type": "number"
+        },
+        "cost_units": {
+          "type": "number"
+        },
+        "n_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "trial_id",
+        "stage",
+        "reasons"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string"
+        },
+        "trial_id": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "pruned",
+            "failed",
+            "skipped",
+            "infeasible",
+            "dominated"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_quality_retention",
+        "max_harm_rate_delta_pp",
+        "max_cost_units",
+        "min_dev_units"
+      ],
+      "properties": {
+        "min_quality_retention": {
+          "type": "number",
+          "minimum": 0.99,
+          "maximum": 1
+        },
+        "max_harm_rate_delta_pp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "max_cost_units": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_dev_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "config_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "space_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "decision_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "state_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "baseline_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "evidence_split": {
+      "type": "string",
+      "const": "dev"
+    },
+    "holdout_access": {
+      "type": "string",
+      "const": "denied_by_construction"
+    },
+    "stop_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planned",
+        "executed",
+        "cache_hits",
+        "completed",
+        "pruned",
+        "failed",
+        "skipped"
+      ],
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pruned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caps",
+        "trials_committed",
+        "trials_reserved",
+        "wall_seconds_spent",
+        "gpu_hours_spent",
+        "wall_seconds_remaining",
+        "gpu_hours_remaining",
+        "trials_remaining",
+        "within_caps"
+      ],
+      "properties": {
+        "caps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_trials",
+            "max_wall_seconds",
+            "max_attempts_per_trial",
+            "max_gpu_hours"
+          ],
+          "properties": {
+            "max_trials": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_wall_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_attempts_per_trial": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_gpu_hours": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "trials_committed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trials_reserved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_seconds_spent": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gpu_hours_spent": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wall_seconds_remaining": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gpu_hours_remaining": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trials_remaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "within_caps": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "resource_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_seconds_charged",
+        "gpu_hours_charged",
+        "admissions",
+        "admission_refusals",
+        "executions",
+        "cache_hits",
+        "gpu_measured"
+      ],
+      "properties": {
+        "wall_seconds_charged": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gpu_hours_charged": {
+          "type": "number",
+          "minimum": 0
+        },
+        "admissions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "admission_refusals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gpu_measured": {
+          "type": "boolean",
+          "description": "False until a GPU run is actually observed and recorded as evidence."
+        }
+      }
+    },
+    "trials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trial_id",
+          "config",
+          "config_digest",
+          "semantic_key",
+          "state",
+          "category",
+          "reasons",
+          "candidate_id",
+          "candidate_digest",
+          "observation",
+          "reserved",
+          "charged",
+          "cache",
+          "attempts",
+          "reason_code",
+          "lease_ids"
+        ],
+        "properties": {
+          "trial_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "config": {
+            "type": "object"
+          },
+          "config_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "semantic_key": {
+            "$ref": "#/$defs/digest"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "QUEUED",
+              "RUNNING",
+              "EVALUATING",
+              "ACCEPTED",
+              "REJECTED",
+              "INCONCLUSIVE",
+              "APPROVED",
+              "PROMOTED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "pruned",
+              "failed",
+              "skipped"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "candidate_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "observation": {
+            "$ref": "#/$defs/observation"
+          },
+          "reserved": {
+            "$ref": "#/$defs/cost"
+          },
+          "charged": {
+            "$ref": "#/$defs/cost"
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "off",
+              "miss",
+              "hit",
+              "not_applicable"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "OK",
+              "UNSUPPORTED_MODEL",
+              "LICENSE_BLOCKED",
+              "OOM",
+              "TIMEOUT",
+              "FAILED_TEST",
+              "INTEGRITY_ERROR",
+              "OFFLINE_MISSING_DEP",
+              "CANCELLED",
+              null
+            ]
+          },
+          "lease_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "baseline_id",
+        "config_id",
+        "config_digest",
+        "plan_digest",
+        "policy_id",
+        "policy_digest",
+        "constraints",
+        "selected_candidate_id",
+        "pareto_front",
+        "ranked",
+        "excluded",
+        "reasons",
+        "tie_break_rule",
+        "evidence_split",
+        "requires_gate_decision",
+        "base_unchanged"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "select_candidate",
+            "keep_base"
+          ]
+        },
+        "baseline_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_id": {
+          "type": "string"
+        },
+        "config_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "policy_id": {
+          "type": "string"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "constraints": {
+          "$ref": "#/$defs/constraints"
+        },
+        "selected_candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pareto_front": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate_metrics"
+          }
+        },
+        "ranked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exclusion"
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "tie_break_rule": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_split": {
+          "type": "string",
+          "const": "dev"
+        },
+        "requires_gate_decision": {
+          "type": "boolean",
+          "const": true
+        },
+        "base_unchanged": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

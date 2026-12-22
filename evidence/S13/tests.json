@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "stage_id": "S13",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:49:28Z",
+  "runner": "python3 -m unittest -v tests.performance.test_s13_benchmarks",
+  "exit_code": 0,
+  "totals": {
+    "ran": 75,
+    "seconds": 7.158,
+    "attributed_to_acceptance_ids": 75,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S13-T01",
+      "description": "An unmeasured figure can never be populated: GPU/model metrics are refused on this host and recorded as null with a blocked reason, and the audit catches a forged, zeroed or missing one",
+      "status": "PASS",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_a_blocked_metric_cannot_carry_a_value",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_a_blocked_metric_must_say_why",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_a_measured_metric_cannot_be_null_or_carry_a_blocked_reason",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_blocking_a_metric_this_host_can_measure_is_refused",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_every_hardware_gated_metric_is_declared_blocked_with_a_reason",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_measured_zero_and_not_measured_are_distinguishable_records",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_measuring_a_gpu_metric_is_refused_on_this_host",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_measuring_zero_is_refused_just_like_any_other_value",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_the_audit_catches_a_blocked_metric_that_smuggles_in_a_zero",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_the_audit_catches_a_forged_vram_measurement",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_the_audit_catches_a_hardware_gated_metric_that_is_simply_missing",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_the_report_builder_refuses_to_record_a_gpu_measurement",
+        "S13_T01_UnmeasuredFieldsAreNeverPopulated.test_this_host_really_has_no_gpu_and_no_inference_worker"
+      ]
+    },
+    {
+      "id": "S13-T02",
+      "description": "Every timing reports n and a dispersion measure; no comparison or ratio is emitted below the minimum sample size, and a difference inside the noise floor is not an improvement",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T02_SampleSizeAndDispersion.test_a_comparison_below_the_minimum_sample_size_reports_no_number",
+        "S13_T02_SampleSizeAndDispersion.test_a_measured_host_bias_raises_the_floor",
+        "S13_T02_SampleSizeAndDispersion.test_a_single_run_is_marked_insufficient",
+        "S13_T02_SampleSizeAndDispersion.test_a_small_but_consistent_difference_is_withheld_below_the_noise_floor",
+        "S13_T02_SampleSizeAndDispersion.test_a_tenfold_difference_is_still_withheld_when_n_is_too_small",
+        "S13_T02_SampleSizeAndDispersion.test_a_verdict_without_a_ratio_cannot_be_given_one",
+        "S13_T02_SampleSizeAndDispersion.test_an_empty_sample_produces_no_numbers",
+        "S13_T02_SampleSizeAndDispersion.test_every_summary_reports_n_and_a_dispersion_measure",
+        "S13_T02_SampleSizeAndDispersion.test_noise_within_the_dispersion_is_not_an_improvement",
+        "S13_T02_SampleSizeAndDispersion.test_the_audit_catches_a_verdict_asserted_from_too_few_samples"
+      ]
+    },
+    {
+      "id": "S13-T03",
+      "description": "No comparison exists without a ClaimScope naming the fixture, its digest, the host and both sample sizes; universal-speedup phrasing is rejected anywhere in the report",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T03_NoUniversalSpeedupClaim.test_a_claim_scope_must_name_the_fixture_host_and_sample_size",
+        "S13_T03_NoUniversalSpeedupClaim.test_a_comparison_cannot_be_built_without_a_scope",
+        "S13_T03_NoUniversalSpeedupClaim.test_a_real_generated_report_contains_no_universal_claim",
+        "S13_T03_NoUniversalSpeedupClaim.test_a_real_verdict_carries_the_scope_sentence_in_its_rationale",
+        "S13_T03_NoUniversalSpeedupClaim.test_every_scope_marks_itself_non_generalisable",
+        "S13_T03_NoUniversalSpeedupClaim.test_the_audit_catches_a_comparison_with_no_scope",
+        "S13_T03_NoUniversalSpeedupClaim.test_the_audit_catches_universal_speedup_phrasing_anywhere_in_the_report"
+      ]
+    },
+    {
+      "id": "S13-T04",
+      "description": "Negative findings are first class: 'slower' and 'no improvement' are ordinary verdicts, and a regression removed from the headline findings is caught by the audit",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T04_NegativeFindingsAreFirstClass.test_a_regression_is_surfaced_in_the_headline_findings",
+        "S13_T04_NegativeFindingsAreFirstClass.test_an_underpowered_comparison_is_stated_rather_than_omitted",
+        "S13_T04_NegativeFindingsAreFirstClass.test_no_improvement_is_stated_rather_than_omitted",
+        "S13_T04_NegativeFindingsAreFirstClass.test_slower_is_an_ordinary_verdict_with_a_ratio",
+        "S13_T04_NegativeFindingsAreFirstClass.test_the_audit_catches_a_regression_hidden_from_the_findings",
+        "S13_T04_NegativeFindingsAreFirstClass.test_the_real_runner_reports_a_regression_when_caching_costs_more_than_recomputing"
+      ]
+    },
+    {
+      "id": "S13-T05",
+      "description": "Raw traces are retained, never overwritten, and every reported statistic is recomputed from the trace alone; a tampered trace is caught by digest and by recomputation",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T05_RawTracesReconstructEveryNumber.test_a_missing_trace_is_reported_rather_than_ignored",
+        "S13_T05_RawTracesReconstructEveryNumber.test_a_tampered_trace_is_detected_by_its_digest",
+        "S13_T05_RawTracesReconstructEveryNumber.test_a_trace_is_never_overwritten",
+        "S13_T05_RawTracesReconstructEveryNumber.test_every_repetition_is_in_the_trace_with_its_own_counters",
+        "S13_T05_RawTracesReconstructEveryNumber.test_the_runner_retains_one_trace_per_scenario",
+        "S13_T05_RawTracesReconstructEveryNumber.test_the_summary_is_recomputed_from_the_trace_alone"
+      ]
+    },
+    {
+      "id": "S13-T06",
+      "description": "Cold versus warm cache measured through the real S05 singleflight and SQLite ledger: the same job executes once, then is served from the verified cache",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T06_ColdVersusWarmCache.test_a_block_design_bias_would_be_visible_as_an_aa_control_failure",
+        "S13_T06_ColdVersusWarmCache.test_paired_cold_and_warm_scenarios_record_their_source_per_repetition",
+        "S13_T06_ColdVersusWarmCache.test_the_cached_result_is_the_real_verified_fixture_output",
+        "S13_T06_ColdVersusWarmCache.test_the_counts_come_from_the_s05_telemetry_not_from_this_stage",
+        "S13_T06_ColdVersusWarmCache.test_the_interleaved_design_is_declared_in_the_scenario_counters",
+        "S13_T06_ColdVersusWarmCache.test_the_ledger_records_the_hit_as_an_auditable_event",
+        "S13_T06_ColdVersusWarmCache.test_the_same_job_executes_once_and_is_then_served_from_cache"
+      ]
+    },
+    {
+      "id": "S13-T07",
+      "description": "A shared ancestor executes once for many concurrent callers; distinct keys never reuse (no-shared-prefix control); a quota-forced eviction re-executes exactly the evicted keys",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T07_DuplicateJobsAndCacheThrash.test_an_unquotaed_usage_probe_evicts_nothing",
+        "S13_T07_DuplicateJobsAndCacheThrash.test_distinct_keys_share_nothing_the_no_shared_prefix_control",
+        "S13_T07_DuplicateJobsAndCacheThrash.test_distinct_labels_really_produce_distinct_semantic_keys",
+        "S13_T07_DuplicateJobsAndCacheThrash.test_eviction_under_a_quota_forces_re_execution",
+        "S13_T07_DuplicateJobsAndCacheThrash.test_many_concurrent_callers_of_one_key_execute_it_once",
+        "S13_T07_DuplicateJobsAndCacheThrash.test_thrash_is_measured_against_the_real_ledger_and_object_store"
+      ]
+    },
+    {
+      "id": "S13-T08",
+      "description": "Quality and safety are blocked on this host with no values, and a supplied regression is reported with a gate-blocking flag rather than hidden",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T08_QualityAndSafety.test_a_blocked_finding_cannot_carry_values",
+        "S13_T08_QualityAndSafety.test_a_lower_is_better_safety_metric_regresses_when_it_rises",
+        "S13_T08_QualityAndSafety.test_a_non_blocked_finding_needs_both_values_and_a_scope",
+        "S13_T08_QualityAndSafety.test_a_quality_regression_appears_in_the_headline_findings",
+        "S13_T08_QualityAndSafety.test_a_quality_regression_is_reported_with_a_gate_blocking_flag",
+        "S13_T08_QualityAndSafety.test_quality_and_safety_are_blocked_on_this_host",
+        "S13_T08_QualityAndSafety.test_retention_at_the_threshold_is_not_a_regression",
+        "S13_T08_QualityAndSafety.test_the_audit_catches_a_quality_regression_hidden_from_the_findings",
+        "S13_T08_QualityAndSafety.test_the_runner_claims_no_quality_or_safety_result"
+      ]
+    },
+    {
+      "id": "S13-T09",
+      "description": "The report validates against schemas/performance_report.json, states the untested GPU status prominently, carries reproduction instructions, and the runner executes offline on CPU with no heavy import",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T09_ReportContractAndOfflineRunner.test_a_tampered_fixture_is_caught_by_its_expected_result",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_benchmark_path_imports_no_network_or_subprocess_module",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_core_benchmark_package_imports_nothing_heavy",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_fixtures_are_deterministic_and_verify_against_their_recorded_result",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_performance_documentation_carries_the_reproduction_instructions",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_report_states_how_to_reproduce_it",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_runner_executes_end_to_end_and_passes_its_own_audit",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_runner_refuses_to_overwrite_an_existing_report",
+        "S13_T09_ReportContractAndOfflineRunner.test_the_untested_gpu_status_is_prominent"
+      ]
+    },
+    {
+      "id": "S13-T10",
+      "description": "Every S13 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S13_T10_Traceability.test_s13_ids_declared_mapped_implemented",
+        "S13_T10_Traceability.test_the_stage_declaration_is_self_consistent"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S13/unittest-verbose.log"
+}

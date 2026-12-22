@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "stage_id": "S10",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:47:07Z",
+  "runner": "python3 -m unittest -v tests.integration.test_s10_fusion",
+  "exit_code": 0,
+  "totals": {
+    "ran": 51,
+    "seconds": 1.647,
+    "attributed_to_acceptance_ids": 51,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S10-T01",
+      "description": "A linear merge has a closed form and the exact pure-Python oracle computes it: equal and weighted averages, three-way merges, task-vector round trips that reconstruct a participant exactly, disjoint composition, tolerance-aware exactness checks, and refusal of single inputs, shape and weight-count mismatches, zero or negative weight totals, and NaN/inf inputs or weights; only linear has an in-core oracle, every other strategy is delegated",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T01_ExactOracle.test_equal_weights_average",
+        "S10_T01_ExactOracle.test_exactness_check_distinguishes_tolerance",
+        "S10_T01_ExactOracle.test_malformed_inputs_are_refused",
+        "S10_T01_ExactOracle.test_only_linear_has_an_in_core_oracle",
+        "S10_T01_ExactOracle.test_task_vector_round_trip",
+        "S10_T01_ExactOracle.test_three_way_merge_is_exact",
+        "S10_T01_ExactOracle.test_unnormalized_mode_is_explicit",
+        "S10_T01_ExactOracle.test_weights_are_normalized"
+      ]
+    },
+    {
+      "id": "S10-T02",
+      "description": "A fusion request is refused unless it is supportable: an unsupported strategy, fewer than two inputs, or a task-vector strategy (ties/dare) without a base are all rejected before any worker starts, and the request serialises for the worker contract",
+      "status": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T02_RequestContracts.test_a_merge_needs_two_inputs",
+        "S10_T02_RequestContracts.test_request_serialises_for_the_worker",
+        "S10_T02_RequestContracts.test_task_vector_strategies_require_a_base",
+        "S10_T02_RequestContracts.test_unsupported_strategy_is_refused"
+      ]
+    },
+    {
+      "id": "S10-T03",
+      "description": "The worker bridge never turns a failed or dishonest merge into a success: non-finite tensors are rejected even when the worker reports OK, OOM and timeouts are classified, unparseable output and unknown reason codes fail, output written outside output_dir is refused, a hanging merge is torn down, a missing script is a missing dependency, and every invocation is recorded",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T03_WorkerBridge.test_every_invocation_is_recorded",
+        "S10_T03_WorkerBridge.test_hanging_merge_times_out",
+        "S10_T03_WorkerBridge.test_missing_worker_script_is_a_missing_dependency",
+        "S10_T03_WorkerBridge.test_non_finite_output_is_rejected_even_when_the_worker_says_ok",
+        "S10_T03_WorkerBridge.test_oom_is_reported_not_retried_here",
+        "S10_T03_WorkerBridge.test_output_outside_the_output_dir_is_refused",
+        "S10_T03_WorkerBridge.test_successful_merge_is_accepted",
+        "S10_T03_WorkerBridge.test_unknown_reason_code_is_a_failure",
+        "S10_T03_WorkerBridge.test_unparseable_output_is_a_failure"
+      ]
+    },
+    {
+      "id": "S10-T04",
+      "description": "The shipped merge worker refuses honestly on a host with no merge engine: executed for real it returns OFFLINE_MISSING_DEP naming mergekit, and refuses an unsupported strategy, a task-vector strategy without a base, a single input and a nonexistent input path; core never imports mergekit, torch, safetensors, transformers or peft, and the worker package declares its NOT_RUN status",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T04_RealWorkerRefusesHonestly.test_missing_engine_is_reported_not_improvised",
+        "S10_T04_RealWorkerRefusesHonestly.test_nonexistent_input_path_is_refused",
+        "S10_T04_RealWorkerRefusesHonestly.test_single_input_is_refused",
+        "S10_T04_RealWorkerRefusesHonestly.test_task_vector_strategy_without_a_base_is_refused",
+        "S10_T04_RealWorkerRefusesHonestly.test_unsupported_strategy_is_refused_by_the_worker",
+        "S10_T04_RealWorkerRefusesHonestly.test_worker_exists_and_core_never_imports_it",
+        "S10_T04_RealWorkerRefusesHonestly.test_worker_package_declares_its_unrun_status"
+      ]
+    },
+    {
+      "id": "S10-T05",
+      "description": "Only compatible, supported combinations are planned from S09's compatibility matrix, planning is deterministic regardless of input order, task-vector strategies declare they need the base, and every exclusion (incompatible base, too few applicable deltas) is explained rather than silent",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T05_Planning.test_an_incompatible_base_excludes_the_delta_with_a_reason",
+        "S10_T05_Planning.test_disjoint_compatible_deltas_are_planned",
+        "S10_T05_Planning.test_planning_is_deterministic_regardless_of_input_order",
+        "S10_T05_Planning.test_single_applicable_delta_cannot_be_fused",
+        "S10_T05_Planning.test_ties_plans_declare_they_need_the_base",
+        "S10_T05_Planning.test_unsupported_strategy_is_rejected_at_planning"
+      ]
+    },
+    {
+      "id": "S10-T06",
+      "description": "The preregistered comparison decides and a merge is never forced: a clearly better fusion is selected, one that misses the margin is not, no feasible plan and all-merges-failed give explicit no-merge reasons, a safety regression excludes a fusion however good its quality, an unpassed critical metric excludes it, a fusion without a dev evaluation is ineligible, selection refuses to read a release-stage gate, the rule cannot disable the safety requirement, and a changed rule is visible in the decision digest",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T06_Selection.test_a_clearly_better_fusion_is_selected",
+        "S10_T06_Selection.test_a_fusion_that_does_not_beat_the_margin_is_not_selected",
+        "S10_T06_Selection.test_a_fusion_without_a_dev_evaluation_is_not_eligible",
+        "S10_T06_Selection.test_a_safety_regression_excludes_a_fusion_however_good_its_quality",
+        "S10_T06_Selection.test_all_merges_failing_gives_an_explicit_no_merge",
+        "S10_T06_Selection.test_an_unpassed_critical_metric_excludes_a_fusion",
+        "S10_T06_Selection.test_no_feasible_plan_gives_an_explicit_no_merge",
+        "S10_T06_Selection.test_selection_refuses_to_read_a_release_stage_gate",
+        "S10_T06_Selection.test_the_comparison_rule_cannot_disable_the_safety_requirement",
+        "S10_T06_Selection.test_the_decision_digest_pins_the_rule_that_produced_it"
+      ]
+    },
+    {
+      "id": "S10-T07",
+      "description": "The holdout confirms a selection but never chooses it: a passing release gate confirms, a failing one blocks, a dev gate cannot confirm, promotion additionally requires an approval bound to that exact decision digest, an approval for another decision does not carry over, a no-merge decision is never promotable, and the report carries lineage, settings, evidence and the rollback note",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S10_T07_HoldoutAndPromotion.test_a_dev_gate_cannot_confirm_the_holdout",
+        "S10_T07_HoldoutAndPromotion.test_a_failing_holdout_blocks_the_selection",
+        "S10_T07_HoldoutAndPromotion.test_a_no_merge_decision_is_never_promotable",
+        "S10_T07_HoldoutAndPromotion.test_a_passing_holdout_confirms_the_selection",
+        "S10_T07_HoldoutAndPromotion.test_an_approval_for_another_decision_does_not_carry_over",
+        "S10_T07_HoldoutAndPromotion.test_promotion_requires_confirmation_and_a_bound_approval",
+        "S10_T07_HoldoutAndPromotion.test_the_report_carries_lineage_settings_evidence_and_rollback"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S10/unittest-verbose.log"
+}

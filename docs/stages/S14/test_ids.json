@@ -1,0 +1,22 @@
+{
+  "s14_tests": {
+    "S14-T01": "The release manifest lists every shipped file with its real SHA-256, validates against schemas/release_manifest.json, labels its integrity cover as the HMAC placeholder rather than a signature, packs deterministically, and the packager refuses path escapes, duplicate and nested published paths, symlinks, missing sources, reserved names, empty limitations, an existing release directory and an installable kind outside an installable area, writing nothing when it refuses",
+    "S14-T02": "A clean offline restore runs with the network guard proven live rather than assumed, re-hashes every file against the manifest, restores the shipped SQLite backup and re-checks it with PRAGMA integrity_check, measures a real wall-clock RTO, states or honestly disclaims the RPO, reports every step it did not perform as NOT_RUN or BLOCKED, refuses a second restore into the same destination, and leaves the package byte-identical so a rollback is a no-op",
+    "S14-T03": "A restore fails closed on a modified file, a missing file, an extra file not in the manifest, a forged manifest whose HMAC cover does not verify, a manifest signed with another key, an edited manifest field, a manifest claiming an asymmetric signature, a missing manifest, a tampered archive and an archive containing a symlink or a path escape, and a refused restore leaves no usable tree behind",
+    "S14-T04": "Only a profile with the digest of a real restore-drill report may be declared supported, a GPU profile cannot be declared without host GPU evidence, a profile cannot be declared twice, unsupported profiles ship with a reason, and on this host the release can honestly declare the CPU profile only",
+    "S14-T05": "The nine archive-only abliteration repositories ship as readable source in a quarantine area and nothing in the release makes them installable, importable or executable: no installable file, no wheel, .pth, .egg-link, .dist-info or entry_points.txt, not on sys.path after restore, licence decision still pending, no other kind may hide in the area and a manifest that enables them fails the restore",
+    "S14-T06": "The licence checklist records a decision for every one of the 42 catalog entries and is incomplete while any is pending or missing, the security checklist is incomplete while manifest integrity is the HMAC placeholder, the release is therefore marked unreleasable with named blockers, a build that requires releasability is refused, no redistribution right is claimed, and the restore of such a package reports BLOCKED rather than PASS",
+    "S14-T07": "Every S14 test ID is declared, mapped to a requirement and implemented"
+  },
+  "requirement_mappings": {
+    "R-08": ["S14-T01", "S14-T02", "S14-T03"],
+    "R-01": ["S14-T01"],
+    "NFR-02": ["S14-T02"],
+    "NFR-03": ["S14-T03", "S14-T06"],
+    "NFR-05": ["S14-T01"],
+    "FR-01": ["S14-T05"],
+    "FR-03": ["S14-T05"],
+    "R-06": ["S14-T04"],
+    "NFR-04": ["S14-T07"]
+  }
+}

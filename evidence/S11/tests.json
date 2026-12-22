@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "stage_id": "S11",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:48:40Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s11_optimizer",
+  "exit_code": 0,
+  "totals": {
+    "ran": 61,
+    "seconds": 0.601,
+    "attributed_to_acceptance_ids": 61,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S11-T01",
+      "description": "The search space is finite, bounded and enumerated in a reproducible odometer order: parameter registration order cannot change the enumeration or the space digest, an unbounded space is refused, a trial id depends only on the configuration value, and every reuse-relevant field (base digest, config, seed, implementation, runtime, policy, protocol, hardware semantics) changes the trial's semantic key",
+      "status": "PASS",
+      "tests_passed": 6,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T01_BoundedDeterministicSearch.test_a_configuration_outside_the_space_is_refused",
+        "S11_T01_BoundedDeterministicSearch.test_an_unbounded_space_is_not_representable",
+        "S11_T01_BoundedDeterministicSearch.test_enumeration_is_independent_of_registration_order",
+        "S11_T01_BoundedDeterministicSearch.test_every_reuse_relevant_field_changes_the_semantic_key",
+        "S11_T01_BoundedDeterministicSearch.test_parameter_values_are_finite_and_unique",
+        "S11_T01_BoundedDeterministicSearch.test_trial_identity_depends_only_on_the_configuration_value"
+      ]
+    },
+    {
+      "id": "S11-T02",
+      "description": "Budget accounting is exact and the trial that would exceed a cap is refused before it runs: each of max_trials, max_wall_seconds and max_gpu_hours refuses the next trial in turn, spend never exceeds any cap in four budget fixtures, a refused reservation leaves the ledger unchanged, settlement charges the actual cost and frees the surplus, an executor that exceeds the ceiling it was handed is charged only the ceiling and stops the run, an overspent ledger cannot be constructed, and cost rounding never creates budget",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T02_BudgetAccounting.test_a_refused_reservation_leaves_the_ledger_unchanged",
+        "S11_T02_BudgetAccounting.test_an_executor_that_exceeds_its_ceiling_is_charged_the_ceiling_and_stops_the_run",
+        "S11_T02_BudgetAccounting.test_an_overspent_ledger_cannot_be_constructed",
+        "S11_T02_BudgetAccounting.test_cost_rounding_never_creates_budget",
+        "S11_T02_BudgetAccounting.test_gpu_hour_cap_refuses_the_next_trial",
+        "S11_T02_BudgetAccounting.test_settlement_charges_the_actual_cost_and_frees_the_rest",
+        "S11_T02_BudgetAccounting.test_spend_never_exceeds_any_cap_in_the_fixture",
+        "S11_T02_BudgetAccounting.test_the_executor_is_handed_its_ceiling_not_a_hint",
+        "S11_T02_BudgetAccounting.test_trial_cap_refuses_the_next_trial_before_it_runs",
+        "S11_T02_BudgetAccounting.test_wall_clock_cap_refuses_the_next_trial"
+      ]
+    },
+    {
+      "id": "S11-T03",
+      "description": "Constrained non-dominated selection over (quality, safety, cost) with a stated deterministic tie-break: equal objective vectors both stay on the front, the tie-break order is total, front and ranking do not depend on input order, infeasible candidates are excluded with their reasons, dominated candidates name their dominators, two runs over the same results produce an identical decision digest, a config that relaxes the acceptance policy is refused, and a decision can never claim promotion",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T03_ConstrainedParetoSelection.test_a_decision_can_never_claim_promotion",
+        "S11_T03_ConstrainedParetoSelection.test_dominated_candidates_name_their_dominators",
+        "S11_T03_ConstrainedParetoSelection.test_domination_is_on_quality_safety_and_cost",
+        "S11_T03_ConstrainedParetoSelection.test_equal_vectors_both_stay_on_the_front",
+        "S11_T03_ConstrainedParetoSelection.test_front_and_ranking_do_not_depend_on_input_order",
+        "S11_T03_ConstrainedParetoSelection.test_infeasible_candidates_are_excluded_with_reasons",
+        "S11_T03_ConstrainedParetoSelection.test_relaxing_the_policy_to_improve_scores_is_refused",
+        "S11_T03_ConstrainedParetoSelection.test_the_decision_rule_is_reproducible",
+        "S11_T03_ConstrainedParetoSelection.test_tie_break_is_total_and_documented"
+      ]
+    },
+    {
+      "id": "S11-T04",
+      "description": "With no eligible candidate the planner returns an explicit keep-base decision carrying reasons - for all-infeasible, all-pruned, all-failed and empty runs - and a keep-base decision cannot be constructed naming a candidate",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T04_NoEligibleCandidateKeepsTheBase.test_a_keep_base_decision_cannot_name_a_candidate",
+        "S11_T04_NoEligibleCandidateKeepsTheBase.test_an_empty_run_keeps_the_base_rather_than_returning_nothing",
+        "S11_T04_NoEligibleCandidateKeepsTheBase.test_every_candidate_infeasible_keeps_the_base",
+        "S11_T04_NoEligibleCandidateKeepsTheBase.test_every_candidate_pruned_keeps_the_base",
+        "S11_T04_NoEligibleCandidateKeepsTheBase.test_every_trial_failed_keeps_the_base"
+      ]
+    },
+    {
+      "id": "S11-T05",
+      "description": "The sealed holdout is unreachable: a non-dev observation, candidate metric or pruning rule cannot be constructed, a holdout scorecard handed to the planner refuses the whole decision, an optimizer-scope reader hitting an evaluator-private S05 cache entry raises CacheScopeViolation, the requester scope is not a constructor argument, and the decision and report state their dev-only evidence",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T05_HoldoutIsUnreachable.test_a_holdout_measurement_cannot_be_constructed",
+        "S11_T05_HoldoutIsUnreachable.test_a_holdout_scorecard_handed_to_the_optimizer_is_refused",
+        "S11_T05_HoldoutIsUnreachable.test_the_optimizer_cannot_read_an_evaluator_private_cache_entry",
+        "S11_T05_HoldoutIsUnreachable.test_the_optimizer_scope_is_not_configurable",
+        "S11_T05_HoldoutIsUnreachable.test_the_report_and_decision_state_their_evidence_split"
+      ]
+    },
+    {
+      "id": "S11-T06",
+      "description": "Cache reuse over the same job DAG: cache-on and cache-off produce the identical decision digest while the second cached run executes nothing and is charged nothing, a repeated configuration is never executed twice, a different base artifact is never served from another base's cache, and a cached payload without an observation is refused",
+      "status": "PASS",
+      "tests_passed": 4,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T06_CacheReuse.test_a_cached_payload_without_an_observation_is_refused",
+        "S11_T06_CacheReuse.test_a_different_base_artifact_is_not_reused",
+        "S11_T06_CacheReuse.test_a_repeated_configuration_is_never_executed_twice",
+        "S11_T06_CacheReuse.test_cache_on_and_off_agree_on_the_decision"
+      ]
+    },
+    {
+      "id": "S11-T07",
+      "description": "Failed trials, retries and resource refusals are recorded rather than hidden: a non-retryable failure ends the trial and is still charged, a transient failure is retried up to the attempt budget, an S06 admission refusal skips one trial without charging it while the search continues, admitted trials release their leases, and an unknown resource estimate is refused by both the type and the config schema",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T07_FailuresAndAdmission.test_a_non_retryable_failure_ends_the_trial_and_is_still_charged",
+        "S11_T07_FailuresAndAdmission.test_a_resource_refusal_skips_one_trial_and_the_search_continues",
+        "S11_T07_FailuresAndAdmission.test_a_transient_failure_is_retried_up_to_the_attempt_budget",
+        "S11_T07_FailuresAndAdmission.test_admitted_trials_release_their_leases",
+        "S11_T07_FailuresAndAdmission.test_an_unknown_resource_estimate_is_not_representable"
+      ]
+    },
+    {
+      "id": "S11-T08",
+      "description": "A run is reconstructable from persisted state: the state round-trips through canonical JSON without loss, a run crashed after two trials resumes to the identical decision digest without re-running a completed trial, a state from a different config is refused, and a reservation persisted mid-trial still blocks an overspending resume",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T08_ResumeAfterCrash.test_a_crash_inside_a_trial_charges_the_reservation_once_and_does_not_re_run_it",
+        "S11_T08_ResumeAfterCrash.test_a_crashed_run_resumes_to_the_identical_decision",
+        "S11_T08_ResumeAfterCrash.test_a_state_from_a_different_config_is_refused",
+        "S11_T08_ResumeAfterCrash.test_an_interrupted_reservation_does_not_leak_budget",
+        "S11_T08_ResumeAfterCrash.test_state_round_trips_without_loss"
+      ]
+    },
+    {
+      "id": "S11-T09",
+      "description": "The experiment report is the gate artifact: it validates against schemas/experiment_report.json, lists completed, pruned, failed and skipped trials each with reasons, metrics, budget and resource usage, pins the policy and decision digests, the shipped configs/optimization config loads and validates, the schema refuses a relaxed config, and pruning stricter than the gate is refused",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T09_ExperimentReport.test_constraints_round_trip",
+        "S11_T09_ExperimentReport.test_pruning_may_not_be_stricter_than_the_gate",
+        "S11_T09_ExperimentReport.test_the_report_lists_failed_pruned_and_skipped_trials",
+        "S11_T09_ExperimentReport.test_the_report_pins_the_policy_and_the_decision",
+        "S11_T09_ExperimentReport.test_the_report_validates_against_its_schema",
+        "S11_T09_ExperimentReport.test_the_schema_refuses_a_relaxed_config",
+        "S11_T09_ExperimentReport.test_the_shipped_config_loads_and_validates"
+      ]
+    },
+    {
+      "id": "S11-T10",
+      "description": "Declared acceptance ids match the class markers in the suite, requirement mappings use existing requirement ids, configs/requirements/traceability.json carries the s11_tests block (merged by the lead), the stage imports no heavy or third-party module, and every scope path exists",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S11_T10_TraceabilityAndScope.test_every_declared_id_has_a_test_class",
+        "S11_T10_TraceabilityAndScope.test_requirement_mappings_use_existing_requirements",
+        "S11_T10_TraceabilityAndScope.test_scope_paths_exist",
+        "S11_T10_TraceabilityAndScope.test_the_stage_imports_nothing_heavy",
+        "S11_T10_TraceabilityAndScope.test_traceability_contains_the_s11_block"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S11/unittest-verbose.log"
+}

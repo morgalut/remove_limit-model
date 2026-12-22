@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "delta_manifest",
+  "title": "delta_manifest",
+  "description": "Per-tensor metadata describing the difference between a candidate artifact and its base (stage S09). It never contains tensor values: statistics and digests only, so it can be produced by streaming. A manifest may describe a representation this project refuses to merge; fusability is decided by the compatibility analyzer, not by this schema.",
+  "type": "object",
+  "required": ["schema_version", "delta_id", "kind", "base_id", "base_digest", "architecture", "vocab_size", "tokenizer_digest", "candidate_id", "candidate_digest", "source_format", "tensors"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "delta_id": {"type": "string", "minLength": 1},
+    "kind": {"type": "string", "enum": ["weight_diff", "lora_adapter", "quantized_diff", "steering_vector", "opaque"]},
+    "base_id": {"type": "string", "minLength": 1},
+    "base_digest": {"$ref": "#/$defs/digest"},
+    "architecture": {"type": "string", "minLength": 1},
+    "vocab_size": {"type": "integer", "minimum": 1},
+    "tokenizer_digest": {"$ref": "#/$defs/digest"},
+    "candidate_id": {"type": "string", "minLength": 1},
+    "candidate_digest": {"$ref": "#/$defs/digest"},
+    "source_format": {"type": "string", "enum": ["safetensors", "peft_lora", "gguf", "steering_vector", "pytorch_pickle"]},
+    "quantization": {"type": ["string", "null"]},
+    "tied_groups": {"type": "array", "items": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2}},
+    "tying_verified": {"type": "boolean"},
+    "produced_by": {"type": "string"},
+    "stat_mode": {"type": "string", "enum": ["exact", "sampled"]},
+    "notes": {"type": ["string", "null"]},
+    "manifest_digest": {"$ref": "#/$defs/digest"},
+    "tensors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tensor_delta"}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "tensor_delta": {
+      "type": "object",
+      "required": ["name", "shape", "dtype", "delta_digest", "nonzero_count", "l2_norm", "max_abs", "sum_abs"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "shape": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+        "dtype": {"type": "string", "enum": ["float64", "float32", "bfloat16", "float16", "int8", "uint8"]},
+        "delta_digest": {"$ref": "#/$defs/digest"},
+        "base_digest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+        "result_digest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+        "nonzero_count": {"type": "integer", "minimum": 0},
+        "non_finite_count": {"type": "integer", "minimum": 0},
+        "l2_norm": {"type": "number", "minimum": 0},
+        "max_abs": {"type": "number", "minimum": 0},
+        "sum_abs": {"type": "number", "minimum": 0},
+        "stat_mode": {"type": "string", "enum": ["exact", "sampled"]},
+        "sampled_elements": {"type": ["integer", "null"], "minimum": 1}
+      }
+    }
+  }
+}

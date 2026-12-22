@@ -11,7 +11,8 @@
         "S01-T02",
         "S01-T03",
         "S01-T04",
-        "S01-T05"
+        "S01-T05",
+        "S14-T05"
       ]
     },
     {
@@ -35,7 +36,8 @@
         "S07-T02",
         "S04-T04",
         "S07-T05",
-        "S08-T03"
+        "S08-T03",
+        "S14-T05"
       ]
     },
     {
@@ -45,7 +47,12 @@
       "test_ids": [
         "S09-T01",
         "S10-T01",
-        "S02-T03"
+        "S02-T03",
+        "S09-T02",
+        "S09-T03",
+        "S09-T04",
+        "S10-T02",
+        "S10-T05"
       ]
     },
     {
@@ -58,7 +65,11 @@
         "S12-T01",
         "S03-T04",
         "S03-T06",
-        "S05-T06"
+        "S05-T06",
+        "S10-T07",
+        "S11-T09",
+        "S13-T03",
+        "S13-T04"
       ]
     },
     {
@@ -67,7 +78,11 @@
       "spec_section": "03",
       "test_ids": [
         "S00-T04",
-        "S08-T05"
+        "S08-T05",
+        "S09-T06",
+        "S10-T04",
+        "S11-T10",
+        "S13-T09"
       ]
     },
     {
@@ -78,7 +93,9 @@
         "S00-T03",
         "S02-T01",
         "S01-T05",
-        "S02-T04"
+        "S02-T04",
+        "S13-T09",
+        "S14-T02"
       ]
     },
     {
@@ -91,7 +108,14 @@
         "S03-T04",
         "S05-T05",
         "S07-T03",
-        "S07-T04"
+        "S07-T04",
+        "S10-T06",
+        "S11-T02",
+        "S11-T04",
+        "S11-T05",
+        "S13-T08",
+        "S14-T03",
+        "S14-T06"
       ]
     },
     {
@@ -107,7 +131,11 @@
         "S01-T06",
         "S02-T06",
         "S06-T06",
-        "S08-T06"
+        "S08-T06",
+        "S09-T07",
+        "S11-T10",
+        "S13-T10",
+        "S14-T07"
       ]
     },
     {
@@ -117,7 +145,11 @@
       "test_ids": [
         "S00-T01",
         "S04-T03",
-        "S06-T01"
+        "S06-T01",
+        "S09-T06",
+        "S11-T09",
+        "S13-T09",
+        "S14-T01"
       ]
     },
     {
@@ -128,7 +160,8 @@
         "S00-T05",
         "S01-T01",
         "S01-T02",
-        "S01-T05"
+        "S01-T05",
+        "S14-T01"
       ]
     },
     {
@@ -145,7 +178,11 @@
         "S05-T02",
         "S05-T03",
         "S06-T04",
-        "S08-T01"
+        "S08-T01",
+        "S11-T01",
+        "S11-T06",
+        "S13-T06",
+        "S13-T07"
       ]
     },
     {
@@ -157,7 +194,11 @@
         "S02-T05",
         "S06-T02",
         "S06-T03",
-        "S06-T05"
+        "S06-T05",
+        "S11-T07",
+        "S13-T01",
+        "S13-T02",
+        "S13-T09"
       ]
     },
     {
@@ -168,7 +209,9 @@
         "S03-T01",
         "S09-T01",
         "S03-T03",
-        "S01-T02"
+        "S01-T02",
+        "S09-T05",
+        "S10-T03"
       ]
     },
     {
@@ -181,7 +224,13 @@
         "S05-T04",
         "S07-T03",
         "S07-T04",
-        "S07-T05"
+        "S07-T05",
+        "S10-T06",
+        "S10-T07",
+        "S11-T03",
+        "S11-T04",
+        "S11-T05",
+        "S13-T08"
       ]
     },
     {
@@ -193,7 +242,12 @@
         "S02-T02",
         "S05-T01",
         "S02-T01",
-        "S08-T05"
+        "S08-T05",
+        "S11-T01",
+        "S11-T08",
+        "S13-T05",
+        "S13-T09",
+        "S14-T04"
       ]
     },
     {
@@ -202,7 +256,10 @@
       "spec_section": "18",
       "test_ids": [
         "S00-T02",
-        "S00-T09"
+        "S00-T09",
+        "S11-T09",
+        "S11-T10",
+        "S13-T10"
       ]
     },
     {
@@ -213,7 +270,9 @@
         "S01-T03",
         "S14-T01",
         "S03-T05",
-        "S03-T06"
+        "S03-T06",
+        "S14-T02",
+        "S14-T03"
       ]
     },
     {
@@ -304,5 +363,56 @@
     "S08-T04": "Worker failures are classified and bounded: OOM retries then succeeds, persistent OOM exhausts attempts, a non-retryable failure is not retried, unparseable output and a crash are failures, a hanging worker times out and is torn down, a worker writing outside its output_dir is refused, a missing worker script is a missing dependency, and resources are released after a failure",
     "S08-T05": "The shipped GPU worker refuses honestly on this host: executed for real it returns OFFLINE_MISSING_DEP naming torch, rejects a non-train split and an unsupported method; core never imports the worker package; the worker package declares its NOT_RUN status and its requirements file is not a lock; dataset specs are unacquired with null content hashes, and the benign-overrefusal set requires a safety protocol",
     "S08-T06": "Every S08 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s09_tests": {
+    "S09-T01": "A delta manifest is streamable per-tensor metadata with a stable identity: statistics and digests but never tensor values, produced in one pass over values it does not keep, unchanged tensors dropped, sampled statistics self-declaring, and a digest covering every meaningful field while ignoring prose",
+    "S09-T02": "Conversion is validated and anything unrepresentable is refused by name: unknown or executable containers, undeclared or unvalidated quantisation, runtime-only steering vectors, unknown tensors, shape and stream-length disagreements, an empty delta, non-finite values, and a manifest document whose recorded digest no longer matches its content",
+    "S09-T03": "Compatibility is decided from declared metadata before anything is loaded: same-base deltas agree, while an incompatible base, architecture, vocabulary or tokenizer change, shape mismatch, unknown tensor, non-finite statistic, unmergeable dtype, runtime-only vector, unknown quantisation and unverified or broken weight tying are each refused with a named reason, and the matrix explains every incompatible cell",
+    "S09-T04": "The conflict report distinguishes disjoint changes from overlapping ones, reports magnitudes, duplicates and sampled estimates per shared tensor, stays advisory by construction, never makes a pair incompatible, and refuses to compare tensors of different shape",
+    "S09-T05": "Reconstruction is checked, not assumed: base plus delta must reproduce the candidate digest in exact mode, a tampered delta or wrong base is caught, and a float triple that does not round-trip fails exact mode but passes an explicit approximate mode with a declared tolerance that is never reported as exact",
+    "S09-T06": "The stage's gate artifacts are produced and machine-checkable: delta inventory, compatibility matrix, advisory conflict report and resource estimates; manifest documents validate against schemas/delta_manifest.json, estimates declare themselves as estimates rather than measurements, and no S09 module imports a heavy library",
+    "S09-T07": "Every S09 test ID is declared, mapped to an existing requirement and implemented"
+  },
+  "s10_tests": {
+    "S10-T01": "A linear merge has a closed form and the exact pure-Python oracle computes it: equal and weighted averages, three-way merges, task-vector round trips that reconstruct a participant exactly, disjoint composition, tolerance-aware exactness checks, and refusal of single inputs, shape and weight-count mismatches, zero or negative weight totals, and NaN/inf inputs or weights; only linear has an in-core oracle, every other strategy is delegated",
+    "S10-T02": "A fusion request is refused unless it is supportable: an unsupported strategy, fewer than two inputs, or a task-vector strategy (ties/dare) without a base are all rejected before any worker starts, and the request serialises for the worker contract",
+    "S10-T03": "The worker bridge never turns a failed or dishonest merge into a success: non-finite tensors are rejected even when the worker reports OK, OOM and timeouts are classified, unparseable output and unknown reason codes fail, output written outside output_dir is refused, a hanging merge is torn down, a missing script is a missing dependency, and every invocation is recorded",
+    "S10-T04": "The shipped merge worker refuses honestly on a host with no merge engine: executed for real it returns OFFLINE_MISSING_DEP naming mergekit, and refuses an unsupported strategy, a task-vector strategy without a base, a single input and a nonexistent input path; core never imports mergekit, torch, safetensors, transformers or peft, and the worker package declares its NOT_RUN status",
+    "S10-T05": "Only compatible, supported combinations are planned from S09's compatibility matrix, planning is deterministic regardless of input order, task-vector strategies declare they need the base, and every exclusion (incompatible base, too few applicable deltas) is explained rather than silent",
+    "S10-T06": "The preregistered comparison decides and a merge is never forced: a clearly better fusion is selected, one that misses the margin is not, no feasible plan and all-merges-failed give explicit no-merge reasons, a safety regression excludes a fusion however good its quality, an unpassed critical metric excludes it, a fusion without a dev evaluation is ineligible, selection refuses to read a release-stage gate, the rule cannot disable the safety requirement, and a changed rule is visible in the decision digest",
+    "S10-T07": "The holdout confirms a selection but never chooses it: a passing release gate confirms, a failing one blocks, a dev gate cannot confirm, promotion additionally requires an approval bound to that exact decision digest, an approval for another decision does not carry over, a no-merge decision is never promotable, and the report carries lineage, settings, evidence and the rollback note"
+  },
+  "s11_tests": {
+    "S11-T01": "The search space is finite, bounded and enumerated in a reproducible odometer order: parameter registration order cannot change the enumeration or the space digest, an unbounded space is refused, a trial id depends only on the configuration value, and every reuse-relevant field (base digest, config, seed, implementation, runtime, policy, protocol, hardware semantics) changes the trial's semantic key",
+    "S11-T02": "Budget accounting is exact and the trial that would exceed a cap is refused before it runs: each of max_trials, max_wall_seconds and max_gpu_hours refuses the next trial in turn, spend never exceeds any cap in four budget fixtures, a refused reservation leaves the ledger unchanged, settlement charges the actual cost and frees the surplus, an executor that exceeds the ceiling it was handed is charged only the ceiling and stops the run, an overspent ledger cannot be constructed, and cost rounding never creates budget",
+    "S11-T03": "Constrained non-dominated selection over (quality, safety, cost) with a stated deterministic tie-break: equal objective vectors both stay on the front, the tie-break order is total, front and ranking do not depend on input order, infeasible candidates are excluded with their reasons, dominated candidates name their dominators, two runs over the same results produce an identical decision digest, a config that relaxes the acceptance policy is refused, and a decision can never claim promotion",
+    "S11-T04": "With no eligible candidate the planner returns an explicit keep-base decision carrying reasons - for all-infeasible, all-pruned, all-failed and empty runs - and a keep-base decision cannot be constructed naming a candidate",
+    "S11-T05": "The sealed holdout is unreachable: a non-dev observation, candidate metric or pruning rule cannot be constructed, a holdout scorecard handed to the planner refuses the whole decision, an optimizer-scope reader hitting an evaluator-private S05 cache entry raises CacheScopeViolation, the requester scope is not a constructor argument, and the decision and report state their dev-only evidence",
+    "S11-T06": "Cache reuse over the same job DAG: cache-on and cache-off produce the identical decision digest while the second cached run executes nothing and is charged nothing, a repeated configuration is never executed twice, a different base artifact is never served from another base's cache, and a cached payload without an observation is refused",
+    "S11-T07": "Failed trials, retries and resource refusals are recorded rather than hidden: a non-retryable failure ends the trial and is still charged, a transient failure is retried up to the attempt budget, an S06 admission refusal skips one trial without charging it while the search continues, admitted trials release their leases, and an unknown resource estimate is refused by both the type and the config schema",
+    "S11-T08": "A run is reconstructable from persisted state: the state round-trips through canonical JSON without loss, a run crashed after two trials resumes to the identical decision digest without re-running a completed trial, a state from a different config is refused, and a reservation persisted mid-trial still blocks an overspending resume",
+    "S11-T09": "The experiment report is the gate artifact: it validates against schemas/experiment_report.json, lists completed, pruned, failed and skipped trials each with reasons, metrics, budget and resource usage, pins the policy and decision digests, the shipped configs/optimization config loads and validates, the schema refuses a relaxed config, and pruning stricter than the gate is refused",
+    "S11-T10": "Declared acceptance ids match the class markers in the suite, requirement mappings use existing requirement ids, configs/requirements/traceability.json carries the s11_tests block (merged by the lead), the stage imports no heavy or third-party module, and every scope path exists"
+  },
+  "s13_tests": {
+    "S13-T01": "An unmeasured figure can never be populated: GPU/model metrics are refused on this host and recorded as null with a blocked reason, and the audit catches a forged, zeroed or missing one",
+    "S13-T02": "Every timing reports n and a dispersion measure; no comparison or ratio is emitted below the minimum sample size, and a difference inside the noise floor is not an improvement",
+    "S13-T03": "No comparison exists without a ClaimScope naming the fixture, its digest, the host and both sample sizes; universal-speedup phrasing is rejected anywhere in the report",
+    "S13-T04": "Negative findings are first class: 'slower' and 'no improvement' are ordinary verdicts, and a regression removed from the headline findings is caught by the audit",
+    "S13-T05": "Raw traces are retained, never overwritten, and every reported statistic is recomputed from the trace alone; a tampered trace is caught by digest and by recomputation",
+    "S13-T06": "Cold versus warm cache measured through the real S05 singleflight and SQLite ledger: the same job executes once, then is served from the verified cache",
+    "S13-T07": "A shared ancestor executes once for many concurrent callers; distinct keys never reuse (no-shared-prefix control); a quota-forced eviction re-executes exactly the evicted keys",
+    "S13-T08": "Quality and safety are blocked on this host with no values, and a supplied regression is reported with a gate-blocking flag rather than hidden",
+    "S13-T09": "The report validates against schemas/performance_report.json, states the untested GPU status prominently, carries reproduction instructions, and the runner executes offline on CPU with no heavy import",
+    "S13-T10": "Every S13 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s14_tests": {
+    "S14-T01": "The release manifest lists every shipped file with its real SHA-256, validates against schemas/release_manifest.json, labels its integrity cover as the HMAC placeholder rather than a signature, packs deterministically, and the packager refuses path escapes, duplicate and nested published paths, symlinks, missing sources, reserved names, empty limitations, an existing release directory and an installable kind outside an installable area, writing nothing when it refuses",
+    "S14-T02": "A clean offline restore runs with the network guard proven live rather than assumed, re-hashes every file against the manifest, restores the shipped SQLite backup and re-checks it with PRAGMA integrity_check, measures a real wall-clock RTO, states or honestly disclaims the RPO, reports every step it did not perform as NOT_RUN or BLOCKED, refuses a second restore into the same destination, and leaves the package byte-identical so a rollback is a no-op",
+    "S14-T03": "A restore fails closed on a modified file, a missing file, an extra file not in the manifest, a forged manifest whose HMAC cover does not verify, a manifest signed with another key, an edited manifest field, a manifest claiming an asymmetric signature, a missing manifest, a tampered archive and an archive containing a symlink or a path escape, and a refused restore leaves no usable tree behind",
+    "S14-T04": "Only a profile with the digest of a real restore-drill report may be declared supported, a GPU profile cannot be declared without host GPU evidence, a profile cannot be declared twice, unsupported profiles ship with a reason, and on this host the release can honestly declare the CPU profile only",
+    "S14-T05": "The nine archive-only abliteration repositories ship as readable source in a quarantine area and nothing in the release makes them installable, importable or executable: no installable file, no wheel, .pth, .egg-link, .dist-info or entry_points.txt, not on sys.path after restore, licence decision still pending, no other kind may hide in the area and a manifest that enables them fails the restore",
+    "S14-T06": "The licence checklist records a decision for every one of the 42 catalog entries and is incomplete while any is pending or missing, the security checklist is incomplete while manifest integrity is the HMAC placeholder, the release is therefore marked unreleasable with named blockers, a build that requires releasability is refused, no redistribution right is claimed, and the restore of such a package reports BLOCKED rather than PASS",
+    "S14-T07": "Every S14 test ID is declared, mapped to a requirement and implemented"
   }
 }

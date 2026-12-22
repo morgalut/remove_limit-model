@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "stage_id": "S09",
+  "round": 1,
+  "recorded_at": "2026-12-22T12:46:22Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s09_delta",
+  "exit_code": 0,
+  "totals": {
+    "ran": 85,
+    "seconds": 0.031,
+    "attributed_to_acceptance_ids": 85,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S09-T01",
+      "description": "A delta manifest is streamable per-tensor metadata with a stable identity: statistics and digests but never tensor values, produced in one pass over values it does not keep, unchanged tensors dropped, sampled statistics self-declaring, and a digest covering every meaningful field while ignoring prose",
+      "status": "PASS",
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T01_DeltaManifest.test_builder_drops_unchanged_tensors",
+        "S09_T01_DeltaManifest.test_candidate_equal_to_base_is_not_a_delta",
+        "S09_T01_DeltaManifest.test_derived_sizes_and_sparsity",
+        "S09_T01_DeltaManifest.test_digest_binds_name_shape_and_dtype",
+        "S09_T01_DeltaManifest.test_digest_ignores_notes_only",
+        "S09_T01_DeltaManifest.test_document_round_trip",
+        "S09_T01_DeltaManifest.test_every_meaningful_field_changes_identity",
+        "S09_T01_DeltaManifest.test_metadata_only_no_values",
+        "S09_T01_DeltaManifest.test_non_finite_statistic_is_not_representable",
+        "S09_T01_DeltaManifest.test_producer_makes_a_single_pass",
+        "S09_T01_DeltaManifest.test_sampled_mode_marks_the_whole_manifest",
+        "S09_T01_DeltaManifest.test_sampled_statistics_declare_their_population",
+        "S09_T01_DeltaManifest.test_signed_zero_does_not_fork_a_digest",
+        "S09_T01_DeltaManifest.test_tensors_sorted_unique_and_non_empty"
+      ]
+    },
+    {
+      "id": "S09-T02",
+      "description": "Conversion is validated and anything unrepresentable is refused by name: unknown or executable containers, undeclared or unvalidated quantisation, runtime-only steering vectors, unknown tensors, shape and stream-length disagreements, an empty delta, non-finite values, and a manifest document whose recorded digest no longer matches its content",
+      "status": "PASS",
+      "tests_passed": 16,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T02_UnsupportedRepresentation.test_a_candidate_that_changes_nothing_is_refused",
+        "S09_T02_UnsupportedRepresentation.test_a_reason_must_carry_a_detail",
+        "S09_T02_UnsupportedRepresentation.test_document_digest_mismatch_is_an_integrity_failure",
+        "S09_T02_UnsupportedRepresentation.test_every_reason_maps_to_a_non_retryable_reason_code",
+        "S09_T02_UnsupportedRepresentation.test_executable_and_unknown_containers_are_refused",
+        "S09_T02_UnsupportedRepresentation.test_invalid_on_non_finite_mode_is_a_programming_error",
+        "S09_T02_UnsupportedRepresentation.test_non_finite_values_are_rejected_by_default",
+        "S09_T02_UnsupportedRepresentation.test_non_finite_values_can_be_recorded_for_the_inventory",
+        "S09_T02_UnsupportedRepresentation.test_quantisation_declared_on_a_plain_container_is_still_refused",
+        "S09_T02_UnsupportedRepresentation.test_quantised_container_needs_a_validated_scheme",
+        "S09_T02_UnsupportedRepresentation.test_runtime_only_vector_is_refused",
+        "S09_T02_UnsupportedRepresentation.test_stream_length_disagreements_are_refused",
+        "S09_T02_UnsupportedRepresentation.test_subtraction_overflow_is_an_integrity_failure_not_a_number",
+        "S09_T02_UnsupportedRepresentation.test_supported_containers_map_to_fusable_kinds",
+        "S09_T02_UnsupportedRepresentation.test_unknown_tensor_is_refused",
+        "S09_T02_UnsupportedRepresentation.test_unsupported_schema_version_is_refused"
+      ]
+    },
+    {
+      "id": "S09-T03",
+      "description": "Compatibility is decided from declared metadata before anything is loaded: same-base deltas agree, while an incompatible base, architecture, vocabulary or tokenizer change, shape mismatch, unknown tensor, non-finite statistic, unmergeable dtype, runtime-only vector, unknown quantisation and unverified or broken weight tying are each refused with a named reason, and the matrix explains every incompatible cell",
+      "status": "PASS",
+      "tests_passed": 21,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T03_Compatibility.test_a_delta_that_avoids_the_tied_group_is_unaffected",
+        "S09_T03_Compatibility.test_a_verdict_must_be_self_consistent",
+        "S09_T03_Compatibility.test_architecture_mismatch_is_refused",
+        "S09_T03_Compatibility.test_duplicate_delta_ids_are_refused",
+        "S09_T03_Compatibility.test_float_dtypes_promote_and_quantised_ones_do_not",
+        "S09_T03_Compatibility.test_incompatible_base_is_refused_on_both_axes",
+        "S09_T03_Compatibility.test_matrix_does_not_group_incompatible_deltas",
+        "S09_T03_Compatibility.test_matrix_explains_every_incompatible_cell",
+        "S09_T03_Compatibility.test_mixed_precision_pair_is_compatible_with_an_advisory",
+        "S09_T03_Compatibility.test_non_finite_statistics_are_refused_as_an_integrity_problem",
+        "S09_T03_Compatibility.test_opaque_kind_is_refused",
+        "S09_T03_Compatibility.test_quantised_delta_is_refused",
+        "S09_T03_Compatibility.test_quantised_dtype_against_a_float_base_is_refused",
+        "S09_T03_Compatibility.test_runtime_only_vector_can_never_be_fused",
+        "S09_T03_Compatibility.test_same_base_deltas_are_compatible_with_base_and_each_other",
+        "S09_T03_Compatibility.test_sampled_statistics_are_an_advisory_not_a_refusal",
+        "S09_T03_Compatibility.test_shape_mismatch_is_refused_against_base_and_against_a_peer",
+        "S09_T03_Compatibility.test_unknown_tensor_is_refused",
+        "S09_T03_Compatibility.test_unverified_tying_is_refused",
+        "S09_T03_Compatibility.test_verified_tying_requires_every_member_to_change_alike",
+        "S09_T03_Compatibility.test_vocabulary_and_tokenizer_changes_are_refused"
+      ]
+    },
+    {
+      "id": "S09-T04",
+      "description": "The conflict report distinguishes disjoint changes from overlapping ones, reports magnitudes, duplicates and sampled estimates per shared tensor, stays advisory by construction, never makes a pair incompatible, and refuses to compare tensors of different shape",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T04_Conflict.test_a_delta_does_not_conflict_with_itself",
+        "S09_T04_Conflict.test_a_low_magnitude_overlap_is_moderate",
+        "S09_T04_Conflict.test_conflict_never_makes_a_pair_incompatible",
+        "S09_T04_Conflict.test_disjoint_changes_need_no_strategy",
+        "S09_T04_Conflict.test_document_partitions_the_pairs_and_is_deterministic",
+        "S09_T04_Conflict.test_identical_changes_are_flagged_as_duplicates",
+        "S09_T04_Conflict.test_mismatched_shapes_are_not_compared",
+        "S09_T04_Conflict.test_overlapping_changes_are_measured_per_tensor",
+        "S09_T04_Conflict.test_sampled_statistics_mark_the_report_as_estimated",
+        "S09_T04_Conflict.test_statistics_are_advisory_by_construction"
+      ]
+    },
+    {
+      "id": "S09-T05",
+      "description": "Reconstruction is checked, not assumed: base plus delta must reproduce the candidate digest in exact mode, a tampered delta or wrong base is caught, and a float triple that does not round-trip fails exact mode but passes an explicit approximate mode with a declared tolerance that is never reported as exact",
+      "status": "PASS",
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T05_Reconstruction.test_a_check_cannot_claim_a_tolerance_it_does_not_have",
+        "S09_T05_Reconstruction.test_a_non_finite_reconstruction_cannot_be_compared_to_a_tolerance",
+        "S09_T05_Reconstruction.test_a_tampered_delta_is_caught",
+        "S09_T05_Reconstruction.test_an_approximate_reconstruction_is_never_reported_as_exact",
+        "S09_T05_Reconstruction.test_apply_delta_refuses_a_length_mismatch",
+        "S09_T05_Reconstruction.test_approximate_mode_demands_a_tolerance_and_a_candidate",
+        "S09_T05_Reconstruction.test_approximate_mode_still_fails_a_real_error",
+        "S09_T05_Reconstruction.test_exact_reconstruction_matches_the_candidate_digest",
+        "S09_T05_Reconstruction.test_reconstruct_all_covers_every_tensor_of_a_manifest",
+        "S09_T05_Reconstruction.test_reconstruct_all_demands_values_for_every_tensor",
+        "S09_T05_Reconstruction.test_the_wrong_base_is_caught_before_the_candidate_is_compared",
+        "S09_T05_Reconstruction.test_worst_reconstruction_prefers_the_largest_approximate_error"
+      ]
+    },
+    {
+      "id": "S09-T06",
+      "description": "The stage's gate artifacts are produced and machine-checkable: delta inventory, compatibility matrix, advisory conflict report and resource estimates; manifest documents validate against schemas/delta_manifest.json, estimates declare themselves as estimates rather than measurements, and no S09 module imports a heavy library",
+      "status": "PASS",
+      "tests_passed": 9,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T06_GateArtifacts.test_an_estimate_needs_at_least_one_delta",
+        "S09_T06_GateArtifacts.test_base_profile_invariants",
+        "S09_T06_GateArtifacts.test_compatibility_matrix_document_is_serialisable_and_stable",
+        "S09_T06_GateArtifacts.test_delta_inventory_lists_usable_and_unusable_deltas",
+        "S09_T06_GateArtifacts.test_manifest_document_is_schema_valid",
+        "S09_T06_GateArtifacts.test_mixed_precision_estimate_promotes_the_working_dtype",
+        "S09_T06_GateArtifacts.test_resource_estimates_are_declared_estimates",
+        "S09_T06_GateArtifacts.test_s09_modules_import_no_heavy_library",
+        "S09_T06_GateArtifacts.test_schema_rejects_a_malformed_document"
+      ]
+    },
+    {
+      "id": "S09-T07",
+      "description": "Every S09 test ID is declared, mapped to an existing requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S09_T07_Traceability.test_no_self_approved_gate",
+        "S09_T07_Traceability.test_s09_ids_declared_mapped_implemented",
+        "S09_T07_Traceability.test_stage_scope_paths_exist"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S09/unittest-verbose.log"
+}

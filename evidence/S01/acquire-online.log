@@ -78,3 +78,67 @@ fatal: fetch-pack: invalid index-pack output
 2026-12-22T12:03:07Z [huggingface__peft] READY commit=a4c7e2c9a77204c0af98ba1d8f396f2ac50a7dd9 bundle_sha256=1b843d25a2ee2706d64be6994ecfa8691a61bf58aa802db68bebaf7da73c994d
 2026-12-22T12:03:07Z [axolotl-ai-cloud__axolotl] ls-remote https://github.com/axolotl-ai-cloud/axolotl.git
 2026-12-22T12:03:09Z [axolotl-ai-cloud__axolotl] fetching heads+tags into archive/mirrors/.partial-axolotl-ai-cloud__axolotl.git (default branch main)
+2026-12-22T12:04:09Z [axolotl-ai-cloud__axolotl] bundling archive/bundles/axolotl-ai-cloud__axolotl/223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf.bundle
+2026-12-22T12:04:11Z [axolotl-ai-cloud__axolotl] READY commit=223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf bundle_sha256=07d860d7c21ca483a3fc13e5d82e99839fdbbf0503d574d63f749f93b8685772
+2026-12-22T12:04:11Z [hiyouga__llamafactory] ls-remote https://github.com/hiyouga/LlamaFactory.git
+2026-12-22T12:04:13Z [hiyouga__llamafactory] fetching heads+tags into archive/mirrors/.partial-hiyouga__llamafactory.git (default branch main)
+2026-12-22T12:04:31Z [hiyouga__llamafactory] bundling archive/bundles/hiyouga__llamafactory/6f0ec85c4aca070985c00aaf9f4984f6d84bc759.bundle
+2026-12-22T12:04:32Z [hiyouga__llamafactory] READY commit=6f0ec85c4aca070985c00aaf9f4984f6d84bc759 bundle_sha256=706fabe2c8425790b73209b4bb424bb8ec6ce5e0bb03d0bfc31b2772ab61c26f
+2026-12-22T12:04:32Z [openrlhf__openrlhf] ls-remote https://github.com/OpenRLHF/OpenRLHF.git
+2026-12-22T12:04:32Z [openrlhf__openrlhf] fetching heads+tags into archive/mirrors/.partial-openrlhf__openrlhf.git (default branch main)
+2026-12-22T12:04:36Z [openrlhf__openrlhf] bundling archive/bundles/openrlhf__openrlhf/69686e5d108af8dfa7f8bcdbd9b5f741b1591a71.bundle
+2026-12-22T12:04:36Z [openrlhf__openrlhf] READY commit=69686e5d108af8dfa7f8bcdbd9b5f741b1591a71 bundle_sha256=e480d983796009df5d47a901d7b856e080029b0715f0faf82a6a4ca6df8e926d
+2026-12-22T12:04:36Z [verl-project__verl] ls-remote https://github.com/verl-project/verl.git
+2026-12-22T12:04:37Z [verl-project__verl] fetching heads+tags into archive/mirrors/.partial-verl-project__verl.git (default branch main)
+2026-12-22T12:05:13Z [verl-project__verl] bundling archive/bundles/verl-project__verl/eb5e6920883b9936ad2eaacc03b95feb47e3ab5d.bundle
+2026-12-22T12:05:14Z [verl-project__verl] INCOMPLETE_CLOSURE commit=eb5e6920883b9936ad2eaacc03b95feb47e3ab5d bundle_sha256=09b57b56fcc6b73504fadba42700a15670d4cec77599a1b74b2cf0417fa1f62a
+2026-12-22T12:05:14Z [arcee-ai__mergekit] ls-remote https://github.com/arcee-ai/mergekit.git
+2026-12-22T12:05:15Z [arcee-ai__mergekit] fetching heads+tags into archive/mirrors/.partial-arcee-ai__mergekit.git (default branch main)
+2026-12-22T12:05:23Z [arcee-ai__mergekit] bundling archive/bundles/arcee-ai__mergekit/add55c029182bbbc6f45b8867eee160ff0195bfe.bundle
+2026-12-22T12:05:23Z [arcee-ai__mergekit] READY commit=add55c029182bbbc6f45b8867eee160ff0195bfe bundle_sha256=1187557ceb2478f4ff4c30433aa2bd772d072296497e1040009d5efd54f528de
+2026-12-22T12:05:23Z [tanganke__fusion_bench] ls-remote https://github.com/tanganke/fusion_bench.git
+2026-12-22T12:05:24Z [tanganke__fusion_bench] fetching heads+tags into archive/mirrors/.partial-tanganke__fusion_bench.git (default branch main)
+2026-12-22T12:10:58Z [tanganke__fusion_bench] BLOCKED: git fetch --prune exited 128: error: RPC failed; curl 56 Recv failure: Connection reset by peer
+error: 36357 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+2026-12-22T12:10:58Z [naver-ai__model-stock] ls-remote https://github.com/naver-ai/model-stock.git
+2026-12-22T12:11:00Z [naver-ai__model-stock] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/naver-ai/model-stock.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [mlfoundations__task_vectors] ls-remote https://github.com/mlfoundations/task_vectors.git
+2026-12-22T12:11:00Z [mlfoundations__task_vectors] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/mlfoundations/task_vectors.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [prateeky2806__ties-merging] ls-remote https://github.com/prateeky2806/ties-merging.git
+2026-12-22T12:11:00Z [prateeky2806__ties-merging] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/prateeky2806/ties-merging.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [yule-buaa__mergelm] ls-remote https://github.com/yule-BUAA/MergeLM.git
+2026-12-22T12:11:00Z [yule-buaa__mergelm] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/yule-BUAA/MergeLM.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [optuna__optuna] ls-remote https://github.com/optuna/optuna.git
+2026-12-22T12:11:00Z [optuna__optuna] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/optuna/optuna.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [argilla-io__distilabel] ls-remote https://github.com/argilla-io/distilabel.git
+2026-12-22T12:11:00Z [argilla-io__distilabel] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/argilla-io/distilabel.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [eleutherai__lm-evaluation-harness] ls-remote https://github.com/EleutherAI/lm-evaluation-harness.git
+2026-12-22T12:11:00Z [eleutherai__lm-evaluation-harness] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/EleutherAI/lm-evaluation-harness.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [evalplus__evalplus] ls-remote https://github.com/evalplus/evalplus.git
+2026-12-22T12:11:00Z [evalplus__evalplus] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/evalplus/evalplus.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [livecodebench__livecodebench] ls-remote https://github.com/LiveCodeBench/LiveCodeBench.git
+2026-12-22T12:11:00Z [livecodebench__livecodebench] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/LiveCodeBench/LiveCodeBench.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [ukgovernmentbeis__inspect_ai] ls-remote https://github.com/UKGovernmentBEIS/inspect_ai.git
+2026-12-22T12:11:00Z [ukgovernmentbeis__inspect_ai] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/UKGovernmentBEIS/inspect_ai.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [safetensors__safetensors] ls-remote https://github.com/safetensors/safetensors.git
+2026-12-22T12:11:00Z [safetensors__safetensors] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/safetensors/safetensors.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [huggingface__accelerate] ls-remote https://github.com/huggingface/accelerate.git
+2026-12-22T12:11:00Z [huggingface__accelerate] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/huggingface/accelerate.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [deepspeedai__deepspeed] ls-remote https://github.com/deepspeedai/DeepSpeed.git
+2026-12-22T12:11:00Z [deepspeedai__deepspeed] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/deepspeedai/DeepSpeed.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [bitsandbytes-foundation__bitsandbytes] ls-remote https://github.com/bitsandbytes-foundation/bitsandbytes.git
+2026-12-22T12:11:00Z [bitsandbytes-foundation__bitsandbytes] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/bitsandbytes-foundation/bitsandbytes.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [dao-ailab__flash-attention] ls-remote https://github.com/Dao-AILab/flash-attention.git
+2026-12-22T12:11:00Z [dao-ailab__flash-attention] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/Dao-AILab/flash-attention.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [mlflow__mlflow] ls-remote https://github.com/mlflow/mlflow.git
+2026-12-22T12:11:00Z [mlflow__mlflow] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/mlflow/mlflow.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [vllm-project__vllm] ls-remote https://github.com/vllm-project/vllm.git
+2026-12-22T12:11:00Z [vllm-project__vllm] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/vllm-project/vllm.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [ray-project__ray] ls-remote https://github.com/ray-project/ray.git
+2026-12-22T12:11:00Z [ray-project__ray] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/ray-project/ray.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z [pytorch__pytorch] ls-remote https://github.com/pytorch/pytorch.git
+2026-12-22T12:11:00Z [pytorch__pytorch] BLOCKED: git ls-remote --symref exited 128: fatal: unable to access 'https://github.com/pytorch/pytorch.git/': Could not resolve host: github.com
+2026-12-22T12:11:00Z S01 acquisition done: counts={'READY': 17, 'INCOMPLETE_CLOSURE': 2, 'BLOCKED': 23} free_after=42078949376 report=/home/mor/Desktop/llm-optimizer/manifests/repositories/preservation_report.json
