@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage_id": "S01",
   "round": 1,
-  "recorded_at": "2026-12-22T07:57:15Z",
+  "recorded_at": "2026-12-22T08:36:37Z",
   "runner": "python3 -m unittest -v tests.recovery.test_s01_preservation",
   "exit_code": 0,
   "totals": {
     "ran": 25,
-    "seconds": 4.098,
+    "seconds": 2.716,
     "attributed_to_acceptance_ids": 25,
     "failed": 0,
     "skipped": 0

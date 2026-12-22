@@ -44,6 +44,6 @@ test_profile_matrix_makes_no_claim_about_the_42_repositories (tests.offline.test
 test_s02_ids_declared_mapped_implemented (tests.offline.test_s02_offline_build.S02_T06_Traceability.test_s02_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 5.108s
+Ran 42 tests in 4.054s
 
 OK

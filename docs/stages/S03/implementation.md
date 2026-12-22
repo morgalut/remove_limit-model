@@ -98,10 +98,18 @@ archive-only abliteration repositories must never be importable (rule 4) — yet
 `vendor/` in the **repository root** (S01 scope paths), not under `src/`.
 Reproduction: `python3 -m unittest discover -s tests -t .` → `[S00-T04] test_static_imports` fails with
 `src/llm_optimizer/vendor/obliteratus/app.py: imports torch`.
-Status: **open, deliberately not fixed here.** Deleting or moving 547 MB of another session's in-flight
-clone is a destructive cross-stage action and needs the owner's decision; the guard test is left failing
-rather than relaxed. The S03 purity test is scoped to authored modules and documents that [S00-T04] owns
-the layout rule, so the violation is reported exactly once instead of being masked twice.
+Status: **RESOLVED on 2026-12-22.** While the clone was still running it was deliberately not fixed
+here: moving another session's in-flight tree is a destructive cross-stage action, so the guard test was
+left failing rather than relaxed, and the S03 purity test was scoped to authored modules so that
+[S00-T04] alone owns the layout rule and the violation was reported exactly once.
+Fix: with the owner's approval, once the parallel clone had stopped (33 of 42 repositories, 4.66 GB, all
+33 verified to have a valid `HEAD`), the tree was moved to `vendor/` at the repository root — the path
+the spec's S01 scope names. The move was a same-filesystem rename, byte-identical (4 661 317 246 bytes
+before and after), and nothing was deleted.
+Verification: `llm_optimizer.vendor` is no longer importable (`ModuleNotFoundError`), no file under
+`src/` imports torch, and the repository-wide suite is green — **352 tests, exit 0**, with [S00-T04]
+passing. Note that relocation restores the hard rules but produces **no preservation evidence**: the
+tree is 33 raw working copies with no manifest, bundle, refs snapshot or hash. See S01 finding F-12.
 
 **F-2 · MEDIUM · three application services were orphaned by a mid-run directory rename — recovered.**
 The project directory was renamed from `llm_optimiztch` to `llm-optimizer` while agents were writing.
@@ -127,11 +135,10 @@ constraint behaved as intended. Noted because it is evidence the schema constrai
 Unmet acceptance items for the gate as the spec words it ("Unit, concurrency and recovery fixtures pass;
 baseline immutable; no pointer to incomplete artifact"):
 - All three fixture suites pass and both named invariants are covered by passing tests (S03-T04, S03-T05).
-- The repository-wide suite is **red** because of F-1, which originates outside this stage. A reviewer
-  should treat the stage as blocked on F-1's resolution rather than on S03's own code.
+- The repository-wide suite is **green** (352 tests, exit 0) since F-1 was resolved on 2026-12-22.
 - The change is **uncommitted**, so there is no reviewed commit hash yet; the spec requires implementation
   and review to run on the same committed revision.
 
 Next-stage prerequisites: S04 and S05 already build on these contracts in the working tree; neither needs
-anything further from S03. Owner approval is required for F-1 (where preserved sources live) and for
+anything further from S03. Owner approval was given for F-1 (now resolved) and is still required for
 deleting the stale `llm_optimiztch` directory.

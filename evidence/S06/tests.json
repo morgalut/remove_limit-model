@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage_id": "S06",
   "round": 1,
-  "recorded_at": "2026-12-22T08:13:05Z",
+  "recorded_at": "2026-12-22T08:37:27Z",
   "runner": "python3 -m unittest -v tests.performance.test_s06_scheduler",
   "exit_code": 0,
   "totals": {
     "ran": 39,
-    "seconds": 3.862,
+    "seconds": 3.633,
     "attributed_to_acceptance_ids": 39,
     "failed": 0,
     "skipped": 0

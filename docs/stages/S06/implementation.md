@@ -41,7 +41,7 @@ From `evidence/S06/commands.json` (Linux 6.8.0-138-generic, CPython 3.12.3, SQLi
 | Command | Exit |
 |---|---|
 | `python3 -m unittest tests.performance.test_s06_scheduler` | 0 |
-| `python3 -m unittest discover -s tests -t .` | **1** (one failure, outside this stage — finding F-1) |
+| `python3 -m unittest discover -s tests -t .` | 0 (was 1 before F-1 was resolved; see section 6) |
 
 ### Tests passed / failed / skipped
 **39 tests, 39 passed, 0 failed, 0 skipped.**
@@ -110,7 +110,7 @@ VRAM, TTFT and tokens/s; none of those can be produced here, so the honest statu
 admission limit for a single request is `per_request_cap` (usable × `max_device_fraction`). Corrected in
 the tests, and the distinction is now asserted explicitly. No product code changed for this.
 
-**F-1 (from S03) remains open** and is why the repository-wide suite exits 1.
+**F-1 (from S03) is RESOLVED.** The preserved-source tree was relocated from `src/llm_optimizer/vendor/` to `vendor/` at the repository root on 2026-12-22 with the owner's approval, after the parallel clone stopped. `llm_optimizer.vendor` is no longer importable and the repository-wide suite is green (352 tests, exit 0).
 
 ## 7. Gate decision
 **BLOCKED — pending independent review, and blocked on hardware.**

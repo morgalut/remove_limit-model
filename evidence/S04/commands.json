@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S04",
   "round": 1,
-  "recorded_at": "2026-12-22T08:05:38Z",
+  "recorded_at": "2026-12-22T08:38:36Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,25 +10,25 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "5d48d7f5d3becfba708d9675430b97fdceffb19f",
+  "repository_commit": "5110667360875606442bea7a389e93f5d5fb411d",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
-      "exit_code": 1,
-      "duration_seconds": 20.62,
+      "exit_code": 0,
+      "duration_seconds": 15.89,
       "last_lines": [
-        "Ran 313 tests in 20.377s",
+        "Ran 352 tests in 15.738s",
         "",
-        "FAILED (failures=1)"
+        "OK"
       ]
     },
     {
       "command": "python3 -m unittest tests.unit.test_s04_router",
       "exit_code": 0,
-      "duration_seconds": 0.28,
+      "duration_seconds": 0.16,
       "last_lines": [
-        "Ran 39 tests in 0.164s",
+        "Ran 39 tests in 0.096s",
         "",
         "OK"
       ]
@@ -36,9 +36,9 @@
     {
       "command": "python3 -m unittest tests.contract.test_s04_capability_contracts",
       "exit_code": 0,
-      "duration_seconds": 0.17,
+      "duration_seconds": 0.12,
       "last_lines": [
-        "Ran 12 tests in 0.063s",
+        "Ran 12 tests in 0.042s",
         "",
         "OK"
       ]
@@ -48,7 +48,7 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "5d48d7f5d3becfba708d9675430b97fdceffb19f"
+        "5110667360875606442bea7a389e93f5d5fb411d"
       ]
     },
     {
@@ -56,11 +56,11 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "?? tests/offline/s02_fixtures.py",
-        "?? tests/offline/test_s02_offline_build.py",
-        "?? tests/recovery/test_s01_preservation.py"
+        " M evidence/S06/tests.json",
+        " M evidence/S06/unittest-verbose.log",
+        "?? scripts/clone_vendors.sh"
       ]
     }
   ],
-  "verbose_run_seconds": 0.31
+  "verbose_run_seconds": 0.19
 }

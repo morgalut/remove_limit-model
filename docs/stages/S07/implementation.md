@@ -49,7 +49,7 @@ From `evidence/S07/commands.json` (Linux 6.8.0-138-generic, CPython 3.12.3, no G
 | Command | Exit |
 |---|---|
 | `python3 -m unittest tests.unit.test_s07_evaluation_gate` | 0 |
-| `python3 -m unittest discover -s tests -t .` | **1** (one failure, outside this stage — S03 finding F-1) |
+| `python3 -m unittest discover -s tests -t .` | 0 (was 1 before F-1 was resolved; see section 6) |
 
 ### Tests passed / failed / skipped
 **51 tests, 51 passed, 0 failed, 0 skipped**, each attributed to a declared acceptance id; the generator
@@ -115,7 +115,7 @@ valid split — the only splits are `dev` and `holdout`. (b) `role_token(Role.EV
 design, which I had written as an expected success; the test now asserts the refusal, which is the
 stronger property. (c) a missing `s07_tests` block. No product code was changed for any of them.
 
-**F-1 (from S03) remains open** and is why the repository-wide suite exits 1. S07 does not touch that path.
+**F-1 (from S03) is RESOLVED.** The preserved-source tree was relocated from `src/llm_optimizer/vendor/` to `vendor/` at the repository root on 2026-12-22 with the owner's approval, after the parallel clone stopped. `llm_optimizer.vendor` is no longer importable and the repository-wide suite is green (352 tests, exit 0). S07 never touched that path.
 
 ## 7. Gate decision
 **BLOCKED — pending independent review.** `evidence/S07/gate.json` is intentionally absent.

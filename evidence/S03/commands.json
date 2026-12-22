@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S03",
   "round": 1,
-  "recorded_at": "2026-12-22T07:43:20Z",
+  "recorded_at": "2026-12-22T08:38:20Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,25 +10,25 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "147aedb1d9a76d97bf4070f17ad078265c7effd5",
+  "repository_commit": "5110667360875606442bea7a389e93f5d5fb411d",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
-      "exit_code": 1,
-      "duration_seconds": 6.92,
+      "exit_code": 0,
+      "duration_seconds": 16.14,
       "last_lines": [
-        "Ran 195 tests in 6.737s",
+        "Ran 352 tests in 16.003s",
         "",
-        "FAILED (failures=1)"
+        "OK"
       ]
     },
     {
       "command": "python3 -m unittest tests.unit.test_s03_cas_registry",
       "exit_code": 0,
-      "duration_seconds": 2.76,
+      "duration_seconds": 1.7,
       "last_lines": [
-        "Ran 52 tests in 2.638s",
+        "Ran 52 tests in 1.587s",
         "",
         "OK"
       ]
@@ -36,9 +36,9 @@
     {
       "command": "python3 -m unittest tests.concurrency.test_s03_registry_concurrency",
       "exit_code": 0,
-      "duration_seconds": 0.74,
+      "duration_seconds": 0.48,
       "last_lines": [
-        "Ran 4 tests in 0.602s",
+        "Ran 4 tests in 0.408s",
         "",
         "OK"
       ]
@@ -46,9 +46,9 @@
     {
       "command": "python3 -m unittest tests.recovery.test_s03_recovery",
       "exit_code": 0,
-      "duration_seconds": 1.47,
+      "duration_seconds": 0.9,
       "last_lines": [
-        "Ran 10 tests in 1.331s",
+        "Ran 10 tests in 0.820s",
         "",
         "OK"
       ]
@@ -58,19 +58,19 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "147aedb1d9a76d97bf4070f17ad078265c7effd5"
+        "5110667360875606442bea7a389e93f5d5fb411d"
       ]
     },
     {
       "command": "git status --short",
       "exit_code": 0,
-      "duration_seconds": 0.01,
+      "duration_seconds": 0.0,
       "last_lines": [
-        "?? tests/unit/test_s03_cas_registry.py",
-        "?? tests/unit/test_s04_router.py",
-        "?? tests/unit/test_s05_keys_dag.py"
+        " M evidence/S06/tests.json",
+        " M evidence/S06/unittest-verbose.log",
+        "?? scripts/clone_vendors.sh"
       ]
     }
   ],
-  "verbose_run_seconds": 4.53
+  "verbose_run_seconds": 3.32
 }

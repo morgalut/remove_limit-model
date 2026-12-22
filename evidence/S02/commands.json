@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S02",
   "round": 1,
-  "recorded_at": "2026-12-22T08:03:25Z",
+  "recorded_at": "2026-12-22T08:37:24Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,25 +10,25 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "5d48d7f5d3becfba708d9675430b97fdceffb19f",
+  "repository_commit": "5110667360875606442bea7a389e93f5d5fb411d",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
-      "exit_code": 1,
-      "duration_seconds": 21.25,
+      "exit_code": 0,
+      "duration_seconds": 18.7,
       "last_lines": [
-        "Ran 313 tests in 21.030s",
+        "Ran 352 tests in 18.530s",
         "",
-        "FAILED (failures=1)"
+        "OK"
       ]
     },
     {
       "command": "python3 -m unittest tests.offline.test_s02_offline_build",
       "exit_code": 0,
-      "duration_seconds": 5.19,
+      "duration_seconds": 3.93,
       "last_lines": [
-        "Ran 42 tests in 5.076s",
+        "Ran 42 tests in 3.850s",
         "",
         "OK"
       ]
@@ -38,19 +38,19 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "5d48d7f5d3becfba708d9675430b97fdceffb19f"
+        "5110667360875606442bea7a389e93f5d5fb411d"
       ]
     },
     {
       "command": "git status --short",
       "exit_code": 0,
-      "duration_seconds": 0.01,
+      "duration_seconds": 0.0,
       "last_lines": [
-        "?? tests/offline/s02_fixtures.py",
-        "?? tests/offline/test_s02_offline_build.py",
-        "?? tests/recovery/test_s01_preservation.py"
+        " M evidence/S01/unittest-verbose.log",
+        " M evidence/S02/tests.json",
+        " M evidence/S02/unittest-verbose.log"
       ]
     }
   ],
-  "verbose_run_seconds": 5.23
+  "verbose_run_seconds": 4.15
 }

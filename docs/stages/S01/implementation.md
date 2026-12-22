@@ -90,14 +90,34 @@ From fixtures, not from real repositories.
 | Real repositories acquired by this stage | n/a | **0** |
 
 ## 6. Review findings and fixes
-**F-12 · HIGH · the parallel clone is not preservation, and is in the wrong place.** A sibling session is
-cloning the catalog into `src/llm_optimizer/vendor/` (22 of 42 at the time of writing). Those clones have
-no manifest, no bundle, no refs snapshot and no recorded hash, so they satisfy none of FR-01, R-01 or R-08
-— a lost upstream would still be a lost repository. They also make archive-only code importable, which is
-why [S00-T04] fails. The owner has agreed to relocate the tree to `vendor/` at the repository root once
-the clone completes; relocation alone does **not** produce preservation evidence, and `acquire.py` should
-afterwards be run per repository (with approval) so the manifests exist. Recorded, not fixed here:
-deleting or moving another session's in-flight 2 GB clone is a destructive cross-stage action.
+**F-12 · HIGH · the parallel clone is not preservation. Location fixed; preservation still missing.**
+A sibling session cloned the catalog into `src/llm_optimizer/vendor/` instead of going through this
+stage's service.
+
+*Location — resolved 2026-12-22.* With the owner's approval, once that clone had stopped, the tree was
+moved to `vendor/` at the repository root, the path the spec's S01 scope names. Same-filesystem rename,
+byte-identical (4 661 317 246 bytes), nothing deleted. `llm_optimizer.vendor` is no longer importable and
+[S00-T04] passes, so the repository-wide suite is green (352 tests, exit 0).
+
+*Preservation — still open, and this is the part that matters for S01's gate.* What sits in `vendor/` is
+**33 raw working copies of 42 catalog repositories**, with:
+- no mirror, no bundle, no refs snapshot, no tree snapshot, no recorded hash, no manifest, no report;
+- therefore no satisfaction of FR-01, R-01, R-04 or R-08 — if an upstream disappeared tomorrow, the
+  repository would still be lost, because nothing here is verifiable or restorable;
+- **9 repositories not cloned at all**: `pytorch__pytorch`, `safetensors__safetensors`,
+  `vllm-project__vllm` (all `preferred`), plus `bitsandbytes`, `flash-attention`, `deepspeed`,
+  `accelerate`, `mlflow` and `inspect_ai` (`research`).
+
+All 33 present clones were verified to resolve a valid `HEAD` (`git rev-parse`, hooks disabled), so they
+are complete clones — but a complete clone is not a preserved repository.
+
+Next step, which needs an owner decision (D-28): running `scripts/preserve/acquire.py` over these local
+clones would produce real mirrors, bundles, hashes and manifests entirely offline, because
+`GitSubprocessAdapter(offline=True)` accepts local absolute paths. The catch a reviewer must weigh: the
+manifest's `source_url` would then record the **local clone path**, not the upstream URL, so the
+provenance recorded would be "preserved from a local clone of unknown freshness" rather than "preserved
+from upstream". That is honest but weaker than a direct acquisition, and it is the owner's call which of
+the two to record. No manifest has been written either way.
 
 **F-13 · MEDIUM · two different `IntegrityError` classes exist.**
 `ports.repository.IntegrityError(RepositoryError)` and `domain.model_artifact.IntegrityError(DomainError)`
@@ -123,6 +143,7 @@ evidence"):
   no-commit-for-blocked.
 - **The report for the real 42 repositories does not exist**, because no repository has been acquired
   through this service. The stage therefore cannot pass on substance, only on mechanism.
-- F-12 must be resolved first: relocate the mis-placed clone, then run `scripts/preserve/acquire.py` per
-  repository with recorded owner approval, then regenerate the report.
-- The repository-wide suite is red because of F-1/F-12.
+- F-12's *location* half is resolved (the tree now lives at `vendor/`), but its *preservation* half is
+  not: `scripts/preserve/acquire.py` has never been run, so there are no manifests to report on, and 9
+  of the 42 repositories — including three `preferred` ones — have no local copy at all.
+- The repository-wide suite is green (352 tests, exit 0) since the relocation.

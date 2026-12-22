@@ -43,7 +43,7 @@ From `evidence/S02/commands.json` (Linux 6.8.0-138-generic, CPython 3.12.3, `net
 | Command | Exit |
 |---|---|
 | `python3 -m unittest tests.offline.test_s02_offline_build` | 0 |
-| `python3 -m unittest discover -s tests -t .` | **1** (one failure, outside this stage — finding F-1) |
+| `python3 -m unittest discover -s tests -t .` | 0 (was 1 before F-1 was resolved; see section 6) |
 
 Inside the suite, these real subprocesses ran and are the substance of S02-T04:
 `python3 -m venv <tmp>/venv`; `unshare -rn <venv>/bin/python -m pip install --no-index --find-links <tmp>/wheels --require-hashes --only-binary=:all: -r <tmp>/locks/core.txt` → **exit 0**;
@@ -109,7 +109,7 @@ enum is `APPROVED_PRIVATE_USE`/`APPROVED_REDISTRIBUTION`, not `APPROVED`; (b) `s
 profile is a *candidate* without GPU evidence" rather than "all become unsupported"; (c) `size_report`
 returns `total_wheel_bytes`, not `total_bytes`. No product code was changed for any of them.
 
-**F-1 (from S03) remains open** and is why the repository-wide suite exits 1.
+**F-1 (from S03) is RESOLVED.** The preserved-source tree was relocated from `src/llm_optimizer/vendor/` to `vendor/` at the repository root on 2026-12-22 with the owner's approval, after the parallel clone stopped. `llm_optimizer.vendor` is no longer importable and the repository-wide suite is green (352 tests, exit 0).
 
 ## 7. Gate decision
 **BLOCKED — pending independent review, and pending real inputs.**

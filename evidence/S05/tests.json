@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage_id": "S05",
   "round": 1,
-  "recorded_at": "2026-12-22T07:42:55Z",
+  "recorded_at": "2026-12-22T08:38:38Z",
   "runner": "python3 -m unittest -v tests.unit.test_s05_keys_dag tests.concurrency.test_s05_singleflight",
   "exit_code": 0,
   "totals": {
     "ran": 50,
-    "seconds": 1.39,
+    "seconds": 1.336,
     "attributed_to_acceptance_ids": 50,
     "failed": 0,
     "skipped": 0

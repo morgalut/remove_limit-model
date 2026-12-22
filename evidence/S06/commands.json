@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stage_id": "S06",
   "round": 1,
-  "recorded_at": "2026-12-22T08:13:35Z",
+  "recorded_at": "2026-12-22T08:37:49Z",
   "host": {
     "os": "Linux 6.8.0-138-generic",
     "python": "3.12.3",
@@ -10,25 +10,25 @@
     "gpu": null
   },
   "network_mode": "offline",
-  "repository_commit": "a3acccac5d53cb5fdd1ec686fa91aaf4516fc955",
+  "repository_commit": "5110667360875606442bea7a389e93f5d5fb411d",
   "working_tree_clean": false,
   "commands": [
     {
       "command": "python3 -m unittest discover -s tests -t .",
-      "exit_code": 1,
-      "duration_seconds": 26.7,
+      "exit_code": 0,
+      "duration_seconds": 17.63,
       "last_lines": [
-        "Ran 352 tests in 26.310s",
+        "Ran 352 tests in 17.452s",
         "",
-        "FAILED (failures=1)"
+        "OK"
       ]
     },
     {
       "command": "python3 -m unittest tests.performance.test_s06_scheduler",
       "exit_code": 0,
-      "duration_seconds": 4.01,
+      "duration_seconds": 3.79,
       "last_lines": [
-        "Ran 39 tests in 3.831s",
+        "Ran 39 tests in 3.715s",
         "",
         "OK"
       ]
@@ -38,19 +38,19 @@
       "exit_code": 0,
       "duration_seconds": 0.0,
       "last_lines": [
-        "a3acccac5d53cb5fdd1ec686fa91aaf4516fc955"
+        "5110667360875606442bea7a389e93f5d5fb411d"
       ]
     },
     {
       "command": "git status --short",
       "exit_code": 0,
-      "duration_seconds": 0.01,
+      "duration_seconds": 0.0,
       "last_lines": [
-        "?? src/llm_optimizer/domain/resources.py",
-        "?? src/llm_optimizer/infrastructure/memory/",
-        "?? tests/performance/"
+        " M evidence/S02/unittest-verbose.log",
+        " M evidence/S06/tests.json",
+        " M evidence/S06/unittest-verbose.log"
       ]
     }
   ],
-  "verbose_run_seconds": 4.01
+  "verbose_run_seconds": 3.73
 }

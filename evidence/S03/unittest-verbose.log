@@ -70,6 +70,6 @@ test_retry_adopts_the_published_object_idempotently (tests.recovery.test_s03_rec
 test_retry_after_a_staging_crash_succeeds (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_retry_after_a_staging_crash_succeeds) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 4.380s
+Ran 66 tests in 3.239s
 
 OK

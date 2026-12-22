@@ -47,7 +47,7 @@ From `evidence/S05/commands.json` (Linux 6.8.0-138-generic, CPython 3.12.3, SQLi
 |---|---|
 | `python3 -m unittest tests.unit.test_s05_keys_dag` | 0 |
 | `python3 -m unittest tests.concurrency.test_s05_singleflight` | 0 |
-| `python3 -m unittest discover -s tests -t .` | **1** (one failure, outside this stage — S03 finding F-1) |
+| `python3 -m unittest discover -s tests -t .` | 0 (was 1 before F-1 was resolved; see section 6) |
 
 ### Tests passed / failed / skipped
 **50 tests, 50 passed, 0 failed, 0 skipped**, each attributed to a declared acceptance id. The generator
@@ -103,8 +103,10 @@ entries are ordinary optimizer-scope cache entries.
 makes that safe rather than incorrect (the reclaimed worker cannot commit), but a long GPU job would be
 re-run. S06 should set a realistic TTL (D-15).
 
-**F-1 (from S03) still open and still failing the repository-wide suite**: preserved sources are being
-cloned into `src/llm_optimizer/vendor/`, which breaks hard rules 1 and 4. S05 does not touch that path.
+**F-1 (from S03) is RESOLVED.** The preserved-source tree was relocated from
+`src/llm_optimizer/vendor/` to `vendor/` at the repository root on 2026-12-22 with the owner's approval,
+after the parallel clone stopped. `llm_optimizer.vendor` is no longer importable and the
+repository-wide suite is green (352 tests, exit 0). S05 never touched that path.
 
 ## 7. Gate decision
 **BLOCKED — pending independent review.** `evidence/S05/gate.json` is intentionally absent.

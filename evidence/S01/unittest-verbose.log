@@ -28,6 +28,6 @@ test_the_adapter_itself_refuses_remote_urls_offline (tests.recovery.test_s01_pre
 test_s01_ids_declared_mapped_implemented (tests.recovery.test_s01_preservation.S01_T06_Traceability.test_s01_ids_declared_mapped_implemented) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 4.098s
+Ran 25 tests in 2.716s
 
 OK

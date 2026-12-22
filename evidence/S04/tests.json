@@ -2,12 +2,12 @@
   "schema_version": 1,
   "stage_id": "S04",
   "round": 1,
-  "recorded_at": "2026-12-22T08:05:17Z",
+  "recorded_at": "2026-12-22T08:38:20Z",
   "runner": "python3 -m unittest -v tests.unit.test_s04_router tests.contract.test_s04_capability_contracts",
   "exit_code": 0,
   "totals": {
     "ran": 51,
-    "seconds": 0.2,
+    "seconds": 0.129,
     "attributed_to_acceptance_ids": 51,
     "failed": 0,
     "skipped": 0
