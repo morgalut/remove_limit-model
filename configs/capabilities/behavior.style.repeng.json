@@ -1,0 +1,31 @@
+{
+  "capability_id": "behavior.style.repeng",
+  "algorithm_family": "control_vector_style",
+  "implementation_id": "repeng@unpinned",
+  "equivalence_class": "behavior.style.control_vector",
+  "provider_repo_ids": [
+    "vgel__repeng"
+  ],
+  "zone": "behavior",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [
+    "improve_style"
+  ],
+  "input_kind": [
+    "model",
+    "dataset"
+  ],
+  "output_kind": "control_vector",
+  "runtime_profile_id": "behavior-research-profile",
+  "supported_model_constraints": [
+    "decoder_only_transformer",
+    "verified_base_lineage"
+  ],
+  "resource_estimator_id": "behavior-estimator-v1",
+  "shared_operation_ids": [
+    "load_model_weights"
+  ],
+  "requires_training": false,
+  "execution_status": "disabled_until_verified"
+}

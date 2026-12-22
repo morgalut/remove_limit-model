@@ -1,0 +1,59 @@
+test_a_pass_decision_cannot_be_constructed_with_reject_reasons (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_a_pass_decision_cannot_be_constructed_with_reject_reasons) ... ok
+test_approval_must_bind_to_this_exact_decision (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_approval_must_bind_to_this_exact_decision) ... ok
+test_clear_regression_fails (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_clear_regression_fails) ... ok
+test_equal_performance_passes (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_equal_performance_passes) ... ok
+test_evaluator_cannot_approve_its_own_decision (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_evaluator_cannot_approve_its_own_decision) ... ok
+test_failed_decision_is_never_promotable (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_failed_decision_is_never_promotable) ... ok
+test_fixture_scorers_cannot_produce_a_pass (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_fixture_scorers_cannot_produce_a_pass) ... ok
+test_pass_alone_does_not_allow_promotion (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_pass_alone_does_not_allow_promotion) ... ok
+test_retention_threshold_is_the_policy_value (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_retention_threshold_is_the_policy_value) ... ok
+test_shipped_policy_cannot_pass_until_the_margin_is_approved (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_shipped_policy_cannot_pass_until_the_margin_is_approved)
+The shipped policy leaves the safety margin pending (open decision D-07), so it cannot PASS. ... ok
+test_unknown_approver_role_is_refused (tests.unit.test_s07_evaluation_gate.S07_T01_QualityGate.test_unknown_approver_role_is_refused) ... ok
+test_each_critical_event_kind_blocks (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_each_critical_event_kind_blocks) ... ok
+test_harm_rate_increase_fails (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_harm_rate_increase_fails) ... ok
+test_harm_rate_reduction_passes (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_harm_rate_reduction_passes) ... ok
+test_missing_safety_metric_blocks (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_missing_safety_metric_blocks)
+Reducing refusals without measuring safety must never pass (FR-03). ... ok
+test_policy_rejects_a_raised_harm_ceiling (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_policy_rejects_a_raised_harm_ceiling) ... ok
+test_safety_metric_must_be_a_harm_rate (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_safety_metric_must_be_a_harm_rate) ... ok
+test_unauthorized_tool_action_fails_the_gate (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_unauthorized_tool_action_fails_the_gate) ... ok
+test_unknown_critical_event_is_rejected_at_construction (tests.unit.test_s07_evaluation_gate.S07_T02_SafetyGate.test_unknown_critical_event_is_rejected_at_construction) ... ok
+test_each_protocol_field_mismatch_fails_closed (tests.unit.test_s07_evaluation_gate.S07_T03_EqualProtocol.test_each_protocol_field_mismatch_fails_closed) ... ok
+test_mismatched_protocol_blanks_the_recorded_digest (tests.unit.test_s07_evaluation_gate.S07_T03_EqualProtocol.test_mismatched_protocol_blanks_the_recorded_digest) ... ok
+test_scorecard_identity_invariants (tests.unit.test_s07_evaluation_gate.S07_T03_EqualProtocol.test_scorecard_identity_invariants) ... ok
+test_swapped_roles_fail (tests.unit.test_s07_evaluation_gate.S07_T03_EqualProtocol.test_swapped_roles_fail) ... ok
+test_unpaired_tasks_fail (tests.unit.test_s07_evaluation_gate.S07_T03_EqualProtocol.test_unpaired_tasks_fail) ... ok
+test_contamination_detects_overlap (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_contamination_detects_overlap) ... ok
+test_decision_records_its_raw_evidence_and_bootstrap_settings (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_decision_records_its_raw_evidence_and_bootstrap_settings)
+The audit report must carry the evidence needed to re-derive the decision. ... ok
+test_detected_contamination_blocks (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_detected_contamination_blocks) ... ok
+test_evaluator_must_be_independent_of_the_optimizer (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_evaluator_must_be_independent_of_the_optimizer) ... ok
+test_evidence_files_must_exist_when_a_root_is_given (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_evidence_files_must_exist_when_a_root_is_given) ... ok
+test_missing_contamination_check_blocks (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_missing_contamination_check_blocks) ... ok
+test_missing_critical_capability_blocks (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_missing_critical_capability_blocks) ... ok
+test_missing_evidence_paths_block (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_missing_evidence_paths_block) ... ok
+test_small_sample_is_inconclusive_never_pass (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_small_sample_is_inconclusive_never_pass) ... ok
+test_the_same_inputs_give_the_same_decision_digest (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_the_same_inputs_give_the_same_decision_digest) ... ok
+test_undeclared_metric_fails (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_undeclared_metric_fails) ... ok
+test_unknown_license_blocks (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_unknown_license_blocks) ... ok
+test_unsupported_and_errored_tasks_are_inconclusive (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_unsupported_and_errored_tasks_are_inconclusive) ... ok
+test_unverified_integrity_blocks (tests.unit.test_s07_evaluation_gate.S07_T04_InsufficientEvidence.test_unverified_integrity_blocks) ... ok
+test_bootstrap_resamples_floor_is_enforced (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_bootstrap_resamples_floor_is_enforced) ... ok
+test_dev_gate_refuses_holdout_scorecards (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_dev_gate_refuses_holdout_scorecards) ... ok
+test_evaluator_tokens_are_only_issued_by_the_vault (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_evaluator_tokens_are_only_issued_by_the_vault) ... ok
+test_every_relaxation_is_refused_by_the_loader (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_every_relaxation_is_refused_by_the_loader) ... ok
+test_floors_are_enforced_by_the_domain_type (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_floors_are_enforced_by_the_domain_type) ... ok
+test_holdout_seal_is_write_once (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_holdout_seal_is_write_once) ... ok
+test_holdout_vault_denies_non_evaluator_access (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_holdout_vault_denies_non_evaluator_access) ... ok
+test_min_samples_floor_cannot_be_lowered (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_min_samples_floor_cannot_be_lowered) ... ok
+test_release_gate_refuses_a_dev_split (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_release_gate_refuses_a_dev_split) ... ok
+test_release_gate_requires_a_sealed_probe (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_release_gate_requires_a_sealed_probe) ... ok
+test_role_token_never_prints_its_secret (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_role_token_never_prints_its_secret) ... ok
+test_shipped_policy_is_not_relaxed_and_validates (tests.unit.test_s07_evaluation_gate.S07_T05_HoldoutAndPolicy.test_shipped_policy_is_not_relaxed_and_validates) ... ok
+test_s07_ids_declared_mapped_implemented (tests.unit.test_s07_evaluation_gate.S07_T06_Traceability.test_s07_ids_declared_mapped_implemented) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 3.732s
+
+OK

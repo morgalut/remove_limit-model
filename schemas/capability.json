@@ -94,6 +94,40 @@
         "enabled",
         "archive_only_never_executable"
       ]
+    },
+    "equivalence_class": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.]*$",
+      "description": "S04: declared semantic equivalence class; same class = duplicate method in default routing mode"
+    },
+    "provider_repo_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "S04: catalog repo_ids (or aliases) of the provider repositories"
+    },
+    "zone": {
+      "enum": [
+        "behavior",
+        "code_tool",
+        "truthfulness",
+        "reinforcement_learning",
+        "fusion",
+        "teacher",
+        "evaluation",
+        "runtime",
+        "search"
+      ],
+      "description": "S04: spec section 09 zone"
+    },
+    "semantic_contract_version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "S04: versioned semantic contract"
     }
   }
 }

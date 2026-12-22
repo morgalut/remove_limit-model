@@ -1,0 +1,32 @@
+{
+  "capability_id": "teacher.datagen.distilabel",
+  "algorithm_family": "teacher_data_generation",
+  "implementation_id": "distilabel@unpinned",
+  "equivalence_class": "teacher.datagen",
+  "provider_repo_ids": [
+    "argilla-io__distilabel"
+  ],
+  "zone": "teacher",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [
+    "improve_coding",
+    "improve_tool_use"
+  ],
+  "input_kind": [
+    "model",
+    "dataset"
+  ],
+  "output_kind": "dataset",
+  "runtime_profile_id": "teacher-profile",
+  "supported_model_constraints": [
+    "local_teacher_approved"
+  ],
+  "resource_estimator_id": "teacher-estimator-v1",
+  "shared_operation_ids": [
+    "generate_predictions",
+    "load_model_weights"
+  ],
+  "requires_training": false,
+  "execution_status": "disabled_until_verified"
+}

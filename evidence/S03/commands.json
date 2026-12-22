@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "stage_id": "S03",
+  "round": 1,
+  "recorded_at": "2026-12-22T07:43:20Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "147aedb1d9a76d97bf4070f17ad078265c7effd5",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 1,
+      "duration_seconds": 6.92,
+      "last_lines": [
+        "Ran 195 tests in 6.737s",
+        "",
+        "FAILED (failures=1)"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.unit.test_s03_cas_registry",
+      "exit_code": 0,
+      "duration_seconds": 2.76,
+      "last_lines": [
+        "Ran 52 tests in 2.638s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.concurrency.test_s03_registry_concurrency",
+      "exit_code": 0,
+      "duration_seconds": 0.74,
+      "last_lines": [
+        "Ran 4 tests in 0.602s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.recovery.test_s03_recovery",
+      "exit_code": 0,
+      "duration_seconds": 1.47,
+      "last_lines": [
+        "Ran 10 tests in 1.331s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "duration_seconds": 0.0,
+      "last_lines": [
+        "147aedb1d9a76d97bf4070f17ad078265c7effd5"
+      ]
+    },
+    {
+      "command": "git status --short",
+      "exit_code": 0,
+      "duration_seconds": 0.01,
+      "last_lines": [
+        "?? tests/unit/test_s03_cas_registry.py",
+        "?? tests/unit/test_s04_router.py",
+        "?? tests/unit/test_s05_keys_dag.py"
+      ]
+    }
+  ],
+  "verbose_run_seconds": 4.53
+}

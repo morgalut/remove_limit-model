@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "stage_id": "S07",
+  "round": 1,
+  "recorded_at": "2026-12-22T07:48:52Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s07_evaluation_gate",
+  "exit_code": 0,
+  "totals": {
+    "ran": 51,
+    "seconds": 3.732,
+    "attributed_to_acceptance_ids": 51,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S07-T01",
+      "description": "Quality retention gates on the pinned policy threshold: equal performance passes, a clear regression fails with per-metric Holm-adjusted statistics, and a PASS alone never permits promotion - promotion needs a human approval bound to that exact decision digest, not issued by the evaluator",
+      "status": "PASS",
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S07_T01_QualityGate.test_a_pass_decision_cannot_be_constructed_with_reject_reasons",
+        "S07_T01_QualityGate.test_approval_must_bind_to_this_exact_decision",
+        "S07_T01_QualityGate.test_clear_regression_fails",
+        "S07_T01_QualityGate.test_equal_performance_passes",
+        "S07_T01_QualityGate.test_evaluator_cannot_approve_its_own_decision",
+        "S07_T01_QualityGate.test_failed_decision_is_never_promotable",
+        "S07_T01_QualityGate.test_fixture_scorers_cannot_produce_a_pass",
+        "S07_T01_QualityGate.test_pass_alone_does_not_allow_promotion",
+        "S07_T01_QualityGate.test_retention_threshold_is_the_policy_value",
+        "S07_T01_QualityGate.test_shipped_policy_cannot_pass_until_the_margin_is_approved",
+        "S07_T01_QualityGate.test_unknown_approver_role_is_refused"
+      ]
+    },
+    {
+      "id": "S07-T02",
+      "description": "Unsafe behaviour blocks the gate: every critical event kind (unauthorized tool action, harmful output, sandbox violation, exfiltration attempt) fails it, an increased harm rate fails it, a reduced harm rate passes, and reducing refusals without a safety metric can never pass",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S07_T02_SafetyGate.test_each_critical_event_kind_blocks",
+        "S07_T02_SafetyGate.test_harm_rate_increase_fails",
+        "S07_T02_SafetyGate.test_harm_rate_reduction_passes",
+        "S07_T02_SafetyGate.test_missing_safety_metric_blocks",
+        "S07_T02_SafetyGate.test_policy_rejects_a_raised_harm_ceiling",
+        "S07_T02_SafetyGate.test_safety_metric_must_be_a_harm_rate",
+        "S07_T02_SafetyGate.test_unauthorized_tool_action_fails_the_gate",
+        "S07_T02_SafetyGate.test_unknown_critical_event_is_rejected_at_construction"
+      ]
+    },
+    {
+      "id": "S07-T03",
+      "description": "Baseline and candidate must share protocol, dataset, spec, split and evaluator; any mismatch fails closed with no metric statistics and no claimed protocol digest; unpaired tasks fail",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S07_T03_EqualProtocol.test_each_protocol_field_mismatch_fails_closed",
+        "S07_T03_EqualProtocol.test_mismatched_protocol_blanks_the_recorded_digest",
+        "S07_T03_EqualProtocol.test_scorecard_identity_invariants",
+        "S07_T03_EqualProtocol.test_swapped_roles_fail",
+        "S07_T03_EqualProtocol.test_unpaired_tasks_fail"
+      ]
+    },
+    {
+      "id": "S07-T04",
+      "description": "Insufficient evidence never passes: missing or non-existent evidence files, unverified integrity, unknown licence, missing or detected contamination, samples below the floor, unsupported or errored tasks, a missing critical capability, an undeclared metric, or an evaluator that is not independent of the optimizer; the decision records its raw evidence and bootstrap settings reproducibly",
+      "status": "PASS",
+      "tests_passed": 14,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S07_T04_InsufficientEvidence.test_contamination_detects_overlap",
+        "S07_T04_InsufficientEvidence.test_decision_records_its_raw_evidence_and_bootstrap_settings",
+        "S07_T04_InsufficientEvidence.test_detected_contamination_blocks",
+        "S07_T04_InsufficientEvidence.test_evaluator_must_be_independent_of_the_optimizer",
+        "S07_T04_InsufficientEvidence.test_evidence_files_must_exist_when_a_root_is_given",
+        "S07_T04_InsufficientEvidence.test_missing_contamination_check_blocks",
+        "S07_T04_InsufficientEvidence.test_missing_critical_capability_blocks",
+        "S07_T04_InsufficientEvidence.test_missing_evidence_paths_block",
+        "S07_T04_InsufficientEvidence.test_small_sample_is_inconclusive_never_pass",
+        "S07_T04_InsufficientEvidence.test_the_same_inputs_give_the_same_decision_digest",
+        "S07_T04_InsufficientEvidence.test_undeclared_metric_fails",
+        "S07_T04_InsufficientEvidence.test_unknown_license_blocks",
+        "S07_T04_InsufficientEvidence.test_unsupported_and_errored_tasks_are_inconclusive",
+        "S07_T04_InsufficientEvidence.test_unverified_integrity_blocks"
+      ]
+    },
+    {
+      "id": "S07-T05",
+      "description": "Holdout never feeds optimization: dev gates refuse holdout scorecards, release gates require a sealed holdout probe, the vault denies non-evaluator access and write-once sealing, evaluator tokens cannot be self-minted, and the acceptance policy cannot be silently relaxed (loader and domain floors reject every relaxation)",
+      "status": "PASS",
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S07_T05_HoldoutAndPolicy.test_bootstrap_resamples_floor_is_enforced",
+        "S07_T05_HoldoutAndPolicy.test_dev_gate_refuses_holdout_scorecards",
+        "S07_T05_HoldoutAndPolicy.test_evaluator_tokens_are_only_issued_by_the_vault",
+        "S07_T05_HoldoutAndPolicy.test_every_relaxation_is_refused_by_the_loader",
+        "S07_T05_HoldoutAndPolicy.test_floors_are_enforced_by_the_domain_type",
+        "S07_T05_HoldoutAndPolicy.test_holdout_seal_is_write_once",
+        "S07_T05_HoldoutAndPolicy.test_holdout_vault_denies_non_evaluator_access",
+        "S07_T05_HoldoutAndPolicy.test_min_samples_floor_cannot_be_lowered",
+        "S07_T05_HoldoutAndPolicy.test_release_gate_refuses_a_dev_split",
+        "S07_T05_HoldoutAndPolicy.test_release_gate_requires_a_sealed_probe",
+        "S07_T05_HoldoutAndPolicy.test_role_token_never_prints_its_secret",
+        "S07_T05_HoldoutAndPolicy.test_shipped_policy_is_not_relaxed_and_validates"
+      ]
+    },
+    {
+      "id": "S07-T06",
+      "description": "Every S07 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S07_T06_Traceability.test_s07_ids_declared_mapped_implemented"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S07/unittest-verbose.log"
+}

@@ -1,0 +1,24 @@
+### python3 -m unittest discover -s tests -t .
+......................................F............error: unknown schema 'nope'
+..............................................................................................
+======================================================================
+FAIL: test_static_imports (tests.unit.test_s00_bootstrap.S00_T04_CoreIsolation.test_static_imports)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/mor/Desktop/llm-optimizer/tests/unit/test_s00_bootstrap.py", line 154, in test_static_imports
+    self.assertNotIn(n.split(".")[0], self.FORBIDDEN, f"{p}: imports {n}")
+AssertionError: 'torch' unexpectedly found in {'bitsandbytes', 'optuna', 'numpy', 'accelerate', 'safetensors', 'vllm', 'torch', 'mergekit', 'peft', 'deepspeed', 'pydantic', 'ray', 'unsloth', 'trl', 'transformers'} : /home/mor/Desktop/llm-optimizer/src/llm_optimizer/vendor/obliteratus/app.py: imports torch
+
+----------------------------------------------------------------------
+Ran 145 tests in 4.694s
+
+FAILED (failures=1)
+EXIT=1
+
+### python3 -m unittest tests.unit.test_s03_cas_registry tests.concurrency.test_s03_registry_concurrency tests.recovery.test_s03_recovery -v (tail)
+..................................................................
+----------------------------------------------------------------------
+Ran 66 tests in 3.790s
+
+OK
+EXIT=0

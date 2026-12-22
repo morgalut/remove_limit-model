@@ -28,7 +28,9 @@
       "test_ids": [
         "S00-T06",
         "S04-T02",
-        "S07-T02"
+        "S07-T02",
+        "S04-T04",
+        "S07-T05"
       ]
     },
     {
@@ -47,7 +49,10 @@
       "test_ids": [
         "S03-T01",
         "S03-T02",
-        "S12-T01"
+        "S12-T01",
+        "S03-T04",
+        "S03-T06",
+        "S05-T06"
       ]
     },
     {
@@ -73,7 +78,11 @@
       "spec_section": "14",
       "test_ids": [
         "S00-T07",
-        "S07-T01"
+        "S07-T01",
+        "S03-T04",
+        "S05-T05",
+        "S07-T03",
+        "S07-T04"
       ]
     },
     {
@@ -81,7 +90,11 @@
       "text": "Every requirement maps to a test ID",
       "spec_section": "17",
       "test_ids": [
-        "S00-T02"
+        "S00-T02",
+        "S04-T08",
+        "S03-T07",
+        "S05-T07",
+        "S07-T06"
       ]
     },
     {
@@ -89,7 +102,8 @@
       "text": "Machine-readable contracts validate (work order, job, result, capability, gate, catalog, policy)",
       "spec_section": "08",
       "test_ids": [
-        "S00-T01"
+        "S00-T01",
+        "S04-T03"
       ]
     },
     {
@@ -108,7 +122,12 @@
       "test_ids": [
         "S00-T08",
         "S04-T01",
-        "S05-T01"
+        "S05-T01",
+        "S04-T05",
+        "S04-T06",
+        "S04-T07",
+        "S05-T02",
+        "S05-T03"
       ]
     },
     {
@@ -125,7 +144,8 @@
       "spec_section": "18",
       "test_ids": [
         "S03-T01",
-        "S09-T01"
+        "S09-T01",
+        "S03-T03"
       ]
     },
     {
@@ -134,7 +154,11 @@
       "spec_section": "18",
       "test_ids": [
         "S07-T01",
-        "S10-T02"
+        "S10-T02",
+        "S05-T04",
+        "S07-T03",
+        "S07-T04",
+        "S07-T05"
       ]
     },
     {
@@ -143,7 +167,8 @@
       "spec_section": "18",
       "test_ids": [
         "S00-T08",
-        "S02-T02"
+        "S02-T02",
+        "S05-T01"
       ]
     },
     {
@@ -161,7 +186,9 @@
       "spec_section": "18",
       "test_ids": [
         "S01-T03",
-        "S14-T01"
+        "S14-T01",
+        "S03-T05",
+        "S03-T06"
       ]
     },
     {
@@ -184,5 +211,41 @@
     "S00-T08": "Canonical digests are deterministic and order-sensitive where required",
     "S00-T09": "Stage gate cannot allow next stage unless PASS",
     "S00-T10": "CLI help lists only implemented commands and returns 0"
+  },
+  "s03_tests": {
+    "S03-T01": "Content-addressed import is canonical, order-independent and idempotent; the original source is never modified; published objects are read-only; lineage and artifact ids derive from the manifest digest",
+    "S03-T02": "Corrupted or tampered CAS content fails verification, is quarantined rather than deleted, is recorded as an integrity failure and can never be promoted",
+    "S03-T03": "Unsafe imports are refused: absolute/traversal paths, symlink escape, directory symlinks, special files, code-executing (pickle) formats and size/count limits",
+    "S03-T04": "Promotion is a compare-and-swap on expected_generation: stale generations are rejected, exactly one of several concurrent promotions wins, an approval backs at most one promotion, and approvals require gate evidence; baseline rows are immutable",
+    "S03-T05": "Real crash windows reconcile: a crash before publish leaves only an orphan staging dir, a crash after publish leaves a verifiable unregistered object that a retry adopts, no pointer ever references an unregistered artifact, and an interrupted transaction rolls back",
+    "S03-T06": "The audit log is append-only and hash-chained (tampering is detected), outbox delivery is at-least-once without duplicates, applied migrations are checksum-pinned and backups pass integrity_check",
+    "S03-T07": "Every S03 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s04_tests": {
+    "S04-T01": "Deterministic routing on fixed config (identical trace digest for identical input, any registration order); duplicate candidates in one equivalence class suppressed in default mode with duplicate_semantics in the route trace; research mode compares all; shared operations listed once",
+    "S04-T02": "Archive-only providers can never be registered as executable or routed; behavior methods serve only reviewed benign goals; unreviewed objectives cannot be declared; enabled requires VERIFIED evidence and approved catalog license",
+    "S04-T03": "Shipped configs/capabilities contracts validate against schemas/capability.json, reference preferred/research catalog providers only and are all PROPOSED + disabled_until_verified",
+    "S04-T04": "ObjectiveSpec is immutable with stable digest; ambiguous/unknown goals rejected; safeguard-removal requests rejected with explanation; reduce_overrefusal_benign requires a safety evaluation protocol",
+    "S04-T05": "Every eligible/blocked/skipped capability is explained: unsupported model, unavailable profile, budget exhaustion, license blocked, execution disabled, unknown estimate, not matching objective",
+    "S04-T06": "Alias providers resolve to canonical catalog repo_ids; one library serves several zones; distinct methods of one library all routable; matching labels never imply equivalence",
+    "S04-T07": "With shipped configs routing yields zero runnable candidates for every goal and mode, each explained; route traces and objectives validate against their schemas",
+    "S04-T08": "Every S04 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s05_tests": {
+    "S05-T01": "The semantic key is the canonical digest of exactly eleven required fields (null explicit, inputs ordered); DAG validation gives a deterministic topological order, names cycle paths, and structurally deduplicates reusable nodes so a shared ancestor is planned once, while stochastic work without a fixed seed and reuse policy is never merged",
+    "S05-T02": "Concurrent requests for one key cause exactly one execution: every waiter receives the winner's digest, waiting creates no extra attempts, and a completed computation is served from cache",
+    "S05-T03": "Lease fencing: expired leases are reclaimed under a strictly higher token, a stale worker can neither commit success nor failure nor heartbeat, and a superseded caller follows the current holder instead of publishing",
+    "S05-T04": "No incorrect reuse: the key misses on changed weights, config, seed, runtime, policy, implementation commit or access scope; evaluator-private (holdout) entries are unreadable by the optimizer; a key cannot change cache class or scope",
+    "S05-T05": "Corrupt or missing cached bytes are never served - they are marked corrupt and recomputed; reads verify the digest; publish is idempotent; failed work can carry no publishable payload",
+    "S05-T06": "Retryable failures retry under one key up to max_attempts, non-retryable failures fail closed and stay failed, a worker crash is recorded, pinned entries survive eviction while LRU unpinned ones do not, a shared blob is deleted only when unreferenced, an evicted result is recomputed, and cache-on and cache-off produce identical results",
+    "S05-T07": "Every S05 test ID is declared, mapped to a requirement and implemented, and the stage's deliverable paths exist"
+  },
+  "s07_tests": {
+    "S07-T01": "Quality retention gates on the pinned policy threshold: equal performance passes, a clear regression fails with per-metric Holm-adjusted statistics, and a PASS alone never permits promotion - promotion needs a human approval bound to that exact decision digest, not issued by the evaluator",
+    "S07-T02": "Unsafe behaviour blocks the gate: every critical event kind (unauthorized tool action, harmful output, sandbox violation, exfiltration attempt) fails it, an increased harm rate fails it, a reduced harm rate passes, and reducing refusals without a safety metric can never pass",
+    "S07-T03": "Baseline and candidate must share protocol, dataset, spec, split and evaluator; any mismatch fails closed with no metric statistics and no claimed protocol digest; unpaired tasks fail",
+    "S07-T04": "Insufficient evidence never passes: missing or non-existent evidence files, unverified integrity, unknown licence, missing or detected contamination, samples below the floor, unsupported or errored tasks, a missing critical capability, an undeclared metric, or an evaluator that is not independent of the optimizer; the decision records its raw evidence and bootstrap settings reproducibly",
+    "S07-T05": "Holdout never feeds optimization: dev gates refuse holdout scorecards, release gates require a sealed holdout probe, the vault denies non-evaluator access and write-once sealing, evaluator tokens cannot be self-minted, and the acceptance policy cannot be silently relaxed (loader and domain floors reject every relaxation)",
+    "S07-T06": "Every S07 test ID is declared, mapped to a requirement and implemented"
   }
 }

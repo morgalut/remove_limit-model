@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "stage_id": "S05",
+  "round": 1,
+  "recorded_at": "2026-12-22T07:42:55Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s05_keys_dag tests.concurrency.test_s05_singleflight",
+  "exit_code": 0,
+  "totals": {
+    "ran": 50,
+    "seconds": 1.39,
+    "attributed_to_acceptance_ids": 50,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S05-T01",
+      "description": "The semantic key is the canonical digest of exactly eleven required fields (null explicit, inputs ordered); DAG validation gives a deterministic topological order, names cycle paths, and structurally deduplicates reusable nodes so a shared ancestor is planned once, while stochastic work without a fixed seed and reuse policy is never merged",
+      "status": "PASS",
+      "tests_passed": 21,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T01_DagValidation.test_cycle_is_reported_with_its_path",
+        "S05_T01_DagValidation.test_downstream_key_depends_on_upstream_key",
+        "S05_T01_DagValidation.test_duplicate_node_ids_are_rejected",
+        "S05_T01_DagValidation.test_identical_subgraphs_collapse_entirely",
+        "S05_T01_DagValidation.test_manifest_round_trip_is_stable",
+        "S05_T01_DagValidation.test_node_is_immutable",
+        "S05_T01_DagValidation.test_nodes_require_typed_outputs_and_valid_ids",
+        "S05_T01_DagValidation.test_non_reusable_nodes_are_never_merged",
+        "S05_T01_DagValidation.test_self_dependency_and_unknown_upstream_are_rejected",
+        "S05_T01_DagValidation.test_shared_ancestor_is_deduplicated",
+        "S05_T01_DagValidation.test_topological_order_is_deterministic",
+        "S05_T01_ReusePolicy.test_reuse_matrix",
+        "S05_T01_ReusePolicy.test_stochastic_reuse_requires_a_rationale",
+        "S05_T01_SemanticKey.test_config_is_frozen_and_json_only",
+        "S05_T01_SemanticKey.test_every_field_changes_the_key",
+        "S05_T01_SemanticKey.test_input_order_matters",
+        "S05_T01_SemanticKey.test_inputs_must_be_digests",
+        "S05_T01_SemanticKey.test_key_is_deterministic",
+        "S05_T01_SemanticKey.test_missing_or_unknown_fields_are_errors",
+        "S05_T01_SemanticKey.test_null_is_an_explicit_value",
+        "S05_T01_SemanticKey.test_round_trip_through_mapping"
+      ]
+    },
+    {
+      "id": "S05-T02",
+      "description": "Concurrent requests for one key cause exactly one execution: every waiter receives the winner's digest, waiting creates no extra attempts, and a completed computation is served from cache",
+      "status": "PASS",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T02_SingleFlight.test_distinct_keys_execute_independently",
+        "S05_T02_SingleFlight.test_many_waiters_one_execution",
+        "S05_T02_SingleFlight.test_second_call_is_a_cache_hit"
+      ]
+    },
+    {
+      "id": "S05-T03",
+      "description": "Lease fencing: expired leases are reclaimed under a strictly higher token, a stale worker can neither commit success nor failure nor heartbeat, and a superseded caller follows the current holder instead of publishing",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T03_LeaseFencing.test_expired_lease_is_reclaimed_with_a_higher_token",
+        "S05_T03_LeaseFencing.test_heartbeat_extends_a_live_lease",
+        "S05_T03_LeaseFencing.test_stale_worker_cannot_commit_failure_or_heartbeat",
+        "S05_T03_LeaseFencing.test_stale_worker_cannot_commit_success",
+        "S05_T03_LeaseFencing.test_superseded_result_is_not_served"
+      ]
+    },
+    {
+      "id": "S05-T04",
+      "description": "No incorrect reuse: the key misses on changed weights, config, seed, runtime, policy, implementation commit or access scope; evaluator-private (holdout) entries are unreadable by the optimizer; a key cannot change cache class or scope",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T04_CacheScope.test_authorization_scope_is_part_of_the_key",
+        "S05_T04_CacheScope.test_scope_read_matrix",
+        "S05_T04_Invalidation.test_a_key_cannot_change_class_or_scope",
+        "S05_T04_Invalidation.test_every_dimension_misses",
+        "S05_T04_Invalidation.test_optimizer_cannot_read_evaluator_scope"
+      ]
+    },
+    {
+      "id": "S05-T05",
+      "description": "Corrupt or missing cached bytes are never served - they are marked corrupt and recomputed; reads verify the digest; publish is idempotent; failed work can carry no publishable payload",
+      "status": "PASS",
+      "tests_passed": 5,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T05_Integrity.test_corrupt_cached_result_is_recomputed_not_served",
+        "S05_T05_Integrity.test_failed_work_cannot_carry_a_payload",
+        "S05_T05_Integrity.test_missing_object_is_not_a_hit",
+        "S05_T05_Integrity.test_publish_is_idempotent",
+        "S05_T05_Integrity.test_reading_corrupt_bytes_raises"
+      ]
+    },
+    {
+      "id": "S05-T06",
+      "description": "Retryable failures retry under one key up to max_attempts, non-retryable failures fail closed and stay failed, a worker crash is recorded, pinned entries survive eviction while LRU unpinned ones do not, a shared blob is deleted only when unreferenced, an evicted result is recomputed, and cache-on and cache-off produce identical results",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T06_CacheOnOffEquivalence.test_same_result_with_and_without_cache",
+        "S05_T06_FailureAndEviction.test_evicted_entry_recomputes_under_the_same_key",
+        "S05_T06_FailureAndEviction.test_eviction_respects_pinned_entries",
+        "S05_T06_FailureAndEviction.test_non_retryable_failure_is_final",
+        "S05_T06_FailureAndEviction.test_retryable_failure_retries_then_exhausts",
+        "S05_T06_FailureAndEviction.test_retryable_failure_then_success",
+        "S05_T06_FailureAndEviction.test_shared_digest_is_deleted_only_when_unreferenced",
+        "S05_T06_FailureAndEviction.test_worker_crash_is_recorded_and_raised"
+      ]
+    },
+    {
+      "id": "S05-T07",
+      "description": "Every S05 test ID is declared, mapped to a requirement and implemented, and the stage's deliverable paths exist",
+      "status": "PASS",
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S05_T07_Traceability.test_s05_ids_declared_mapped_implemented",
+        "S05_T07_TraceabilityScope.test_cache_classes_cover_the_spec_table",
+        "S05_T07_TraceabilityScope.test_scope_paths_exist"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S05/unittest-verbose.log"
+}

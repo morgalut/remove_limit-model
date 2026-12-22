@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "license_decision.json",
+  "title": "Human license decision for one component (spec section 06). Unknown/pending blocks packaging and execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "status", "spdx_ids", "reviewer", "rationale", "decided_at", "legal_review_ref",
+               "license_file_sha256"],
+  "properties": {
+    "component": {"type": "string", "minLength": 1},
+    "status": {"enum": ["pending", "approved_private_use", "approved_redistribution", "blocked"]},
+    "spdx_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "reviewer": {"type": ["string", "null"]},
+    "rationale": {"type": ["string", "null"]},
+    "decided_at": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"},
+    "legal_review_ref": {"type": ["string", "null"]},
+    "license_file_sha256": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+  },
+  "oneOf": [
+    {"properties": {"status": {"const": "pending"}, "reviewer": {"type": "null"}, "decided_at": {"type": "null"}}},
+    {"properties": {"status": {"enum": ["approved_private_use", "approved_redistribution", "blocked"]},
+                    "reviewer": {"type": "string", "minLength": 1}, "rationale": {"type": "string", "minLength": 1},
+                    "decided_at": {"type": "string"}}}
+  ]
+}

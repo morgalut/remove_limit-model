@@ -1,0 +1,29 @@
+{
+  "capability_id": "eval.agent.inspect_ai",
+  "algorithm_family": "benchmark_evaluation",
+  "implementation_id": "inspect-ai@unpinned",
+  "equivalence_class": "eval.agent.tasks",
+  "provider_repo_ids": [
+    "ukgovernmentbeis__inspect_ai"
+  ],
+  "zone": "evaluation",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [
+    "evaluate"
+  ],
+  "input_kind": [
+    "model",
+    "dataset"
+  ],
+  "output_kind": "report",
+  "runtime_profile_id": "eval-profile",
+  "supported_model_constraints": [],
+  "resource_estimator_id": "eval-estimator-v1",
+  "shared_operation_ids": [
+    "generate_predictions",
+    "load_model_weights"
+  ],
+  "requires_training": false,
+  "execution_status": "disabled_until_verified"
+}

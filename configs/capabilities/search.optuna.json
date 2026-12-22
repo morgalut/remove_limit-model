@@ -1,0 +1,23 @@
+{
+  "capability_id": "search.optuna",
+  "algorithm_family": "hyperparameter_search",
+  "implementation_id": "optuna@unpinned",
+  "equivalence_class": "search.hyperparameter",
+  "provider_repo_ids": [
+    "optuna__optuna"
+  ],
+  "zone": "search",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [],
+  "input_kind": [
+    "report"
+  ],
+  "output_kind": "report",
+  "runtime_profile_id": "search-cpu-profile",
+  "supported_model_constraints": [],
+  "resource_estimator_id": "search-estimator-v1",
+  "shared_operation_ids": [],
+  "requires_training": false,
+  "execution_status": "disabled_until_verified"
+}

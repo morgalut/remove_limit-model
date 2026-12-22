@@ -1,0 +1,27 @@
+{
+  "capability_id": "inference.paged_kv.vllm",
+  "algorithm_family": "paged_kv_inference",
+  "implementation_id": "vllm@unpinned",
+  "equivalence_class": "inference.paged_kv",
+  "provider_repo_ids": [
+    "vllm-project__vllm"
+  ],
+  "zone": "runtime",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [],
+  "input_kind": [
+    "model"
+  ],
+  "output_kind": "report",
+  "runtime_profile_id": "inference-gpu-profile",
+  "supported_model_constraints": [
+    "vllm_supported_architecture"
+  ],
+  "resource_estimator_id": "inference-estimator-v1",
+  "shared_operation_ids": [
+    "load_model_weights"
+  ],
+  "requires_training": false,
+  "execution_status": "disabled_until_verified"
+}

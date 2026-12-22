@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "spec_section": "07",
+  "note": "Profile matrix. Statuses are candidate | unsupported_on_this_host | unvalidated. No profile is 'verified' by configuration; verification is an independently reviewed gate outcome. No claim is made that all 42 catalog repositories build or run on any profile.",
+  "statuses": [
+    "candidate",
+    "unsupported_on_this_host",
+    "unvalidated"
+  ],
+  "profiles": [
+    {
+      "profile": {
+        "profile_id": "linux-x86_64-py312-cpu",
+        "os": "linux",
+        "arch": "x86_64",
+        "python_abi": "cp312",
+        "python_version": "3.12.3",
+        "libc": "glibc_2.39",
+        "accelerator": "cpu",
+        "accelerator_version": null,
+        "driver": null,
+        "torch_version": null,
+        "compiler": "GCC 13.3.0",
+        "native_libs": [],
+        "lock_hash": null
+      },
+      "status": "candidate",
+      "status_reason": "Matches this host (Linux 6.8 x86_64, CPython 3.12.3, glibc 2.39, observed 2026-12-22). Only a test-fixture wheel was installed offline; no worker lock or wheelhouse exists yet, so this is a candidate, not verified.",
+      "worker_groups": [
+        "core",
+        "merge",
+        "eval",
+        "research",
+        "teacher"
+      ]
+    },
+    {
+      "profile": {
+        "profile_id": "linux-x86_64-py312-cuda",
+        "os": "linux",
+        "arch": "x86_64",
+        "python_abi": "cp312",
+        "python_version": "3.12.x",
+        "libc": "glibc_2.39",
+        "accelerator": "cuda",
+        "accelerator_version": null,
+        "driver": null,
+        "torch_version": null,
+        "compiler": null,
+        "native_libs": [],
+        "lock_hash": null
+      },
+      "status": "unsupported_on_this_host",
+      "status_reason": "unsupported_on_this_host (no GPU detected): no /dev/nvidia* nodes and no nvidia-smi on this host. CUDA/driver/torch versions are not pinned (owner decision D-02). Recommended V1 training profile per spec section 07.",
+      "worker_groups": [
+        "train",
+        "inference",
+        "distributed",
+        "merge",
+        "eval",
+        "research",
+        "teacher"
+      ]
+    },
+    {
+      "profile": {
+        "profile_id": "linux-x86_64-py312-rocm",
+        "os": "linux",
+        "arch": "x86_64",
+        "python_abi": "cp312",
+        "python_version": "3.12.x",
+        "libc": "glibc_2.39",
+        "accelerator": "rocm",
+        "accelerator_version": null,
+        "driver": null,
+        "torch_version": null,
+        "compiler": null,
+        "native_libs": [],
+        "lock_hash": null
+      },
+      "status": "unvalidated",
+      "status_reason": "AMD/ROCm is a separate profile pending smoke tests (spec section 07); also no GPU detected on this host.",
+      "worker_groups": [
+        "train",
+        "inference"
+      ]
+    },
+    {
+      "profile": {
+        "profile_id": "wsl2-x86_64-py312-cuda",
+        "os": "wsl2",
+        "arch": "x86_64",
+        "python_abi": "cp312",
+        "python_version": "3.12.x",
+        "libc": "glibc_2.39",
+        "accelerator": "cuda",
+        "accelerator_version": null,
+        "driver": null,
+        "torch_version": null,
+        "compiler": null,
+        "native_libs": [],
+        "lock_hash": null
+      },
+      "status": "unvalidated",
+      "status_reason": "WSL2 is a separate profile pending smoke tests (spec section 07); no WSL2 host available.",
+      "worker_groups": [
+        "train",
+        "inference",
+        "eval"
+      ]
+    },
+    {
+      "profile": {
+        "profile_id": "macos-arm64-py312-metal",
+        "os": "macos",
+        "arch": "arm64",
+        "python_abi": "cp312",
+        "python_version": "3.12.x",
+        "libc": "none",
+        "accelerator": "metal",
+        "accelerator_version": null,
+        "driver": null,
+        "torch_version": null,
+        "compiler": null,
+        "native_libs": [],
+        "lock_hash": null
+      },
+      "status": "unvalidated",
+      "status_reason": "macOS is a separate profile pending smoke tests (spec section 07); no macOS host available.",
+      "worker_groups": [
+        "core",
+        "merge",
+        "eval"
+      ]
+    }
+  ]
+}

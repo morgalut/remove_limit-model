@@ -1,0 +1,75 @@
+test_no_third_party_imports_in_persistence (tests.unit.test_s03_cas_registry.S03_T01_CoreStaysPure.test_no_third_party_imports_in_persistence) ... ok
+test_artifact_id_derives_from_the_digest (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_artifact_id_derives_from_the_digest) ... ok
+test_dataset_snapshot_refuses_split_leakage (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_dataset_snapshot_refuses_split_leakage) ... ok
+test_digest_is_canonical_and_independent_of_import_order (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_digest_is_canonical_and_independent_of_import_order) ... ok
+test_kind_is_part_of_the_identity (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_kind_is_part_of_the_identity) ... ok
+test_manifest_rejects_duplicate_and_unsorted_entries (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_manifest_rejects_duplicate_and_unsorted_entries) ... ok
+test_original_source_is_never_modified (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_original_source_is_never_modified) ... ok
+test_published_object_is_read_only (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_published_object_is_read_only) ... ok
+test_registration_records_lineage_and_is_idempotent (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_registration_records_lineage_and_is_idempotent) ... ok
+test_registry_rejects_metadata_that_contradicts_the_manifest (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_registry_rejects_metadata_that_contradicts_the_manifest) ... ok
+test_rename_changes_the_digest (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_rename_changes_the_digest) ... ok
+test_single_byte_change_changes_the_digest (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_single_byte_change_changes_the_digest) ... ok
+test_unknown_lineage_is_rejected_before_any_bytes_are_copied (tests.unit.test_s03_cas_registry.S03_T01_ImmutableImport.test_unknown_lineage_is_rejected_before_any_bytes_are_copied) ... ok
+test_content_mismatch_is_detected_and_quarantined (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_content_mismatch_is_detected_and_quarantined) ... ok
+test_extra_file_is_detected (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_extra_file_is_detected) ... ok
+test_missing_object_fails_closed (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_missing_object_fails_closed) ... ok
+test_non_canonical_manifest_is_detected (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_non_canonical_manifest_is_detected) ... ok
+test_promotion_reverifies_and_records_the_failure (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_promotion_reverifies_and_records_the_failure) ... ok
+test_truncated_file_is_detected (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_truncated_file_is_detected) ... ok
+test_verify_accepts_an_untouched_object (tests.unit.test_s03_cas_registry.S03_T02_IntegrityAndQuarantine.test_verify_accepts_an_untouched_object) ... ok
+test_directory_symlink_is_rejected (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_directory_symlink_is_rejected) ... ok
+test_empty_and_missing_sources_fail_closed (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_empty_and_missing_sources_fail_closed) ... ok
+test_fifo_is_rejected (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_fifo_is_rejected) ... ok
+test_limits_are_enforced (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_limits_are_enforced) ... ok
+test_pickle_allowed_only_on_explicit_opt_in (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_pickle_allowed_only_on_explicit_opt_in) ... ok
+test_pickle_formats_are_rejected_by_default (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_pickle_formats_are_rejected_by_default) ... ok
+test_pickle_stream_hidden_in_a_bin_file_is_sniffed (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_pickle_stream_hidden_in_a_bin_file_is_sniffed) ... ok
+test_relpath_validation (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_relpath_validation) ... ok
+test_source_itself_may_not_be_a_symlink (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_source_itself_may_not_be_a_symlink) ... ok
+test_symlink_escaping_the_root_is_rejected (tests.unit.test_s03_cas_registry.S03_T03_UnsafeImportRejected.test_symlink_escaping_the_root_is_rejected) ... ok
+test_an_approval_requires_gate_evidence (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_an_approval_requires_gate_evidence) ... ok
+test_approval_cannot_be_used_twice (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_approval_cannot_be_used_twice) ... ok
+test_approval_for_a_different_candidate_is_refused (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_approval_for_a_different_candidate_is_refused) ... ok
+test_baseline_artifact_row_is_immutable (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_baseline_artifact_row_is_immutable) ... ok
+test_pointer_cannot_reference_an_unregistered_artifact (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_pointer_cannot_reference_an_unregistered_artifact) ... ok
+test_promoting_the_active_artifact_is_refused (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_promoting_the_active_artifact_is_refused) ... ok
+test_promotion_invariants_are_enforced_by_the_value_object (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_promotion_invariants_are_enforced_by_the_value_object) ... ok
+test_promotion_requires_an_approved_approval (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_promotion_requires_an_approved_approval) ... ok
+test_restore_refuses_an_artifact_that_was_never_active (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_restore_refuses_an_artifact_that_was_never_active) ... ok
+test_restore_requires_a_reason (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_restore_requires_a_reason) ... ok
+test_restore_returns_to_the_previous_baseline (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_restore_returns_to_the_previous_baseline) ... ok
+test_stale_generation_is_rejected (tests.unit.test_s03_cas_registry.S03_T04_PointerRules.test_stale_generation_is_rejected) ... ok
+test_audit_chain_links_every_change (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_audit_chain_links_every_change) ... ok
+test_audit_events_cannot_be_deleted_or_updated (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_audit_events_cannot_be_deleted_or_updated) ... ok
+test_backup_is_consistent_and_verifiable (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_backup_is_consistent_and_verifiable) ... ok
+test_migrations_are_discovered_and_recorded (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_migrations_are_discovered_and_recorded) ... ok
+test_modified_applied_migration_is_refused (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_modified_applied_migration_is_refused) ... ok
+test_outbox_drain_is_at_least_once_and_deduplicates (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_outbox_drain_is_at_least_once_and_deduplicates) ... ok
+test_replayed_delivery_does_not_duplicate_lines (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_replayed_delivery_does_not_duplicate_lines) ... ok
+test_tampering_with_an_audit_row_is_detected (tests.unit.test_s03_cas_registry.S03_T06_AuditAndBackup.test_tampering_with_an_audit_row_is_detected) ... ok
+test_s03_ids_declared_mapped_implemented (tests.unit.test_s03_cas_registry.S03_T07_Traceability.test_s03_ids_declared_mapped_implemented) ... ok
+test_s03_scope_paths_exist (tests.unit.test_s03_cas_registry.S03_T07_Traceability.test_s03_scope_paths_exist)
+The stage's deliverable paths from the specification are present. ... ok
+test_concurrent_registration_creates_one_row (tests.concurrency.test_s03_registry_concurrency.S03_T04_ConcurrentImport.test_concurrent_registration_creates_one_row) ... ok
+test_duplicate_imports_converge_on_one_object (tests.concurrency.test_s03_registry_concurrency.S03_T04_ConcurrentImport.test_duplicate_imports_converge_on_one_object) ... ok
+test_concurrent_identical_promotions_do_not_double_apply (tests.concurrency.test_s03_registry_concurrency.S03_T04_ConcurrentPromotion.test_concurrent_identical_promotions_do_not_double_apply)
+Same candidate and the same approval from every thread: one promotion, no duplicate rows. ... ok
+test_exactly_one_promotion_wins (tests.concurrency.test_s03_registry_concurrency.S03_T04_ConcurrentPromotion.test_exactly_one_promotion_wins) ... ok
+test_child_without_a_fault_completes_the_whole_flow (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_child_without_a_fault_completes_the_whole_flow)
+Control case: the same helper, no crash - proving the crash states above are caused by the fault. ... ok
+test_cleanup_respects_a_grace_period (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_cleanup_respects_a_grace_period)
+A staging directory of a *live* importer must not be removed by a concurrent reconcile. ... ok
+test_crash_after_publish_leaves_a_verifiable_unregistered_object (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_crash_after_publish_leaves_a_verifiable_unregistered_object) ... ok
+test_crash_before_publish_leaves_only_an_orphan_staging_dir (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_crash_before_publish_leaves_only_an_orphan_staging_dir) ... ok
+test_crash_inside_a_transaction_rolls_back (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_crash_inside_a_transaction_rolls_back) ... ok
+test_pointer_cannot_reference_an_unregistered_object (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_pointer_cannot_reference_an_unregistered_object) ... ok
+test_quarantined_object_is_reported_as_missing (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_quarantined_object_is_reported_as_missing) ... ok
+test_reconcile_reports_pending_outbox (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_reconcile_reports_pending_outbox) ... ok
+test_retry_adopts_the_published_object_idempotently (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_retry_adopts_the_published_object_idempotently) ... ok
+test_retry_after_a_staging_crash_succeeds (tests.recovery.test_s03_recovery.S03_T05_CrashRecovery.test_retry_after_a_staging_crash_succeeds) ... ok
+
+----------------------------------------------------------------------
+Ran 66 tests in 4.380s
+
+OK

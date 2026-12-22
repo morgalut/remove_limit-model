@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "stage_id": "S03",
+  "round": 1,
+  "recorded_at": "2026-12-22T07:43:08Z",
+  "runner": "python3 -m unittest -v tests.unit.test_s03_cas_registry tests.concurrency.test_s03_registry_concurrency tests.recovery.test_s03_recovery",
+  "exit_code": 0,
+  "totals": {
+    "ran": 66,
+    "seconds": 4.38,
+    "attributed_to_acceptance_ids": 66,
+    "failed": 0,
+    "skipped": 0
+  },
+  "acceptance_items": [
+    {
+      "id": "S03-T01",
+      "description": "Content-addressed import is canonical, order-independent and idempotent; the original source is never modified; published objects are read-only; lineage and artifact ids derive from the manifest digest",
+      "status": "PASS",
+      "tests_passed": 13,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T01_CoreStaysPure.test_no_third_party_imports_in_persistence",
+        "S03_T01_ImmutableImport.test_artifact_id_derives_from_the_digest",
+        "S03_T01_ImmutableImport.test_dataset_snapshot_refuses_split_leakage",
+        "S03_T01_ImmutableImport.test_digest_is_canonical_and_independent_of_import_order",
+        "S03_T01_ImmutableImport.test_kind_is_part_of_the_identity",
+        "S03_T01_ImmutableImport.test_manifest_rejects_duplicate_and_unsorted_entries",
+        "S03_T01_ImmutableImport.test_original_source_is_never_modified",
+        "S03_T01_ImmutableImport.test_published_object_is_read_only",
+        "S03_T01_ImmutableImport.test_registration_records_lineage_and_is_idempotent",
+        "S03_T01_ImmutableImport.test_registry_rejects_metadata_that_contradicts_the_manifest",
+        "S03_T01_ImmutableImport.test_rename_changes_the_digest",
+        "S03_T01_ImmutableImport.test_single_byte_change_changes_the_digest",
+        "S03_T01_ImmutableImport.test_unknown_lineage_is_rejected_before_any_bytes_are_copied"
+      ]
+    },
+    {
+      "id": "S03-T02",
+      "description": "Corrupted or tampered CAS content fails verification, is quarantined rather than deleted, is recorded as an integrity failure and can never be promoted",
+      "status": "PASS",
+      "tests_passed": 7,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T02_IntegrityAndQuarantine.test_content_mismatch_is_detected_and_quarantined",
+        "S03_T02_IntegrityAndQuarantine.test_extra_file_is_detected",
+        "S03_T02_IntegrityAndQuarantine.test_missing_object_fails_closed",
+        "S03_T02_IntegrityAndQuarantine.test_non_canonical_manifest_is_detected",
+        "S03_T02_IntegrityAndQuarantine.test_promotion_reverifies_and_records_the_failure",
+        "S03_T02_IntegrityAndQuarantine.test_truncated_file_is_detected",
+        "S03_T02_IntegrityAndQuarantine.test_verify_accepts_an_untouched_object"
+      ]
+    },
+    {
+      "id": "S03-T03",
+      "description": "Unsafe imports are refused: absolute/traversal paths, symlink escape, directory symlinks, special files, code-executing (pickle) formats and size/count limits",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T03_UnsafeImportRejected.test_directory_symlink_is_rejected",
+        "S03_T03_UnsafeImportRejected.test_empty_and_missing_sources_fail_closed",
+        "S03_T03_UnsafeImportRejected.test_fifo_is_rejected",
+        "S03_T03_UnsafeImportRejected.test_limits_are_enforced",
+        "S03_T03_UnsafeImportRejected.test_pickle_allowed_only_on_explicit_opt_in",
+        "S03_T03_UnsafeImportRejected.test_pickle_formats_are_rejected_by_default",
+        "S03_T03_UnsafeImportRejected.test_pickle_stream_hidden_in_a_bin_file_is_sniffed",
+        "S03_T03_UnsafeImportRejected.test_relpath_validation",
+        "S03_T03_UnsafeImportRejected.test_source_itself_may_not_be_a_symlink",
+        "S03_T03_UnsafeImportRejected.test_symlink_escaping_the_root_is_rejected"
+      ]
+    },
+    {
+      "id": "S03-T04",
+      "description": "Promotion is a compare-and-swap on expected_generation: stale generations are rejected, exactly one of several concurrent promotions wins, an approval backs at most one promotion, and approvals require gate evidence; baseline rows are immutable",
+      "status": "PASS",
+      "tests_passed": 16,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T04_ConcurrentImport.test_concurrent_registration_creates_one_row",
+        "S03_T04_ConcurrentImport.test_duplicate_imports_converge_on_one_object",
+        "S03_T04_ConcurrentPromotion.test_concurrent_identical_promotions_do_not_double_apply",
+        "S03_T04_ConcurrentPromotion.test_exactly_one_promotion_wins",
+        "S03_T04_PointerRules.test_an_approval_requires_gate_evidence",
+        "S03_T04_PointerRules.test_approval_cannot_be_used_twice",
+        "S03_T04_PointerRules.test_approval_for_a_different_candidate_is_refused",
+        "S03_T04_PointerRules.test_baseline_artifact_row_is_immutable",
+        "S03_T04_PointerRules.test_pointer_cannot_reference_an_unregistered_artifact",
+        "S03_T04_PointerRules.test_promoting_the_active_artifact_is_refused",
+        "S03_T04_PointerRules.test_promotion_invariants_are_enforced_by_the_value_object",
+        "S03_T04_PointerRules.test_promotion_requires_an_approved_approval",
+        "S03_T04_PointerRules.test_restore_refuses_an_artifact_that_was_never_active",
+        "S03_T04_PointerRules.test_restore_requires_a_reason",
+        "S03_T04_PointerRules.test_restore_returns_to_the_previous_baseline",
+        "S03_T04_PointerRules.test_stale_generation_is_rejected"
+      ]
+    },
+    {
+      "id": "S03-T05",
+      "description": "Real crash windows reconcile: a crash before publish leaves only an orphan staging dir, a crash after publish leaves a verifiable unregistered object that a retry adopts, no pointer ever references an unregistered artifact, and an interrupted transaction rolls back",
+      "status": "PASS",
+      "tests_passed": 10,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T05_CrashRecovery.test_child_without_a_fault_completes_the_whole_flow",
+        "S03_T05_CrashRecovery.test_cleanup_respects_a_grace_period",
+        "S03_T05_CrashRecovery.test_crash_after_publish_leaves_a_verifiable_unregistered_object",
+        "S03_T05_CrashRecovery.test_crash_before_publish_leaves_only_an_orphan_staging_dir",
+        "S03_T05_CrashRecovery.test_crash_inside_a_transaction_rolls_back",
+        "S03_T05_CrashRecovery.test_pointer_cannot_reference_an_unregistered_object",
+        "S03_T05_CrashRecovery.test_quarantined_object_is_reported_as_missing",
+        "S03_T05_CrashRecovery.test_reconcile_reports_pending_outbox",
+        "S03_T05_CrashRecovery.test_retry_adopts_the_published_object_idempotently",
+        "S03_T05_CrashRecovery.test_retry_after_a_staging_crash_succeeds"
+      ]
+    },
+    {
+      "id": "S03-T06",
+      "description": "The audit log is append-only and hash-chained (tampering is detected), outbox delivery is at-least-once without duplicates, applied migrations are checksum-pinned and backups pass integrity_check",
+      "status": "PASS",
+      "tests_passed": 8,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T06_AuditAndBackup.test_audit_chain_links_every_change",
+        "S03_T06_AuditAndBackup.test_audit_events_cannot_be_deleted_or_updated",
+        "S03_T06_AuditAndBackup.test_backup_is_consistent_and_verifiable",
+        "S03_T06_AuditAndBackup.test_migrations_are_discovered_and_recorded",
+        "S03_T06_AuditAndBackup.test_modified_applied_migration_is_refused",
+        "S03_T06_AuditAndBackup.test_outbox_drain_is_at_least_once_and_deduplicates",
+        "S03_T06_AuditAndBackup.test_replayed_delivery_does_not_duplicate_lines",
+        "S03_T06_AuditAndBackup.test_tampering_with_an_audit_row_is_detected"
+      ]
+    },
+    {
+      "id": "S03-T07",
+      "description": "Every S03 test ID is declared, mapped to a requirement and implemented",
+      "status": "PASS",
+      "tests_passed": 2,
+      "tests_failed": 0,
+      "tests_skipped": 0,
+      "test_names": [
+        "S03_T07_Traceability.test_s03_ids_declared_mapped_implemented",
+        "S03_T07_Traceability.test_s03_scope_paths_exist"
+      ]
+    }
+  ],
+  "raw_log": "evidence/S03/unittest-verbose.log"
+}

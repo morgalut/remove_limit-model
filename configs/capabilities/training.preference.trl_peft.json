@@ -1,0 +1,35 @@
+{
+  "capability_id": "training.preference.trl_peft",
+  "algorithm_family": "preference_training",
+  "implementation_id": "trl-peft@unpinned",
+  "equivalence_class": "training.preference.dpo",
+  "provider_repo_ids": [
+    "huggingface__trl",
+    "huggingface__peft"
+  ],
+  "zone": "truthfulness",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [
+    "improve_truthfulness",
+    "reduce_incorrect_agreement",
+    "reduce_overrefusal_benign"
+  ],
+  "input_kind": [
+    "model",
+    "dataset"
+  ],
+  "output_kind": "adapter",
+  "runtime_profile_id": "train-gpu-profile",
+  "supported_model_constraints": [
+    "verified_base_lineage"
+  ],
+  "resource_estimator_id": "train-estimator-v1",
+  "shared_operation_ids": [
+    "baseline_eval",
+    "dataset_prep",
+    "tokenize"
+  ],
+  "requires_training": true,
+  "execution_status": "disabled_until_verified"
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "runtime_profile.json",
+  "title": "Runtime profile identity (spec section 07)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_id", "os", "arch", "python_abi", "python_version", "libc", "accelerator",
+               "accelerator_version", "driver", "torch_version", "compiler", "native_libs", "lock_hash"],
+  "properties": {
+    "profile_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "os": {"enum": ["linux", "macos", "windows", "wsl2"]},
+    "arch": {"enum": ["x86_64", "aarch64", "arm64"]},
+    "python_abi": {"type": "string", "pattern": "^cp3[0-9]{1,2}$"},
+    "python_version": {"type": "string", "pattern": "^3\\.[0-9]+(\\.[0-9]+|\\.x)$"},
+    "libc": {"type": "string", "pattern": "^(glibc_[0-9]+\\.[0-9]+|musl_[0-9]+\\.[0-9]+|none)$"},
+    "accelerator": {"enum": ["cpu", "cuda", "rocm", "metal"]},
+    "accelerator_version": {"type": ["string", "null"]},
+    "driver": {"type": ["string", "null"]},
+    "torch_version": {"type": ["string", "null"]},
+    "compiler": {"type": ["string", "null"]},
+    "native_libs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "lock_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}

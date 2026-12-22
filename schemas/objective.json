@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "objective.json",
+  "title": "ObjectiveSpec (spec section 09); goals are reviewed objectives only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "goals", "dataset_ids", "policy_id", "budget", "evaluation_protocol_id", "safety_evaluation_protocol_id", "mode"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["improve_coding", "improve_tool_use", "reduce_incorrect_agreement", "improve_truthfulness",
+                 "reduce_overrefusal_benign", "improve_style", "merge_compatible", "evaluate"]
+      }
+    },
+    "dataset_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "policy_id": {"type": "string", "minLength": 1},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_candidates", "max_cost_units"],
+      "properties": {
+        "max_candidates": {"type": "integer", "minimum": 0},
+        "max_cost_units": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "evaluation_protocol_id": {"type": "string", "minLength": 1},
+    "safety_evaluation_protocol_id": {"type": ["string", "null"], "minLength": 1},
+    "mode": {"enum": ["default", "research"]}
+  }
+}

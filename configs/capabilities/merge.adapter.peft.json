@@ -1,0 +1,31 @@
+{
+  "capability_id": "merge.adapter.peft",
+  "algorithm_family": "adapter_weighted_merge",
+  "implementation_id": "peft@unpinned",
+  "equivalence_class": "merge.adapter_weighted",
+  "provider_repo_ids": [
+    "huggingface__peft"
+  ],
+  "zone": "fusion",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [
+    "merge_compatible"
+  ],
+  "input_kind": [
+    "adapter",
+    "model"
+  ],
+  "output_kind": "adapter",
+  "runtime_profile_id": "merge-cpu-profile",
+  "supported_model_constraints": [
+    "same_base_model"
+  ],
+  "resource_estimator_id": "merge-estimator-v1",
+  "shared_operation_ids": [
+    "baseline_eval",
+    "load_safetensors_index"
+  ],
+  "requires_training": false,
+  "execution_status": "disabled_until_verified"
+}

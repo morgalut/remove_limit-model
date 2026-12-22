@@ -1,0 +1,34 @@
+{
+  "capability_id": "training.sft.unsloth",
+  "algorithm_family": "supervised_finetuning_lora",
+  "implementation_id": "unsloth@unpinned",
+  "equivalence_class": "training.sft.lora",
+  "provider_repo_ids": [
+    "unslothai__unsloth"
+  ],
+  "zone": "code_tool",
+  "semantic_contract_version": 1,
+  "evidence_status": "PROPOSED",
+  "allowed_objectives": [
+    "improve_coding",
+    "improve_tool_use"
+  ],
+  "input_kind": [
+    "model",
+    "dataset"
+  ],
+  "output_kind": "adapter",
+  "runtime_profile_id": "train-gpu-profile",
+  "supported_model_constraints": [
+    "unsloth_supported_architecture",
+    "verified_base_lineage"
+  ],
+  "resource_estimator_id": "train-estimator-v1",
+  "shared_operation_ids": [
+    "baseline_eval",
+    "dataset_prep",
+    "tokenize"
+  ],
+  "requires_training": true,
+  "execution_status": "disabled_until_verified"
+}

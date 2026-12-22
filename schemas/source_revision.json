@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source_revision.json",
+  "title": "SourceRevision manifest: one preserved repository revision (spec section 06, stage S01)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "repo_id", "track", "source_url", "former_urls", "resolved_url", "resolved_url_method",
+    "status", "reasons", "commit", "default_branch", "refs_digest", "refs_count", "refs_snapshot_path",
+    "mirror", "bundle", "bundle_sha256", "snapshot_manifest_path", "snapshot_manifest_sha256",
+    "working_copy", "closure", "lfs_patterns_present", "lfs_objects", "submodules", "license_decision",
+    "license_file_hashes", "patch_commit", "build_status", "archived_at", "auto_update", "executed_vendored_code",
+    "signature", "tool_versions", "deviations"
+  ],
+  "$defs": {
+    "sha256hex": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nullable_sha256hex": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "closure_state": {"enum": ["complete", "incomplete", "not_applicable", "unknown"]}
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "repo_id": {"type": "string", "minLength": 1},
+    "track": {"enum": ["preferred", "research", "archive_only"]},
+    "source_url": {"type": "string", "minLength": 1},
+    "former_urls": {"type": "array", "items": {"type": "string"}},
+    "resolved_url": {"type": ["string", "null"]},
+    "resolved_url_method": {"type": "string"},
+    "status": {"enum": ["READY", "INCOMPLETE_CLOSURE", "BLOCKED"]},
+    "reasons": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["code", "detail"],
+      "properties": {"code": {"type": "string"}, "detail": {"type": "string"}}
+    }},
+    "commit": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/commit"}]},
+    "default_branch": {"type": ["string", "null"]},
+    "refs_digest": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}]},
+    "refs_count": {"type": ["integer", "null"], "minimum": 0},
+    "refs_snapshot_path": {"type": ["string", "null"]},
+    "mirror": {"anyOf": [{"type": "null"}, {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "refspecs", "size_bytes", "fsck"],
+      "properties": {
+        "path": {"type": "string"},
+        "refspecs": {"type": "array", "items": {"type": "string"}},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "fsck": {"enum": ["passed"]}
+      }
+    }]},
+    "bundle": {"anyOf": [{"type": "null"}, {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256_path", "size_bytes", "verified", "heads_match_refs"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256_path": {"type": "string"},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "verified": {"const": true},
+        "heads_match_refs": {"const": true}
+      }
+    }]},
+    "bundle_sha256": {"$ref": "#/$defs/nullable_sha256hex"},
+    "snapshot_manifest_path": {"type": ["string", "null"]},
+    "snapshot_manifest_sha256": {"$ref": "#/$defs/nullable_sha256hex"},
+    "working_copy": {"anyOf": [{"type": "null"}, {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "method", "origin", "head", "size_bytes"],
+      "properties": {
+        "path": {"type": "string"},
+        "method": {"type": "string"},
+        "origin": {"type": "string"},
+        "head": {"$ref": "#/$defs/commit"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      }
+    }]},
+    "closure": {
+      "type": "object", "additionalProperties": false, "required": ["lfs", "submodules", "scope"],
+      "properties": {
+        "lfs": {"$ref": "#/$defs/closure_state"},
+        "submodules": {"$ref": "#/$defs/closure_state"},
+        "scope": {"type": "string"}
+      }
+    },
+    "lfs_patterns_present": {"type": ["boolean", "null"]},
+    "lfs_objects": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["path", "oid", "size", "captured"],
+      "properties": {
+        "path": {"type": "string"},
+        "oid": {"type": "string"},
+        "size": {"type": ["integer", "null"]},
+        "captured": {"type": "boolean"}
+      }
+    }},
+    "submodules": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["name", "path", "url", "commit", "mirrored"],
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "path": {"type": "string"},
+        "url": {"type": ["string", "null"]},
+        "commit": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/commit"}]},
+        "mirrored": {"type": "boolean"}
+      }
+    }},
+    "license_decision": {"const": "pending"},
+    "license_file_hashes": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["path", "sha256", "size"],
+      "properties": {
+        "path": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/sha256hex"},
+        "size": {"type": "integer", "minimum": 0}
+      }
+    }},
+    "patch_commit": {"type": "null"},
+    "build_status": {"const": "not_tested"},
+    "archived_at": {"type": ["string", "null"]},
+    "auto_update": {"const": false},
+    "executed_vendored_code": {"const": false},
+    "signature": {"type": "null"},
+    "tool_versions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "deviations": {"type": "array", "items": {"type": "string"}}
+  }
+}
