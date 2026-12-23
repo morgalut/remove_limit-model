@@ -38,6 +38,7 @@ from llm_optimizer.infrastructure.adapters.dispatch import (  # noqa: E402
 )
 from llm_optimizer.infrastructure.runtime.environments import (  # noqa: E402
     ArchiveOnlyInterpreterRefused,
+    _archive_only_ids,
     CoreInterpreterRefused,
     EnvironmentRecord,
     EnvironmentResolver,
@@ -556,10 +557,41 @@ class S15_T07_VendorTreeIsNotImportable(unittest.TestCase):
 
     The distinction the integration rests on: `vendor/<repo_id>/` is where a repository's **source**
     is preserved, and it is an *install input* only. At run time a worker imports the installed
-    distribution out of its environment's `site-packages`; nothing reads `vendor/`. If `vendor/`
-    were ever placed on `sys.path`, every archive-only tree would become importable in-process and
-    rule 4 would be bypassed without any manifest, dispatch entry or resolution being involved.
+    distribution out of its environment's `site-packages`; nothing reads `vendor/`.
+
+    **Scope — read this before citing the class.** These tests close one route and one route only:
+    putting the `vendor/` tree itself on `sys.path`, which would make all nine archive-only trees
+    importable in-process. They do **not** establish that archive-only code is unreachable, and the
+    two properties came apart the moment those repositories were pip-installed. Measured on this
+    host: `environments/p-e-w__heretic/lib/python3.12/site-packages/heretic/` exists and is
+    importable *in that interpreter* with `vendor/` nowhere near `sys.path`. Six of the nine carry an
+    installed abliteration distribution.
+
+    What actually keeps archive-only code unreachable is elsewhere and is verified elsewhere: the
+    resolver's refusal by repo-id identity and by interpreter location (S15-T01), and the fact that
+    no archive-only environment is declared in the runtime manifest. Anything that launches an
+    interpreter *without* going through the resolver gets `import heretic` for free. The guards
+    narrow the routes; the installation itself is the exposure, and only removing it closes that.
     """
+
+    def test_no_archive_only_distribution_sits_in_a_resolver_reachable_environment(self) -> None:
+        """The containment this suite can actually assert: whatever is installed in the nine
+        archive-only environments, none of it is installed in an environment the resolver may hand
+        out. Filesystem only — importing any of it would itself be the rule-4 violation."""
+        archived = _archive_only_ids(catalog())
+        if not archived:
+            self.skipTest("no archive-only entries in the catalog")
+        tokens = {rid.split("__", 1)[1].replace("-", "_").lower() for rid in archived}
+        reachable = [r for r in EnvironmentResolver(ROOT, catalog()).records]
+        leaked: list[str] = []
+        for rec in reachable:
+            site = rec.interpreter_path(ROOT).parent.parent / "lib"
+            for packages in site.glob("python*/site-packages"):
+                for item in packages.iterdir():
+                    low = item.name.lower().replace("-", "_")
+                    if any(low == t or low.startswith(t + "_") for t in tokens):
+                        leaked.append(f"{rec.environment_id}:{item.name}")
+        self.assertEqual(leaked, [], f"archive-only code in a resolver-reachable environment: {leaked}")
 
     def test_no_core_or_worker_module_imports_from_the_vendor_tree(self) -> None:
         import ast
