@@ -47,6 +47,17 @@ REQUIREMENTS: dict[str, tuple[str, ...]] = {
 
 SUPPORTED_METHODS = tuple(REQUIREMENTS)
 
+#: Implementation prefix -> the backend this worker actually drives. An implementation that is not
+#: listed is REFUSED, never silently run on a different backend: the candidate manifest records the
+#: implementation it asked for, so substituting one would make that manifest a false provenance
+#: record (AGENTS.md rule 3). Unsloth, Axolotl and LLaMA-Factory each need their own worker.
+IMPLEMENTATION_BACKENDS: dict[str, str] = {
+    "trl": "trl",
+    "trl_peft": "trl",
+    "trl-peft": "trl",
+    "peft": "trl",
+}
+
 
 def _result(reason_code: str, *, output_path: str | None = None, detail: str = "",
             metrics: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -98,9 +109,25 @@ def validate_request(request: dict[str, Any]) -> str | None:
         if binding.get("split") != "train":
             return (f"dataset {binding.get('dataset_id')!r} is bound to split "
                     f"{binding.get('split')!r}; a worker may read only the train split")
+    backend = backend_for(spec.get("implementation", ""))
+    if backend is None:
+        return (f"implementation {spec.get('implementation')!r} is not driven by this worker. It "
+                f"drives only {sorted(set(IMPLEMENTATION_BACKENDS))} (the trl/peft backend). "
+                f"Running a different engine here would make the candidate manifest claim a "
+                f"provenance that is not true; a separate worker package is required.")
     if not Path(request["base_path"]).is_dir():
         return f"base_path {request['base_path']} is not a directory"
     return None
+
+
+def backend_for(implementation: str) -> str | None:
+    """Which backend drives ``implementation``, or None if this worker must refuse it.
+
+    ``implementation`` is pinned like ``trl_peft@abc1234``; only the name before ``@`` selects the
+    backend, so a revision change never changes which engine runs.
+    """
+    name = str(implementation).split("@", 1)[0].strip().lower().replace(".", "_")
+    return IMPLEMENTATION_BACKENDS.get(name)
 
 
 def run(request: dict[str, Any]) -> dict[str, Any]:
@@ -154,6 +181,9 @@ def _train(request: dict[str, Any], spec: dict[str, Any], base: Path, output_dir
     import torch  # noqa: PLC0415
     from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: PLC0415
 
+    backend = backend_for(spec["implementation"])
+    if backend != "trl":  # pragma: no cover - validate_request already refused it
+        raise ValueError(f"this worker drives only the trl backend, not {spec['implementation']!r}")
     torch.manual_seed(int(spec["seed"]))
     method = spec["method"]
     hp = spec.get("hyperparameters") or {}
