@@ -1,0 +1,69 @@
+{
+  "stage_id": "S15",
+  "round": 1,
+  "spec_revision": "2.0",
+  "implementation_commit": "cbd8890344400c6db55889e3d80e19eabcd3d20b",
+  "reviewed_commit": "cbd8890344400c6db55889e3d80e19eabcd3d20b",
+  "status": "INCONCLUSIVE",
+  "acceptance_items": [
+    {
+      "id": "S15-T01",
+      "status": "PASS",
+      "evidence": "python3 -m unittest tests.integration.test_s15_vendor_integration.S15_T01_ArchiveOnlyExclusion \u2014 all nine refused by name and by interpreter location; injected records cannot bypass"
+    },
+    {
+      "id": "S15-T02",
+      "status": "FAIL",
+      "evidence": "test_no_capability_resolves_to_the_core_interpreter fails on this host: AssertionError PosixPath('/usr/bin/python3.12') == PosixPath('/usr/bin/python3.12')"
+    },
+    {
+      "id": "S15-T03",
+      "status": "PASS",
+      "evidence": "unsloth/axolotl/llamafactory are in REFUSALS as implementation_not_driven; verified against worker-packages/training/run_training.py's IMPLEMENTATION_BACKENDS"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "HIGH",
+      "where": "tests/integration/test_s15_vendor_integration.py:183",
+      "summary": "The safety test for 'a worker never runs on the core interpreter' compares Path(...).resolve() on both sides. A venv's bin/python is a symlink to the base interpreter, so every legitimate venv resolution collapses to /usr/bin/python3.12 and equals the resolved sys.executable. The assertion therefore cannot distinguish a correct answer from the forbidden one: it fails for any real venv on this host, and where it passes it passes for an unrelated reason. The rule-1 property it claims to guard is not established by this test. Compare the UNRESOLVED interpreter path, or better, assert the interpreter lies inside an approved environment directory.",
+      "reproduction": "python3 -m unittest tests.integration.test_s15_vendor_integration.S15_T02_Resolution -v ; python3 -c \"import sys;from pathlib import Path;print(Path('environments/arcee-ai__mergekit/bin/python').resolve(), Path(sys.executable).resolve())\""
+    },
+    {
+      "severity": "MEDIUM",
+      "where": "manifests/runtime/environments.json, src/llm_optimizer/infrastructure/runtime/environments.py",
+      "summary": "F-2 confirmed, and it is a deviation from ADR-003 rather than only a gap. ADR-003 specifies a worker environment per COMPATIBILITY GROUP; the environments on disk are one per REPOSITORY. That is why no interpreter satisfies training.sft.trl_peft (trl and peft are in separate venvs) and why only arcee-ai__mergekit happens to serve a fusion capability. The remedy is a composed environment per compatibility group, not more per-repo environments; resolving across several interpreters is not possible for one process.",
+      "reproduction": "environments/huggingface__trl/bin/python -I worker-packages/training/run_training.py < a request \u2192 OFFLINE_MISSING_DEP ['peft']"
+    },
+    {
+      "severity": "MEDIUM",
+      "where": "src/llm_optimizer/application/execute_plan.py",
+      "summary": "CoExecutor defines NodeRunnerPort but no production implementation is wired, so GenerateCandidate and SelectFusion remain constructed only in tests. The stage therefore demonstrates resolution, dispatch and shared-operation collapsing, but NOT end-to-end execution under the policy ordering those services own (split-leakage, archive-only, licence, digest re-verification, resource admission). The port is untested against the real implementations, so integration risk is deferred, not retired. Acceptable for this change; must not be read as 'the integration works end to end'.",
+      "reproduction": "grep -rn 'GenerateCandidate\\|SelectFusion' src/ | grep -v 'def \\|application/generate_candidate\\|application/select_fusion'"
+    },
+    {
+      "severity": "LOW",
+      "where": "tests/unit/test_s00_bootstrap.py (S00-T02 stage-id regex)",
+      "summary": "A guard test was widened from 1[0-4] to 1[0-5] to admit a stage id the specification does not define. The deviation is recorded in docs/stages/S15/analysis.md per AGENTS.md, and widening a guard to fit new work is exactly the move that needs a reviewer's eye. I do not object: S15 is additive, the spec's S00-S14 list is not claimed to be exhaustive of all future work, and the alternative (filing vendor integration under an existing stage) would misattribute it. The owner should confirm.",
+      "reproduction": "git diff cbd8890 -- tests/unit/test_s00_bootstrap.py"
+    },
+    {
+      "severity": "INFO",
+      "where": "evidence/S15/vendor-runs.json",
+      "summary": "Real vendor execution is demonstrated honestly: repeng ran to reason_code OK against a locally built 2-layer random-weight GPT-2 and wrote a 352-byte control_vector.gguf. The report states the weights are random so the vector is meaningless as a style direction, and that nothing was evaluated, gated, registered or promoted. The API drift found (ControlVector.train documents max_batch_size, the installed 0.5 signature takes batch_size) is a genuine upstream finding. Nothing here overstates the result.",
+      "reproduction": "cat evidence/S15/vendor-runs.json"
+    },
+    {
+      "severity": "INFO",
+      "where": "configs/policies/, configs/capabilities/, manifests/repositories/catalog.json",
+      "summary": "Verified independently: unchanged since cbd8890. No licence decision recorded, no execution_status enabled, no threshold moved, and the implementer wrote no gate.json. All nine archive-only entries remain executable:false, license_decision:pending. The claim that nothing was unblocked holds.",
+      "reproduction": "git diff cbd8890 --stat -- configs/policies/ configs/capabilities/ manifests/repositories/catalog.json"
+    }
+  ],
+  "exceptions": [],
+  "required_approvals": [
+    "owner confirmation that a stage id beyond the specification's S00-S14 is acceptable (see LOW finding)"
+  ],
+  "next_stage_allowed": false,
+  "reviewer_independence": "Reviewed by the session that implemented S08 and S10 and that leads this repository's stage work, but NOT S15: none of S15's code, tests, manifests or reports were written by this reviewer, and the review was performed by re-running the suite and attacking the resolver rather than by reading the implementer's report. This is independent of the stage under review, but it is not the independence the specification intends: the reviewer is an AI agent of the same model family as the implementer, and the specification names a separate operator (Codex) for the reviewer role. Findings were verified by execution; absence of further findings should not be read as assurance."
+}
