@@ -8,7 +8,7 @@ Nothing in this file is a decision. An agent may not resolve any of these (AGENT
 only the owner can, and the resolution belongs in the relevant stage report and, where it changes
 behaviour, in a config or ADR.
 
-Source of truth for each row is the stage's `analysis.md`. Last updated 2026-12-22.
+Source of truth for each row is the stage's `analysis.md`. Last updated 2026-12-23.
 
 ## 1. Blocking: nothing can be promoted or executed until these are settled
 
@@ -57,6 +57,7 @@ Source of truth for each row is the stage's `analysis.md`. Last updated 2026-12-
 | D-06 | Core is stdlib-only; no pydantic. | ADR-008 |
 | D-09 | Stages with disjoint scope paths are built in parallel, relaxing the spec's strict sequence. | ADR-009 |
 | D-01 | No target model family yet; tiny synthetic fixtures only. | S00 analysis |
+| D-29 | A stage id beyond the specification's S00–S14 list is acceptable. Confirmed for **S15** (vendor integration) on 2026-12-23, in response to the S15 review's `required_approvals`. Scope: the id itself and the one-character widening of the S00-T02 stage-id regex that admits it. Not a decision about S15's content, and not a general licence to add stages without asking. | S15 analysis; `evidence/S15/gate.json` `required_approvals` |
 | — | Preserved sources are relocated from `src/llm_optimizer/vendor/` to `vendor/` at the repository root once the in-flight clone finishes. | S01 finding F-12, S03 finding F-1 |
 
 ## 5. How the defaults interact

@@ -33,6 +33,13 @@ If this file and the spec disagree, the spec wins; record the conflict in your s
 - Stay inside your stage's scope paths. Shared files (`domain/artifacts.py`, `domain/canonical.py`,
   `domain/errors.py`, `ports/__init__.py`, `cli/main.py`) change only additively and only when required.
 
+## Vendor integration (stage S15)
+Before touching capability -> worker -> interpreter wiring, read
+`docs/agents/VENDOR_INTEGRATION_HANDOFF.md`. Two rules from it that are easy to break by accident:
+never enumerate `environments/` to find an interpreter (nine of them were built from archive-only
+source and hold a full torch stack), and never add a `sys.executable` fallback for a worker (core
+can never hold torch, so the default would always be wrong).
+
 ## Stage deliverables (per spec section 17)
 `docs/stages/SXX/{analysis,implementation,review}.md`, `evidence/SXX/{commands,tests}.json`, and
 `evidence/SXX/gate.json` (reviewer only). Use the standard report sections 1–7 from the spec.

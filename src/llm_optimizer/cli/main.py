@@ -50,6 +50,11 @@ EXAMPLES: dict[str, tuple[str, ...]] = {
         "llmopt run --goal improve_coding --dry-run --out <OUT>",
         "llmopt run --goal improve_coding --execute --fake-worker --steps 2 --out <OUT>",
     ),
+    "integrate": (
+        "llmopt integrate --goal merge_compatible",
+        "llmopt integrate --goal merge_compatible --json",
+        "llmopt integrate --goal improve_coding --trait verified_base_lineage --out <OUT>",
+    ),
     "status": ("llmopt status --db <DB>", "llmopt status --db <DB> --json"),
     "report": (
         "llmopt report --db <DB>",
@@ -232,6 +237,16 @@ def cmd_plan(args: argparse.Namespace) -> int:
                 args, "plan")
 
 
+def cmd_integrate(args: argparse.Namespace) -> int:
+    optimizer = _optimizer(args)
+    return _sdk(lambda: optimizer.integrate(args.goal,
+                                            model_traits=tuple(args.trait or ()),
+                                            base_artifact_id=args.base,
+                                            out=args.out,
+                                            **_objective_kwargs(args)),
+                args, "integrate")
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     optimizer = _optimizer(args)
     return _sdk(lambda: optimizer.run(args.goal, dry_run=not args.execute,
@@ -369,6 +384,14 @@ def build_parser() -> argparse.ArgumentParser:
     _add_json(s)
     s.set_defaults(func=cmd_plan)
 
+    s = add("integrate", "resolve every method to its vendor worker and interpreter, and show "
+                         "the shared work a co-execution would reuse (starts nothing)")
+    _add_objective_args(s, goal_required=True)
+    s.add_argument("--base", help="base model artifact id the plan starts from")
+    s.add_argument("--out", help="directory to write integration-plan.json into")
+    _add_json(s)
+    s.set_defaults(func=cmd_integrate)
+
     s = add("run", "dry-run a plan, or execute it under a supervised, cancellable worker")
     _add_objective_args(s, goal_required=True)
     s.add_argument("--dry-run", action="store_true", default=True,
@@ -436,7 +459,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 IMPLEMENTED_COMMANDS = ("version", "contract", "doctor", "catalog list", "schema validate",
-                        "stage status", "plan", "run", "status", "report", "promote", "rollback")
+                        "stage status", "plan", "integrate", "run", "status", "report", "promote",
+                        "rollback")
 
 
 def main(argv: list[str] | None = None) -> int:

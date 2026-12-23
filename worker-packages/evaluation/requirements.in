@@ -1,0 +1,12 @@
+# Source requirements for the evaluation worker (stage S15).
+#
+# NOT a lock: no hashes, no pinned versions, so S02's parser refuses it for installation by design.
+# A real lock comes only from an approved index run (owner decision D-21).
+#
+# Install target: an evaluation profile. Never installed into core.
+# evalplus executes generated programs and additionally requires the sandbox named by
+# configs/capabilities/eval.code.evalplus.json.
+torch
+transformers
+lm-eval
+evalplus

@@ -1,0 +1,49 @@
+test_absolute_interpreter_path_is_refused (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_absolute_interpreter_path_is_refused) ... ok
+test_all_nine_archive_only_repositories_are_absent (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_all_nine_archive_only_repositories_are_absent)
+Named explicitly: this is the assertion that must fail loudly if the list ever shifts. ... ok
+test_archive_only_identity_is_refused (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_archive_only_identity_is_refused) ... ok
+test_archive_only_location_is_refused_even_when_unnamed (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_archive_only_location_is_refused_even_when_unnamed)
+A legitimate capability may not borrow an interpreter built from archive-only source. ... ok
+test_injected_records_cannot_bypass_the_refusal (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_injected_records_cannot_bypass_the_refusal) ... ok
+test_missing_manifest_is_not_an_error (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_missing_manifest_is_not_an_error) ... ok
+test_shipped_manifest_loads_and_excludes_archive_only (tests.integration.test_s15_vendor_integration.S15_T01_ManifestPolicy.test_shipped_manifest_loads_and_excludes_archive_only) ... ok
+test_a_resolution_can_only_return_a_declared_interpreter (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_a_resolution_can_only_return_a_declared_interpreter)
+Core can never host a worker: rule 1 forbids torch in it, so a fallback would be a bug. ... ok
+test_an_interpreter_that_climbs_out_of_the_repository_is_refused (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_an_interpreter_that_climbs_out_of_the_repository_is_refused)
+A relative path containing '..' is an absolute path in disguise. ... ok
+test_declared_but_absent_interpreter_is_reported_not_guessed (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_declared_but_absent_interpreter_is_reported_not_guessed) ... ok
+test_most_specific_environment_wins_deterministically (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_most_specific_environment_wins_deterministically) ... ok
+test_multi_provider_capability_needs_one_environment_for_both (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_multi_provider_capability_needs_one_environment_for_both) ... ok
+test_profile_must_be_declared (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_profile_must_be_declared) ... ok
+test_the_core_interpreter_cannot_be_declared_at_all (tests.integration.test_s15_vendor_integration.S15_T02_Resolution.test_the_core_interpreter_cannot_be_declared_at_all)
+The running interpreter is absolute, and an absolute interpreter is refused on sight. ... ok
+test_dispatch_and_refusal_sets_are_disjoint (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_dispatch_and_refusal_sets_are_disjoint) ... ok
+test_engines_that_need_their_own_worker_are_not_routed_to_the_trl_worker (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_engines_that_need_their_own_worker_are_not_routed_to_the_trl_worker)
+run_training.py refuses a non-trl implementation, so dispatching these would be a lie. ... ok
+test_every_contract_is_dispatched_or_explicitly_refused (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_every_contract_is_dispatched_or_explicitly_refused) ... ok
+test_every_dispatched_worker_script_exists (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_every_dispatched_worker_script_exists) ... ok
+test_no_dispatched_capability_has_an_archive_only_provider (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_no_dispatched_capability_has_an_archive_only_provider) ... ok
+test_unknown_capability_raises_rather_than_defaulting (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_unknown_capability_raises_rather_than_defaulting) ... ok
+test_worker_scripts_are_outside_core (tests.integration.test_s15_vendor_integration.S15_T03_Dispatch.test_worker_scripts_are_outside_core) ... ok
+test_a_different_base_model_gives_a_different_plan (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_a_different_base_model_gives_a_different_plan) ... ok
+test_all_units_in_one_level_may_run_together (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_all_units_in_one_level_may_run_together) ... ok
+test_evaluation_sharing_requires_a_protocol (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_evaluation_sharing_requires_a_protocol) ... ok
+test_five_merge_methods_share_two_operations (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_five_merge_methods_share_two_operations) ... ok
+test_plan_is_deterministic (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_plan_is_deterministic) ... ok
+test_shared_nodes_precede_every_consumer (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_shared_nodes_precede_every_consumer) ... ok
+test_unresolved_capability_is_blocked_not_dropped (tests.integration.test_s15_vendor_integration.S15_T04_SharedWorkPlan.test_unresolved_capability_is_blocked_not_dropped) ... ok
+test_a_crashing_runner_is_a_failed_node_not_a_lost_report (tests.integration.test_s15_vendor_integration.S15_T05_CoExecution.test_a_crashing_runner_is_a_failed_node_not_a_lost_report) ... ok
+test_a_failed_shared_node_skips_its_consumers (tests.integration.test_s15_vendor_integration.S15_T05_CoExecution.test_a_failed_shared_node_skips_its_consumers) ... ok
+test_blocked_units_are_never_started (tests.integration.test_s15_vendor_integration.S15_T05_CoExecution.test_blocked_units_are_never_started) ... ok
+test_concurrency_must_be_at_least_one (tests.integration.test_s15_vendor_integration.S15_T05_CoExecution.test_concurrency_must_be_at_least_one) ... ok
+test_every_node_runs_exactly_once (tests.integration.test_s15_vendor_integration.S15_T05_CoExecution.test_every_node_runs_exactly_once) ... ok
+test_units_in_a_level_overlap (tests.integration.test_s15_vendor_integration.S15_T05_CoExecution.test_units_in_a_level_overlap) ... ok
+test_behaviour_worker_refuses_an_unreviewed_goal (tests.integration.test_s15_vendor_integration.S15_T06_WorkerContracts.test_behaviour_worker_refuses_an_unreviewed_goal) ... ok
+test_evaluation_worker_refuses_an_unknown_harness (tests.integration.test_s15_vendor_integration.S15_T06_WorkerContracts.test_evaluation_worker_refuses_an_unknown_harness) ... ok
+test_evaluation_worker_refuses_the_holdout_split (tests.integration.test_s15_vendor_integration.S15_T06_WorkerContracts.test_evaluation_worker_refuses_the_holdout_split) ... ok
+test_new_workers_are_not_imported_by_core (tests.integration.test_s15_vendor_integration.S15_T06_WorkerContracts.test_new_workers_are_not_imported_by_core) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.546s
+
+OK

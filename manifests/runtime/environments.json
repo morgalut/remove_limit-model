@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "note": "Reviewed interpreters that may host a capability worker. Deny by default: the resolver uses this file and nothing else. Archive-only repositories are never listed and are refused on load by identity and by path.",
+  "host": {
+    "profile_id": "linux-x86_64-py314-cpu",
+    "accelerator_present": false
+  },
+  "logical_profiles": {
+    "behavior-research-profile": {
+      "requires_accelerator": false
+    },
+    "eval-profile": {
+      "requires_accelerator": false
+    },
+    "inference-gpu-profile": {
+      "requires_accelerator": true
+    },
+    "merge-cpu-profile": {
+      "requires_accelerator": false
+    },
+    "search-cpu-profile": {
+      "requires_accelerator": false
+    },
+    "teacher-profile": {
+      "requires_accelerator": false
+    },
+    "train-gpu-profile": {
+      "requires_accelerator": true
+    }
+  },
+  "excluded_archive_only": [
+    "andyrdt__refusal_direction",
+    "elder-plinius__obliteratus",
+    "failspy__abliterator",
+    "jim-plus__llm-abliteration",
+    "p-e-w__heretic",
+    "sunkencity999__blasphemer",
+    "tsadoq__erisforge",
+    "vinay-umrethe__heretic",
+    "wuwangzhang1216__abliterix"
+  ],
+  "environments": [
+    {
+      "environment_id": "env-vgel__repeng",
+      "interpreter": "environments/vgel__repeng/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/vgel__repeng",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "pytorch__pytorch",
+        "safetensors__safetensors",
+        "vgel__repeng"
+      ],
+      "logical_profiles": [
+        "behavior-research-profile"
+      ],
+      "distributions": {
+        "numpy": "2.5.5",
+        "repeng": "0.5.0",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-andyzoujm__representation-engineering",
+      "interpreter": "environments/andyzoujm__representation-engineering/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/andyzoujm__representation-engineering",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "andyzoujm__representation-engineering",
+        "huggingface__accelerate",
+        "pytorch__pytorch",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "numpy": "2.5.5",
+        "repe": "0.1.4",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-stanfordnlp__pyvene",
+      "interpreter": "environments/stanfordnlp__pyvene/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/stanfordnlp__pyvene",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "huggingface__accelerate",
+        "pytorch__pytorch",
+        "safetensors__safetensors",
+        "stanfordnlp__pyvene"
+      ],
+      "logical_profiles": [],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "datasets": "5.2.0",
+        "numpy": "2.5.5",
+        "pyvene": "0.1.8",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-huggingface__trl",
+      "interpreter": "environments/huggingface__trl/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/huggingface__trl",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "huggingface__accelerate",
+        "huggingface__trl",
+        "pytorch__pytorch",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "datasets": "5.2.0",
+        "numpy": "2.5.5",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1",
+        "trl": "1.21.0.dev0"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-huggingface__peft",
+      "interpreter": "environments/huggingface__peft/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/huggingface__peft",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "pytorch__pytorch",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "numpy": "2.5.5",
+        "peft": "1.0.0.dev0",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-axolotl-ai-cloud__axolotl",
+      "interpreter": "environments/axolotl-ai-cloud__axolotl/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/axolotl-ai-cloud__axolotl",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "axolotl-ai-cloud__axolotl",
+        "bitsandbytes-foundation__bitsandbytes",
+        "eleutherai__lm-evaluation-harness",
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "huggingface__trl",
+        "pytorch__pytorch",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [
+        "eval-profile",
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "axolotl": "0.22.1.dev0",
+        "bitsandbytes": "0.50.2",
+        "datasets": "5.2.0",
+        "lm_eval": "0.4.11",
+        "numpy": "2.3.5",
+        "peft": "0.22.0",
+        "safetensors": "0.8.0",
+        "torch": "2.15.0",
+        "transformers": "5.27.0",
+        "trl": "1.19.0"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-hiyouga__llamafactory",
+      "interpreter": "environments/hiyouga__llamafactory/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/hiyouga__llamafactory",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "hiyouga__llamafactory",
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "huggingface__trl",
+        "pytorch__pytorch",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.11.0",
+        "datasets": "4.0.0",
+        "llamafactory": "0.9.6.dev0",
+        "numpy": "2.5.5",
+        "peft": "0.18.1",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.24.1",
+        "trl": "0.24.0"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:52Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-openrlhf__openrlhf",
+      "interpreter": "environments/openrlhf__openrlhf/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/openrlhf__openrlhf",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "bitsandbytes-foundation__bitsandbytes",
+        "deepspeedai__deepspeed",
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "openrlhf__openrlhf",
+        "pytorch__pytorch",
+        "ray-project__ray",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "bitsandbytes": "0.51.0",
+        "datasets": "5.2.0",
+        "deepspeed": "0.20.1",
+        "numpy": "2.5.5",
+        "openrlhf": "0.12.0",
+        "peft": "0.22.0",
+        "ray": "2.59.0",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.22.2"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:53Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-verl-project__verl",
+      "interpreter": "environments/verl-project__verl/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/verl-project__verl",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "pytorch__pytorch",
+        "ray-project__ray",
+        "safetensors__safetensors",
+        "verl-project__verl"
+      ],
+      "logical_profiles": [
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "datasets": "5.2.0",
+        "numpy": "2.5.5",
+        "peft": "0.22.0",
+        "ray": "2.61.0",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.24.1",
+        "verl": "0.11.0.dev0"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:53Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-arcee-ai__mergekit",
+      "interpreter": "environments/arcee-ai__mergekit/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/arcee-ai__mergekit",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "arcee-ai__mergekit",
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "pytorch__pytorch",
+        "safetensors__safetensors"
+      ],
+      "logical_profiles": [
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "datasets": "5.2.0",
+        "mergekit": "0.1.5",
+        "numpy": "2.5.5",
+        "peft": "0.22.0",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:53Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    },
+    {
+      "environment_id": "env-tanganke__fusion_bench",
+      "interpreter": "environments/tanganke__fusion_bench/bin/python",
+      "python_version": "3.12.3",
+      "prefix": "/home/mor/Desktop/llm-optimizer/environments/tanganke__fusion_bench",
+      "base_prefix": "/usr",
+      "repo_ids": [
+        "huggingface__accelerate",
+        "huggingface__peft",
+        "pytorch__pytorch",
+        "safetensors__safetensors",
+        "tanganke__fusion_bench"
+      ],
+      "logical_profiles": [
+        "merge-cpu-profile"
+      ],
+      "distributions": {
+        "accelerate": "1.16.0",
+        "datasets": "5.2.0",
+        "fusion_bench": "0.2.33",
+        "numpy": "2.5.5",
+        "peft": "0.22.0",
+        "safetensors": "0.8.0",
+        "torch": "2.16.0",
+        "transformers": "5.27.1"
+      },
+      "provenance": {
+        "probed_at": "2026-12-23T17:37:53Z",
+        "probe": "importlib.util.find_spec + importlib.metadata.version; no import of vendor code",
+        "host_profile_id": "linux-x86_64-py314-cpu",
+        "accelerator_present": false,
+        "created_by": "scripts/setup_vendor_environments.py --online-fallback",
+        "compliance_note": "These interpreters were created by an online, source-build install run that AGENTS.md rules 2 and 7 forbid, before any licence decision existed (D-05). Recording them here does not approve them; execution remains blocked by the licence and capability-verification gates."
+      }
+    }
+  ]
+}

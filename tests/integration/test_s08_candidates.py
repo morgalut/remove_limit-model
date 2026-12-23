@@ -10,13 +10,17 @@ which is executed to prove it refuses honestly when torch is absent rather than 
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import stat
+import sys
 import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from tests._support import ROOT
 
@@ -26,6 +30,7 @@ from llm_optimizer.application.generate_candidate import (
     training_report,
 )
 from llm_optimizer.application.register_artifact import RegisterArtifact
+from llm_optimizer.api import LocalOptimizer
 from llm_optimizer.domain.candidate import (
     CandidateReport,
     CandidateSpec,
@@ -39,6 +44,8 @@ from llm_optimizer.domain.candidate import (
     teacher_dedup_key,
 )
 from llm_optimizer.domain.capability import Capability, EvidenceStatus, ExecutionStatus
+from llm_optimizer.domain.catalog import CatalogEntry
+from llm_optimizer.domain.artifacts import Track
 from llm_optimizer.domain.errors import PolicyViolation, ReasonCode
 from llm_optimizer.domain.license import LicenseDecision, LicenseDecisionStatus
 from llm_optimizer.domain.objective import Goal
@@ -307,6 +314,64 @@ class S08_T01_CandidateContracts(unittest.TestCase):
 class S08_T02_SuccessfulGeneration(_Fixture):
     """[S08-T02] A candidate workflow runs end to end: new artifact, lineage, evidence, manifest."""
 
+    def test_sdk_dispatches_a_pinned_capability_with_verified_local_data(self) -> None:
+        snapshot = self.tmp / "train.jsonl"
+        snapshot.write_text('{"text":"local fixture"}\n', encoding="utf-8")
+        digest = "sha256:" + hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        spec = self.spec(datasets=(binding(content_hash=digest),), runtime_id="fixture-trl-peft")
+        worker_dir = self.tmp / "worker-packages" / "training"
+        worker_dir.mkdir(parents=True)
+        (worker_dir / "run_training.py").write_text(textwrap.dedent('''\
+            import json, sys
+            from pathlib import Path
+            req = json.load(sys.stdin)
+            data = req["spec"]["datasets"][0]["local_path"]
+            assert Path(data).read_text() == '{"text":"local fixture"}\\n'
+            out = Path(req["output_dir"])
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "adapter_model.safetensors").write_bytes(b"candidate-from-local-data")
+            json.dump({"reason_code":"OK", "output_path":str(out),
+                       "train_metrics":{"steps":1}, "detail":""}, sys.stdout)
+        '''), encoding="utf-8")
+        cap = capability(implementation_id=spec.implementation)
+        providers = tuple(CatalogEntry(
+            repo_id=rid, source_url=f"https://example.invalid/{rid}",
+            track=Track.PREFERRED, executable=True,
+            license_decision="approved_private_use", observed_license="Apache-2.0")
+            for rid in cap.provider_repo_ids)
+        contracts = SimpleNamespace(get=lambda _id: cap, catalog=SimpleNamespace(entries=lambda: providers),
+                                    provider_entries=lambda _cap: providers)
+        interpreter = self.tmp / "environments" / "trl_peft" / "bin" / "python"
+        interpreter.parent.mkdir(parents=True)
+        interpreter.symlink_to(sys.executable)
+        manifest = self.tmp / "manifests" / "runtime" / "environments.json"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(json.dumps({"schema_version": 1, "environments": [{
+            "environment_id": "fixture-trl-peft", "interpreter": "environments/trl_peft/bin/python",
+            "repo_ids": list(cap.provider_repo_ids), "logical_profiles": ["train-gpu-profile"],
+            "python_version": "fixture", "distributions": {}, "provenance": {"fixture": True}}]}))
+        api = LocalOptimizer(root=self.tmp, db_path=self.tmp / "registry.sqlite3",
+                             cas_root=self.tmp / "store")
+        scheduler = ResourceScheduler(
+            self.tmp / "sdk-scheduler.sqlite3",
+            [Device(device_id="gpu0", kind=DeviceKind.GPU, total_bytes=16 * GiB, ordinal=0)],
+            migrations_dir=MIGRATIONS)
+        self.addCleanup(scheduler.close)
+        estimate = ResourceRequest(request_id="sdk", workload=WorkloadClass.TRAINING,
+                                   vram_bytes=2 * GiB, estimate_source=EstimateSource.ESTIMATED)
+        with patch("llm_optimizer.api.session.load_registry", return_value=contracts):
+            outcome = api.run_candidate(
+                spec, dataset_paths={"code-verified-sft": snapshot},
+                license_decisions={"training.sft.trl_peft": approved("training.sft.trl_peft"),
+                                   "lic-data": approved("lic-data")},
+                output_root=self.output_root,
+                resource_estimate=estimate, scheduler=scheduler)
+        self.assertTrue(outcome.ok, outcome.message)
+        self.assertEqual(outcome.data["candidate"]["status"], "succeeded")
+        self.assertEqual(outcome.data["worker"]["invocations"][0]["exit_code"], 0)
+        self.assertIsNotNone(self.registry.get_artifact(outcome.data["candidate"]["artifact_id"]))
+        self.assertEqual(scheduler.committed("gpu0"), 0)
+
     def test_candidate_is_registered_with_lineage_and_evidence(self) -> None:
         spec = self.spec()
         report = self.run_one(self.service("ok"), spec)
@@ -377,6 +442,20 @@ class S08_T02_SuccessfulGeneration(_Fixture):
 class S08_T03_PolicyRefusals(_Fixture):
     """[S08-T03] Licence, archive-only and capability状態 refusals happen before any worker runs."""
 
+    def test_sdk_dispatch_refuses_the_shipped_disabled_contract(self) -> None:
+        api = LocalOptimizer(ROOT, db_path=self.tmp / "not-created.db")
+        outcome = api.run_candidate(self.spec(), dataset_paths={}, license_decisions={},
+                                    output_root=self.output_root,
+                                    resource_estimate=ResourceRequest(
+                                        request_id="sdk", workload=WorkloadClass.TRAINING,
+                                        vram_bytes=2 * GiB,
+                                        estimate_source=EstimateSource.ESTIMATED),
+                                    scheduler=SimpleNamespace(admit=lambda *_a, **_k: None,
+                                                              release=lambda *_a, **_k: None))
+        self.assertFalse(outcome.ok)
+        self.assertIn("not independently verified and enabled", outcome.message)
+        self.assertFalse((self.tmp / "not-created.db").exists())
+
     def test_archive_only_provider_is_never_executed(self) -> None:
         archived = capability(capability_id="behavior.style.repeng",
                               provider_repo_ids=("vgel__repeng",), allowed_objectives=(),
@@ -446,6 +525,29 @@ class S08_T03_PolicyRefusals(_Fixture):
 class S08_T04_WorkerFailures(_Fixture):
     """[S08-T04] Worker failures are classified, bounded and never mistaken for success."""
 
+    def test_local_dataset_digest_mismatch_stops_before_worker(self) -> None:
+        snapshot = self.tmp / "train.jsonl"
+        snapshot.write_text('{"text":"changed"}\n', encoding="utf-8")
+        worker = SubprocessTrainingWorker(self.worker_script("ok"),
+                                          dataset_paths={"code-verified-sft": snapshot})
+        report = self.run_one(GenerateCandidate(self.store, self.registry, worker), self.spec())
+        self.assertEqual(report.status, CandidateStatus.FAILED)
+        self.assertIn("INTEGRITY_ERROR", report.reason)
+        self.assertIsNone(worker.invocations[0].exit_code)
+
+    def test_nonzero_exit_cannot_claim_success(self) -> None:
+        script = self.tmp / "false_success.py"
+        script.write_text('import json,sys\nfrom pathlib import Path\n'
+                          'req=json.load(sys.stdin)\n'
+                          'out=Path(req["output_dir"]); out.mkdir(parents=True,exist_ok=True)\n'
+                          '(out/"adapter_model.safetensors").write_bytes(b"x")\n'
+                          'json.dump({"reason_code":"OK","output_path":str(out)},sys.stdout)\n'
+                          'sys.exit(9)\n', encoding="utf-8")
+        report = self.run_one(GenerateCandidate(self.store, self.registry,
+                                               SubprocessTrainingWorker(script)), self.spec())
+        self.assertEqual(report.status, CandidateStatus.FAILED)
+        self.assertIn("exited 9", report.reason)
+
     def test_oom_is_retried_then_succeeds(self) -> None:
         report = self.run_one(self.service("oom_then_ok"), self.spec())
         self.assertEqual(report.status, CandidateStatus.SUCCEEDED, report.reason)
@@ -508,6 +610,29 @@ class S08_T04_WorkerFailures(_Fixture):
 
 class S08_T05_RealWorkerRefusesHonestly(unittest.TestCase):
     """[S08-T05] The shipped GPU worker refuses on a host without torch rather than pretending."""
+
+    def test_real_worker_rechecks_local_snapshot_digest(self) -> None:
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "base"
+            base.mkdir()
+            snapshot = Path(tmp) / "train.jsonl"
+            snapshot.write_text('{}\n', encoding="utf-8")
+            request = {"candidate_key": "cnd-" + "a" * 32,
+                       "spec": {"method": "sft", "output_kind": "adapter",
+                                "base_digest": DIGEST, "seed": 1,
+                                "implementation": "trl_peft@abc",
+                                "datasets": [{"dataset_id": "d", "split": "train",
+                                              "local_path": str(snapshot),
+                                              "content_hash": "sha256:" + "b" * 64}]},
+                       "base_path": str(base), "output_dir": str(Path(tmp) / "out"),
+                       "attempt": 1, "timeout_seconds": 60}
+            proc = subprocess.run([sys.executable, "-I", str(REAL_WORKER)],
+                                  input=json.dumps(request), capture_output=True,
+                                  text=True, timeout=30)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("digest mismatch", json.loads(proc.stdout)["detail"])
 
     def test_worker_script_exists_and_is_not_imported_by_core(self) -> None:
         """Core may *mention* the worker package in prose; it may never import or add it to sys.path."""

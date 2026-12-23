@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "stage_id": "S15",
+  "round": 3,
+  "recorded_at": "2026-12-23T17:43:10Z",
+  "host": {
+    "os": "Linux 6.8.0-138-generic",
+    "python": "3.14.5",
+    "sqlite": "3.50.4",
+    "gpu": null
+  },
+  "network_mode": "offline",
+  "repository_commit": "4316110b8b9d5d198acac92aae7d889fda53f700",
+  "working_tree_clean": false,
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s tests -t .",
+      "exit_code": 0,
+      "duration_seconds": 46.51,
+      "last_lines": [
+        "----------------------------------------------------------------------",
+        "Ran 841 tests in 46.261s",
+        "OK"
+      ]
+    },
+    {
+      "command": "/usr/bin/python3 -m unittest discover -s tests -t .",
+      "exit_code": 0,
+      "duration_seconds": 48.26,
+      "last_lines": [
+        "----------------------------------------------------------------------",
+        "Ran 841 tests in 47.928s",
+        "OK"
+      ]
+    },
+    {
+      "command": "python3 -m unittest tests.integration.test_s15_vendor_integration",
+      "exit_code": 0,
+      "duration_seconds": 0.71,
+      "last_lines": [
+        "----------------------------------------------------------------------",
+        "Ran 41 tests in 0.609s",
+        "OK"
+      ]
+    },
+    {
+      "command": "/usr/bin/python3 -m unittest tests.integration.test_s15_vendor_integration",
+      "exit_code": 0,
+      "duration_seconds": 0.76,
+      "last_lines": [
+        "----------------------------------------------------------------------",
+        "Ran 41 tests in 0.649s",
+        "OK"
+      ]
+    },
+    {
+      "command": "python3 scripts/probe_environments.py",
+      "exit_code": 0,
+      "duration_seconds": 1.01,
+      "last_lines": [
+        "OK      arcee-ai__mergekit: serves ['arcee-ai__mergekit', 'huggingface__accelerate', 'huggingface__peft', 'pytorch__pytorch', 'safetensors__safetensors'], profiles ['merge-cpu-profile']",
+        "OK      tanganke__fusion_bench: serves ['huggingface__accelerate', 'huggingface__peft', 'pytorch__pytorch', 'safetensors__safetensors', 'tanganke__fusion_bench'], profiles ['merge-cpu-profile']",
+        "dry run: 11 environment(s) would be written to manifests/runtime/environments.json; pass --write"
+      ]
+    },
+    {
+      "command": "PYTHONPATH=src python3 -m llm_optimizer doctor",
+      "exit_code": 0,
+      "duration_seconds": 0.13,
+      "last_lines": [
+        "  }",
+        "}",
+        "6 item(s) blocked: gpu_workloads, worker_packages, capability_execution, archive_only_repositories, capability_verification, promotion \u2014 each with its cause and remedy under .blocked"
+      ]
+    },
+    {
+      "command": "PYTHONPATH=src python3 -m llm_optimizer integrate --goal merge_compatible",
+      "exit_code": 0,
+      "duration_seconds": 0.16,
+      "last_lines": [
+        "  cause: merge.ties.mergekit: license_blocked",
+        "  cause: 7 capability/capabilities would resolve to an interpreter if routed: ['behavior.style.repeng', 'eval.general.lm_eval', 'merge.adapter.peft', 'merge.dare.mergekit', 'merge.linear.mergekit', 'merge.slerp.mergekit', 'merge.ties.mergekit']",
+        "  next:  an authorised reviewer must assess each provider and record its licence decision in manifests/repositories/catalog.json; the capability still needs independent verification, a worker runtime, a compatible model and available hardware before it can run"
+      ]
+    },
+    {
+      "command": "environments/arcee-ai__mergekit/bin/python -c \"import sys,pathlib;sys.path.insert(0,'src');from llm_optimizer.infrastructure.runtime import EnvironmentResolver,CoreInterpreterRefused;from llm_optimizer.domain.catalog import load_catalog;cat=load_catalog(pathlib.Path('manifests/repositories/catalog.json'));exec('try:\\n EnvironmentResolver(pathlib.Path(chr(46)),cat);print(chr(70)+chr(65)+chr(73)+chr(76))\\nexcept CoreInterpreterRefused:\\n print(chr(82)+chr(69)+chr(70)+chr(85)+chr(83)+chr(69)+chr(68))')\"",
+      "exit_code": 0,
+      "duration_seconds": 0.06,
+      "last_lines": [
+        "REFUSED"
+      ]
+    }
+  ],
+  "note": "Round 3 after the second review pass. Rule 1 is now enforced on sys.prefix rather than asserted on interpreter paths (finding F-7); the last command runs the resolver FROM INSIDE environments/arcee-ai__mergekit and confirms it refuses that entry. The suite is recorded under both interpreters on this host: python3 is a 3.14 uv build, /usr/bin/python3 is 3.12."
+}

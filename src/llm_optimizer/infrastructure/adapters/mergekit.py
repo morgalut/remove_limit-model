@@ -187,6 +187,9 @@ class SubprocessFusionWorker:
             return self._record(request, ReasonCode.FAILED_TEST,
                                 f"worker produced no parseable result (exit {proc.exit_code}): {tail}")
         raw = str(body.get("reason_code", ""))
+        if proc.exit_code != 0:
+            return self._record(request, ReasonCode.FAILED_TEST,
+                                f"worker exited {proc.exit_code} despite returning {raw!r}")
         if raw not in VALID_REASONS:
             return self._record(request, ReasonCode.FAILED_TEST,
                                 f"worker returned unknown reason_code {raw!r}")

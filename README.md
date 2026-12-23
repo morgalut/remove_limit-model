@@ -1,62 +1,60 @@
-# LLM Optimizer (local-first SDK) — spec V2.0
+# LLM Optimizer
 
-Status: **under construction, and deliberately unable to promote a model.** This is a verified skeleton,
-not a working optimizer. No model has been trained, merged or evaluated, and no benchmark number exists
-anywhere in this repository.
+Local-first Python 3.12 SDK and CLI for planning, generating, evaluating, and managing model candidates. The implementation contract is [DESIGN.md](DESIGN.md); repository rules are in [AGENTS.md](AGENTS.md).
+
+## Run it from this checkout
+
+From the repository root, with Python 3.12 or newer:
 
 ```bash
-# run every test (stdlib only, offline, no network)
-python3 -m unittest discover -s tests -t .
-
-# the CLI, without installing
+# Show commands and current blockers.
 PYTHONPATH=src python3 -m llm_optimizer --help
-PYTHONPATH=src python3 -m llm_optimizer doctor --offline
-PYTHONPATH=src python3 -m llm_optimizer catalog list --track preferred
+PYTHONPATH=src python3 -m llm_optimizer doctor
 
-# regenerate a stage's evidence from a real run
-python3 scripts/stage_evidence.py S03 tests.unit.test_s03_cas_registry
+# Preview which capabilities match a goal and which workers could serve them.
+PYTHONPATH=src python3 -m llm_optimizer plan --goal improve_coding
+PYTHONPATH=src python3 -m llm_optimizer integrate --goal improve_coding
+
+# Preview a run without starting a worker.
+PYTHONPATH=src python3 -m llm_optimizer run --goal improve_coding --dry-run
+
+# Run the offline, stdlib fake worker to check process supervision.
+PYTHONPATH=src python3 -m llm_optimizer run --goal improve_coding --execute --fake-worker
 ```
 
-## Where things stand
+For the guided terminal menu, run:
 
-| Stage | What exists | Tests |
-|-------|-------------|-------|
-| S00 | Requirements, ADRs, schemas, policy, 42-repo catalog, CLI skeleton | 28 |
-| S01 | Preservation service: mirror, bundle, snapshot, working copy, restore | 25 |
-| S02 | Offline build boundary: hashed locks, wheelhouse, licence gate | 42 |
-| S03 | Immutable CAS, SQLite registry, audit chain, crash recovery | 66 |
-| S04 | Capability registry and intent router | 51 |
-| S05 | Computation DAG, semantic keys, singleflight cache | 50 |
-| S06 | Resource scheduler, KV isolation, worker teardown | 39 |
-| S07 | Independent evaluator and fail-closed safety gates | 51 |
-| S08–S14 | **Not started.** Blocked on GPU hardware, licence decisions and real wheels. | — |
-
-Per-stage detail is in `docs/stages/SXX/{analysis,implementation}.md`; the commands and exit codes behind
-every claim are in `evidence/SXX/`. **No stage has a passing gate**: `evidence/SXX/gate.json` is written
-only by an independent reviewer, and none exists yet.
-
-## Two things to read before anything else
-
-- **`AGENTS.md`** — the non-negotiable rules. Core is stdlib-only, offline by default, evidence is never
-  fabricated, archive-only research repositories are preserved as source and never executed, and no agent
-  approves its own gate.
-- **`docs/OWNER_DECISIONS.md`** — 28 open decisions with the conservative default in force for each.
-  Two of them (the licence reviewer, D-05, and the safety noninferiority margin, D-07) each independently
-  prevent any model from being promoted. That is intended, and it means further implementation alone will
-  not produce a promoted model.
-
-## Layout
-
-```
-src/llm_optimizer/     core: stdlib only, no torch/transformers/numpy/pydantic (ADR-001, ADR-008)
-  domain/              value objects and invariants; persistent identity is canonical JSON + SHA-256
-  ports/               Protocols the adapters implement
-  application/         use cases (register, promote, restore, route)
-  infrastructure/      adapters: persistence, compute, memory, preservation, build, security
-  evaluation/          scorers, statistics, holdout custody, gates
-tests/                 unit, contract, concurrency, recovery, offline, performance
-manifests/, archive/, vendor/   preserved sources (gitignored; never imported, never executed)
-configs/, schemas/, migrations/, docs/, evidence/, scripts/
+```bash
+PYTHONPATH=src python3 -m llm_optimizer.cli.options --root . --interactive
 ```
 
-The implementation contract is the unmodified specification; see `DESIGN.md`.
+If the project has been installed in a virtual environment, use its `llmopt` and `llmopt-options` commands instead. See [the operator guide](docs/operator/cli.md) for all options and exit codes.
+
+## What runs today
+
+`plan` and `integrate` are read-only. `run` defaults to a dry run. The `--fake-worker` option starts a stdlib test process; it produces no model artifact. A real `llmopt run --execute` currently reports why execution is blocked. It does not dispatch a vendor worker.
+
+The SDK also has `LocalOptimizer.register` for importing a local model and `LocalOptimizer.run_candidate` for dispatching an independently enabled, pinned TRL/PEFT training capability. The latter verifies local training data, resolves an isolated interpreter, admits resources, and registers a candidate with lineage. There is no CLI command that turns entered model details into an automatic vendor run yet. See the [vendor dispatch handoff](docs/operator/vendor-dispatch.md).
+
+At this checkout, the catalog has 42 repositories and 18 capability contracts, with **zero executable repositories and zero enabled capabilities**. Heretic and the other archive-only repositories are preserved as source and never run. No real vendor-backed model training, merge, evaluation, or promotion is claimed. License decisions, capability verification, approved offline dependencies, hardware, and evaluation approvals still block a real run. `doctor` reports the current blockers.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+Tests use the Python standard library and run offline. Synthetic subprocess fixtures test the integration path; passing tests do not establish that a real vendor model run succeeded.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/llm_optimizer/` | Stdlib-only domain, application services, CLI, and adapters |
+| `worker-packages/` | Isolated subprocess entry points for supported vendor backends |
+| `configs/capabilities/` | Capability contracts and execution status |
+| `manifests/repositories/`, `vendor/`, `archive/` | Repository catalog and preserved source |
+| `manifests/runtime/` | Declared worker environments |
+| `docs/stages/`, `evidence/` | Stage reports and observed evidence |
+
+The [owner decisions](docs/OWNER_DECISIONS.md) and [provider review list](docs/operator/provider-review.md) identify approvals still needed for real execution.

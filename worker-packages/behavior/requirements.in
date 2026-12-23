@@ -1,0 +1,11 @@
+# Source requirements for the behaviour worker (control-vector extraction, stage S15).
+#
+# NOT a lock: no hashes, no pinned versions, so S02's parser refuses it for installation by design.
+# A real lock comes only from an approved index run (owner decision D-21).
+#
+# Install target: a behaviour-research profile. Never installed into core.
+torch
+transformers
+repeng
+numpy
+gguf

@@ -103,7 +103,9 @@ class S00_T02_Traceability(unittest.TestCase):
         for r in tr["requirements"]:
             self.assertTrue(r["test_ids"], r["id"])
             for t in r["test_ids"]:
-                self.assertRegex(t, r"^S(0[0-9]|1[0-4])-T\d{2}$")
+                # S15 is a project extension beyond the specification's S00-S14 stage list;
+                # see docs/stages/S15/analysis.md for the recorded deviation.
+                self.assertRegex(t, r"^S(0[0-9]|1[0-5])-T\d{2}$")
 
     def test_every_s00_test_id_is_implemented_and_mapped(self):
         tr = load_json("configs/requirements/traceability.json")

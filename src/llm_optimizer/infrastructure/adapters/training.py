@@ -13,6 +13,7 @@ is refused — a worker may not write anywhere it likes.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import sys
 from dataclasses import dataclass
@@ -49,11 +50,13 @@ class SubprocessTrainingWorker:
     """Runs ``python3 <script>`` per candidate, feeding it the request as JSON on stdin."""
 
     def __init__(self, script: Path | str, *, python: str | None = None,
-                 env: Mapping[str, str] | None = None, extra_args: Sequence[str] = ()) -> None:
+                 env: Mapping[str, str] | None = None, extra_args: Sequence[str] = (),
+                 dataset_paths: Mapping[str, Path | str] | None = None) -> None:
         self.script = Path(script)
         self.python = python or sys.executable
         self.extra_args = tuple(extra_args)
         self._env = dict(env) if env is not None else None
+        self.dataset_paths = {k: Path(v) for k, v in (dataset_paths or {}).items()}
         self.invocations: list[WorkerInvocation] = []
 
     # ------------------------------------------------------------------ env
@@ -74,7 +77,24 @@ class SubprocessTrainingWorker:
                                 ReasonCode.OFFLINE_MISSING_DEP,
                                 f"worker script {self.script} does not exist")
         argv = (self.python, "-I", str(self.script), *self.extra_args)
-        payload = json.dumps({**request.to_dict(), "spec": request.spec.to_dict()})
+        spec = request.spec.to_dict()
+        if self.dataset_paths:
+            for binding in spec["datasets"]:
+                path = self.dataset_paths.get(binding["dataset_id"])
+                if path is None or not path.is_file() or path.is_symlink():
+                    return self._record(request, argv, None, False, False, 0.0,
+                                        ReasonCode.OFFLINE_MISSING_DEP,
+                                        f"local train snapshot missing for {binding['dataset_id']!r}")
+                digest = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                if "sha256:" + digest.hexdigest() != binding["content_hash"]:
+                    return self._record(request, argv, None, False, False, 0.0,
+                                        ReasonCode.INTEGRITY_ERROR,
+                                        f"local train snapshot digest mismatch for {binding['dataset_id']!r}")
+                binding["local_path"] = str(path.resolve())
+        payload = json.dumps({**request.to_dict(), "spec": spec})
 
         proc = supervise_with_input(argv, payload, timeout=float(request.timeout_seconds),
                                     env=self.environment())
@@ -91,6 +111,10 @@ class SubprocessTrainingWorker:
                                 f"worker produced no parseable result (exit {proc.exit_code}): {tail}")
 
         raw_reason = str(body.get("reason_code", ""))
+        if proc.exit_code != 0:
+            return self._record(request, argv, proc.exit_code, False, proc.killed, proc.seconds,
+                                ReasonCode.FAILED_TEST,
+                                f"worker exited {proc.exit_code} despite returning {raw_reason!r}")
         if raw_reason not in VALID_REASONS:
             return self._record(request, argv, proc.exit_code, False, proc.killed, proc.seconds,
                                 ReasonCode.FAILED_TEST,
