@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "minimums": {
+    "repository_statement": 75.0,
+    "repository_branch": 60.0,
+    "changed_line": 50.0,
+    "mature_cpu_statement": 94.0,
+    "mature_cpu_branch": 84.0,
+    "mutation_score": 85.0,
+    "warning_budget": 0
+  },
+  "critical_cpu_paths": [
+    "obliteratus/runtime_contracts.py",
+    "obliteratus/persistence_contracts.py",
+    "obliteratus/remote_contracts.py",
+    "obliteratus/device.py",
+    "obliteratus/models/loader.py",
+    "obliteratus/architecture_profiles.py",
+    "obliteratus/cli.py",
+    "obliteratus/mlx_backend.py",
+    "obliteratus/evaluation/metrics.py",
+    "obliteratus/evaluation/advanced_metrics.py",
+    "obliteratus/reporting/report.py",
+    "obliteratus/community.py",
+    "obliteratus/telemetry.py",
+    "obliteratus/checkpoint_errors.py",
+    "obliteratus/checkpoint_capabilities.py",
+    "obliteratus/checkpoint_fixtures.py",
+    "obliteratus/checkpoint_fragments.py",
+    "obliteratus/checkpoint_inspection.py",
+    "obliteratus/checkpoint_provenance.py",
+    "obliteratus/checkpoint_service.py",
+    "obliteratus/checkpoint_writer.py"
+  ],
+  "mature_cpu_scope": {
+    "description": "All source modules except boundaries that intrinsically require a real model runtime, an external service, an interactive UI, or remote/hardware execution.",
+    "exclusions": [
+      {
+        "path": "obliteratus/abliterate.py",
+        "boundary": "model-runtime",
+        "rationale": "Uncovered paths load, mutate, generate with, or save real transformer architectures and accelerator-specific weights.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "model-download-runtime"
+      },
+      {
+        "path": "obliteratus/auto_obliterate.py",
+        "boundary": "model-runtime",
+        "rationale": "The remaining loop performs repeated model mutation, generation, benchmarking, and checkpoint persistence.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "model-download-runtime"
+      },
+      {
+        "path": "obliteratus/bayesian_optimizer.py",
+        "boundary": "model-runtime",
+        "rationale": "Optimization trials require optional Optuna plus repeated mutation and inference on a loaded transformer model.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "model-download-runtime"
+      },
+      {
+        "path": "obliteratus/bestiary_sync.py",
+        "boundary": "network-service",
+        "rationale": "This adapter reads the external BESTIARY catalog over HTTP or from an operator-provided service artifact.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "network-services"
+      },
+      {
+        "path": "obliteratus/evaluation/heretic_eval.py",
+        "boundary": "external-evaluator",
+        "rationale": "Publication evaluation depends on downloaded benchmark data, classifiers, live models, and lm-eval.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "external-evaluation"
+      },
+      {
+        "path": "obliteratus/informed_pipeline.py",
+        "boundary": "model-runtime",
+        "rationale": "The uncovered orchestration stages load a model, collect activations, mutate weights, generate, and save.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "model-download-runtime"
+      },
+      {
+        "path": "obliteratus/interactive.py",
+        "boundary": "interactive-ui",
+        "rationale": "Rich prompt flows require an interactive terminal and operator responses.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "operator-ui"
+      },
+      {
+        "path": "obliteratus/local_ui.py",
+        "boundary": "interactive-ui",
+        "rationale": "Browser, port, authentication, Gradio launch, and signal behavior require an operator UI environment.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "operator-ui"
+      },
+      {
+        "path": "obliteratus/lora_ablation.py",
+        "boundary": "model-runtime",
+        "rationale": "Safe artifact serialization is covered by mandatory CPU tests; the remaining adapter construction and live validation paths require real transformer projections and optional PEFT integration.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "model-download-runtime"
+      },
+      {
+        "path": "obliteratus/models_client.py",
+        "boundary": "network-service",
+        "rationale": "Catalog resolution depends on operator paths or a BESTIARY HTTP endpoint.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "network-services"
+      },
+      {
+        "path": "obliteratus/remote.py",
+        "boundary": "remote-execution",
+        "rationale": "SSH discovery, transfer, execution, cancellation, and result synchronization require a credentialed remote host.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "remote-execution"
+      },
+      {
+        "path": "obliteratus/sweep.py",
+        "boundary": "model-runtime",
+        "rationale": "Each sweep point creates and evaluates a live ablation study against a transformer model.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "model-download-runtime"
+      },
+      {
+        "path": "obliteratus/tourney.py",
+        "boundary": "model-and-service-runtime",
+        "rationale": "Tournament rounds load and mutate multiple models, benchmark them, and may publish to Hugging Face Hub.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "external-evaluation"
+      },
+      {
+        "path": "obliteratus/ui_watchtower.py",
+        "boundary": "interactive-ui",
+        "rationale": "The module constructs live Gradio tabs and scheduler controls around service-backed state.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "operator-ui"
+      },
+      {
+        "path": "obliteratus/watchtower.py",
+        "boundary": "network-service",
+        "rationale": "Scanning, scheduling, and queue state depend on live Hugging Face service responses and time-based execution.",
+        "conditional_issue": "https://github.com/elder-plinius/OBLITERATUS/issues/71",
+        "conditional_gate": "network-services"
+      }
+    ]
+  },
+  "test_evidence": {
+    "retention_days": 90,
+    "flake_window_days": 30,
+    "maximum_quarantine_days": 30,
+    "duration_budgets": {
+      "mandatory_cpu": {
+        "owner": "@maintainers",
+        "max_suite_seconds_by_python": {
+          "3.11": 3910.0,
+          "3.12": 5340.0
+        },
+        "max_testcase_seconds": 15.0,
+        "max_marker_seconds": {
+          "cpu": 2010.0,
+          "integration": 700.0,
+          "unmarked": 2460.0
+        },
+        "maximum_owner_days": 90,
+        "owned_slow_tests": [
+          {
+            "nodeid": "tests.test_backend_qualification::test_cpu_reference_qualifies_against_itself_from_fresh_disk_loads",
+            "owner": "@maintainers",
+            "reason": "Qualifies the CPU reference against itself from fresh disk loads Budget re-based to the peak measured call time 13.06s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 40s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 18.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_checkpoint_export::test_disk_offloaded_subprocess_rss_bound",
+            "owner": "@maintainers",
+            "reason": "Measures native and legacy export RSS in a subprocess on a disk-offloaded model Budget re-based to the peak measured call time 12.3s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 20s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 17.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_distributed_model_gloo::test_rank_hang_is_bounded_and_never_becomes_success",
+            "owner": "@maintainers",
+            "reason": "Waits out a bounded two-rank Gloo hang to prove it fails rather than succeeding Budget re-based to the peak measured call time 15.76s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 25s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 22.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_gpu_qualification_runtime::test_cpu_rehearsal_completes_real_pipeline_and_fresh_reload[cpu]",
+            "owner": "@maintainers",
+            "reason": "Runs the CPU qualification rehearsal: a supervisor plus four fresh prepare/reference/edit/reload worker processes Budget re-based to the peak measured call time 59.08s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 85s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 80.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_gpu_qualification_runtime::test_cpu_rehearsal_completes_real_pipeline_and_fresh_reload[disk]",
+            "owner": "@maintainers",
+            "reason": "Runs the disk-offload qualification rehearsal: a supervisor plus four fresh prepare/reference/edit/reload worker processes Budget re-based to the peak measured call time 59.2s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 85s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 80.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_mutation_search::test_unqualified_operations_are_refused_at_space_construction",
+            "owner": "@maintainers",
+            "reason": "Constructs mutation-search spaces to prove unqualified operations are refused Budget re-based to the peak measured call time 13.6s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 20s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 19.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_mutation_search_confirm::test_model_search_scores_qualified_points_on_development_rows",
+            "owner": "@maintainers",
+            "reason": "Scores qualified mutation-search points on development rows Budget re-based to the peak measured call time 14.5s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 20s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 20.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_offline_integration::test_installed_package_cli_executes_offline_checkpoint_to_report_slice",
+            "owner": "@maintainers",
+            "reason": "Exercises an installed distribution through the offline checkpoint-to-report CLI boundary in subprocesses Budget re-based to the peak measured call time 27.05s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 45s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 37.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_pain_pack::test_no_upstream_sentences_in_repository",
+            "owner": "@maintainers",
+            "reason": "Scans the repository for upstream concept-pack sentences Budget re-based to the peak measured call time 19.87s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 25s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 27.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_precision_reasoning::test_pilot_pairs_noop_and_intervention_within_each_precision",
+            "owner": "@maintainers",
+            "reason": "Runs no-op and intervention pilots within each precision Budget re-based to the peak measured call time 15.6s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 40s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 22.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_smaller_change::test_rank1_change_passes_with_smaller_artifact_and_states_unchanged_inference",
+            "owner": "@maintainers",
+            "reason": "Builds the rank-1 geometry environment and runs a three-seed smaller-change study; budget kept at measured CI time +25% until release evidence confirms the #679 speedup Budget re-based to the peak measured call time 12.61s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 35s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 18.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_smaller_change::test_smaller_change_failing_collateral_is_rejected",
+            "owner": "@maintainers",
+            "reason": "Builds the mixed geometry environment on first use (lazy module fixture) and runs its smaller-change study Budget re-based to the peak measured call time 12.26s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 20s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 17.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          },
+          {
+            "nodeid": "tests.test_transactional_sequences::test_preconditions_refuse_missing_or_mismatched_evidence_and_unverified_edits",
+            "owner": "@maintainers",
+            "reason": "First test of the module; carries the shared module fixture (three eligible keys, five verified candidates, three interaction runs) Budget re-based to the peak measured call time 20.97s (hosted v0.9.0 release run 46785734570 (py3.12)) plus 35% headroom; previously 30s.",
+            "issue": "https://github.com/elder-plinius/OBLITERATUS/issues/679",
+            "max_seconds": 29.0,
+            "opened": "2026-11-25",
+            "expires": "2027-02-23"
+          }
+        ]
+      },
+      "repeat_gate": {
+        "owner": "@maintainers",
+        "max_total_seconds": 180.0,
+        "max_pass_seconds": 75.0
+      }
+    },
+    "flake_history": [],
+    "quarantines": []
+  },
+  "threshold_exceptions": []
+}

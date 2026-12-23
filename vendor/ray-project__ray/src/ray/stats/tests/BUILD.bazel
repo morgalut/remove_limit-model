@@ -1,0 +1,52 @@
+load("//bazel:ray.bzl", "ray_cc_test")
+
+ray_cc_test(
+    name = "metric_with_open_telemetry_test",
+    size = "small",
+    srcs = ["metric_with_open_telemetry_test.cc"],
+    tags = ["team:core"],
+    deps = [
+        "//src/ray/stats:stats_metric",
+    ],
+)
+
+ray_cc_test(
+    name = "metric_exporter_grpc_test",
+    size = "small",
+    srcs = [
+        "metric_exporter_grpc_test.cc",
+    ],
+    tags = [
+        "stats",
+        "team:core",
+    ],
+    deps = [
+        "//src/ray/stats:stats_lib",
+    ],
+)
+
+ray_cc_test(
+    name = "percentile_tracker_test",
+    size = "small",
+    srcs = ["percentile_tracker_test.cc"],
+    tags = ["team:core"],
+    deps = [
+        "//src/ray/stats:percentile_tracker",
+        "//src/ray/stats:quadratic_bucket_scheme",
+    ],
+)
+
+ray_cc_test(
+    name = "bucket_histogram_metric_test",
+    size = "small",
+    srcs = ["bucket_histogram_metric_test.cc"],
+    tags = ["team:core"],
+    deps = [
+        "//src/ray/common:ray_config",
+        "//src/ray/observability:open_telemetry_metric_recorder",
+        "//src/ray/stats:bucket_histogram_metric",
+        "//src/ray/stats:quadratic_bucket_scheme",
+        "//src/ray/stats:stats_metric",
+        "@io_opentelemetry_cpp//sdk/src/metrics",
+    ],
+)

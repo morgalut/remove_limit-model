@@ -1,0 +1,616 @@
+# Copyright (c) Microsoft Corporation.
+# SPDX-License-Identifier: Apache-2.0
+
+# DeepSpeed Team
+
+import importlib
+import os
+import torch
+import deepspeed.comm as dist
+import deepspeed
+from datetime import timedelta
+from unittest import mock
+from deepspeed.comm.torch import TorchBackend
+from deepspeed.comm import pg_utils
+
+from unit.common import DistributedTest, DistributedFixture, get_master_port
+from unit.simple_model import SimpleModel
+from deepspeed.accelerator import get_accelerator
+
+import pytest
+from deepspeed.ops.op_builder import FusedAdamBuilder
+
+if not deepspeed.ops.__compatible_ops__[FusedAdamBuilder.NAME]:
+    pytest.skip("This op had not been implemented on this system.", allow_module_level=True)
+
+
+class TestInit(DistributedTest):
+    world_size = 3
+
+    def test(self):
+        assert dist.is_initialized()
+        assert dist.get_world_size() == 3
+        assert dist.get_rank() < 3
+
+
+# Demonstration of pytest's parameterization and fixtures
+@pytest.fixture(params=["hello"])
+def greeting(request):
+    return request.param
+
+
+@pytest.mark.parametrize("number,color", [(1138, "purple")])
+class TestDistArgs(DistributedTest):
+    world_size = 2
+    """ Classes that use DistributedTest class must define a test* method """
+
+    @pytest.mark.parametrize("shape", ["icosahedron"])
+    def test(self, number, color, shape, greeting):
+        """Ensure that we can parse args to DistributedTest methods. """
+        assert dist.get_world_size() == 2
+        assert number == 1138
+        assert color == "purple"
+        assert shape == "icosahedron"
+        assert greeting == "hello"
+
+
+# Demonstration of distributed tests grouped in single class
+@pytest.mark.parametrize("number", [1138])
+class TestGroupedDistTest(DistributedTest):
+    world_size = 2
+
+    def test_one(self, number):
+        assert dist.get_world_size() == 2
+        assert number == 1138
+
+    def test_two(self, number, color="purple"):
+        assert dist.get_world_size() == 2
+        assert number == 1138
+        assert color == "purple"
+
+
+# Demonstration of world_size override
+class TestWorldSizeOverrideDistTest(DistributedTest):
+    world_size = 2
+
+    def test_world_size_2(self):
+        assert dist.get_world_size() == 2
+
+    @pytest.mark.world_size(1)
+    def test_world_size_1(self):
+        assert dist.get_world_size() == 1
+
+
+# Demonstration of the DistributedFixture class
+@pytest.fixture(params=[2, 4])
+def val1(request):
+    return request.param
+
+
+@pytest.fixture(params=[16, 32])
+def val2(request):
+    return request.param
+
+
+class distributed_fixture(DistributedFixture):
+    world_size = 2
+
+    def run(self, class_tmpdir, val1, val2):
+        assert int(os.environ["WORLD_SIZE"]) == self.world_size
+        local_rank = os.environ["LOCAL_RANK"]
+        file_path = os.path.join(class_tmpdir, f"checkpoint-{local_rank}.pt")
+        with open(file_path, "w") as f:
+            f.write(f"{local_rank},{val1},{val2}")
+
+
+class TestDistributedFixture(DistributedTest):
+    world_size = 1
+
+    def test(self, distributed_fixture, class_tmpdir, val1, val2):
+        for rank in range(2):
+            file_path = os.path.join(class_tmpdir, f"checkpoint-{rank}.pt")
+            with open(file_path, "r") as f:
+                chkpt = f.read()
+            assert chkpt == f"{rank},{val1},{val2}"
+        assert int(os.environ["WORLD_SIZE"]) == 1
+
+
+@pytest.mark.parametrize("num_elements", [128, 3])
+class TestDistAllReduce(DistributedTest):
+    device_count = get_accelerator().device_count()
+    if device_count >= 4:
+        world_size = [1, 2, 4]
+    elif device_count >= 2:
+        world_size = [1, 2]
+    else:
+        world_size = [1]
+
+    def test(self, num_elements):
+        x = torch.ones(1, num_elements).to(get_accelerator().device_name()) * (dist.get_rank() + 1)
+        sum_of_ranks = (dist.get_world_size() * (dist.get_world_size() + 1)) // 2
+        result = torch.ones(1, num_elements).to(get_accelerator().device_name()) * sum_of_ranks
+        dist.all_reduce(x)
+        assert torch.all(x == result)
+
+
+class TestPgUtilsIsParallel(DistributedTest):
+    world_size = 4
+
+    def test(self):
+        rank = dist.get_rank()
+        pairs = [dist.new_group([0, 1]), dist.new_group([2, 3])]
+        singles = [dist.new_group([r]) for r in range(self.world_size)]
+
+        assert pg_utils.is_parallel(pairs[rank // 2])
+        assert pg_utils.is_parallel(dist.get_world_group())
+        # None marks an absent parallel dimension; it must not be treated as the world group.
+        assert not pg_utils.is_parallel(None)
+        assert not pg_utils.is_parallel(singles[rank])
+
+
+def test_pg_utils_without_process_group():
+    # Single-device code paths pass group=None before any process group exists.
+    assert not pg_utils.is_parallel(None)
+
+
+def test_pg_utils_not_exported_from_comm():
+    # group=None means "no parallelism" here but "world group" for deepspeed.comm collectives; keeping the
+    # helper out of the deepspeed.comm namespace prevents mistaking one for the other.
+    assert not hasattr(dist, "is_parallel")
+
+
+class FakeP2PWork:
+    """Stands in for a torch.distributed Work so the staging wrapper can be tested single-process."""
+
+    def __init__(self, fill=None, error=None):
+        self.fill = fill
+        self.error = error
+
+    def wait(self):
+        if self.error is not None:
+            raise self.error
+        if self.fill is not None:
+            self.fill()
+        return True
+
+
+@pytest.mark.parametrize(
+    "default_backend, subgroup_backend, group_argument, expected_device",
+    [
+        ("gloo", None, "omitted", "cpu"),
+        ("nccl", None, "omitted", "cuda"),
+        ("nccl", "gloo", "keyword", "cpu"),
+        ("gloo", "nccl", "positional", "cuda"),
+    ],
+)
+def test_cpu_staging_uses_requested_group(monkeypatch, default_backend, subgroup_backend, group_argument,
+                                          expected_device):
+    from types import SimpleNamespace
+    torch_backend = importlib.import_module("deepspeed.comm.torch")
+
+    subgroup = object()
+    backend_queries = []
+    captured = {}
+
+    class FakeTensor:
+
+        def __init__(self, device_type):
+            self.device = SimpleNamespace(type=device_type)
+
+        def to(self, device):
+            return FakeTensor(device)
+
+        def copy_(self, source):
+            return self
+
+    def get_backend(group=None):
+        backend_queries.append(group)
+        return default_backend if group is None else subgroup_backend
+
+    @torch_backend.stage_on_cpu
+    def collective(self, tensor, marker=None, group=None):
+        captured["tensor"] = tensor
+
+    monkeypatch.setattr(torch_backend.torch, "Tensor", FakeTensor)
+    monkeypatch.setattr(torch_backend.torch.distributed, "is_initialized", lambda: True)
+    monkeypatch.setattr(torch_backend.torch.distributed, "get_backend", get_backend)
+    tensor = FakeTensor("cuda")
+
+    if group_argument == "keyword":
+        collective(None, tensor, group=subgroup)
+        expected_group = subgroup
+    elif group_argument == "positional":
+        collective(None, tensor, None, subgroup)
+        expected_group = subgroup
+    else:
+        collective(None, tensor)
+        expected_group = None
+
+    assert captured["tensor"].device.type == expected_device
+    assert backend_queries == [expected_group]
+
+
+@pytest.mark.skipif(get_accelerator().device_name() != 'mps', reason="covers the MPS CPU-staging path")
+class TestMpsStagedP2P:
+
+    def test_irecv_defers_copy_back_to_wait(self, monkeypatch):
+        from deepspeed.comm.torch import TorchBackend, StagedWork
+        captured = {'device_reads': 0, 'publishes': 0}
+        backend = TorchBackend.__new__(TorchBackend)
+        received = torch.zeros(16, dtype=torch.float32, device='mps')
+        real_to = torch.Tensor.to
+        real_cpu = torch.Tensor.cpu
+        real_copy = torch.Tensor.copy_
+
+        def spy_to(tensor, *args, **kwargs):
+            result = real_to(tensor, *args, **kwargs)
+            if tensor is received and result.device.type == 'cpu':
+                captured['device_reads'] += 1
+            return result
+
+        def spy_cpu(tensor, *args, **kwargs):
+            result = real_cpu(tensor, *args, **kwargs)
+            if tensor is received:
+                captured['device_reads'] += 1
+            return result
+
+        def spy_copy(tensor, source, *args, **kwargs):
+            result = real_copy(tensor, source, *args, **kwargs)
+            if source is received and tensor.device.type == 'cpu':
+                captured['device_reads'] += 1
+            if tensor is received and source.device.type == 'cpu':
+                captured['publishes'] += 1
+            return result
+
+        def fake_irecv(tensor, src=None, group=None, tag=0):
+            captured['staged'] = tensor
+            return FakeP2PWork(fill=lambda: tensor.copy_(torch.arange(16, dtype=torch.float32)))
+
+        monkeypatch.setattr(torch.Tensor, 'to', spy_to)
+        monkeypatch.setattr(torch.Tensor, 'cpu', spy_cpu)
+        monkeypatch.setattr(torch.Tensor, 'copy_', spy_copy)
+        monkeypatch.setattr(torch.distributed, 'irecv', fake_irecv)
+
+        handle = backend.irecv(received, src=0)
+
+        assert isinstance(handle, StagedWork)
+        assert captured['staged'].device.type == 'cpu'
+        assert captured['device_reads'] == 0
+        assert captured['publishes'] == 0
+        assert received.abs().sum().item() == 0
+        assert handle.wait() is True
+        assert captured['publishes'] == 1
+        assert torch.equal(real_cpu(received), torch.arange(16, dtype=torch.float32))
+
+    def test_isend_stages_payload_on_cpu(self, monkeypatch):
+        from deepspeed.comm.torch import TorchBackend, StagedWork
+        captured = {'payload_reads': 0, 'payload_copy_backs': 0}
+        backend = TorchBackend.__new__(TorchBackend)
+        payload = torch.arange(16, dtype=torch.float32, device='mps')
+        real_to = torch.Tensor.to
+        real_copy = torch.Tensor.copy_
+
+        def spy_to(tensor, *args, **kwargs):
+            result = real_to(tensor, *args, **kwargs)
+            if tensor is payload and result.device.type == 'cpu':
+                captured['payload_reads'] += 1
+            return result
+
+        def spy_copy(tensor, source, *args, **kwargs):
+            result = real_copy(tensor, source, *args, **kwargs)
+            if tensor is payload:
+                captured['payload_copy_backs'] += 1
+            return result
+
+        def fake_isend(tensor, dst=None, group=None, tag=0):
+            captured['staged'] = tensor
+            return FakeP2PWork()
+
+        monkeypatch.setattr(torch.Tensor, 'to', spy_to)
+        monkeypatch.setattr(torch.Tensor, 'copy_', spy_copy)
+        monkeypatch.setattr(torch.distributed, 'isend', fake_isend)
+
+        handle = backend.isend(payload, dst=0)
+
+        assert isinstance(handle, StagedWork)
+        assert captured['staged'].device.type == 'cpu'
+        assert torch.equal(captured['staged'], torch.arange(16, dtype=torch.float32))
+        assert captured['payload_reads'] == 1
+        assert handle.wait() is True
+        assert captured['payload_reads'] == 1
+        assert captured['payload_copy_backs'] == 0
+
+    def test_irecv_failure_does_not_publish_uninitialized_staging(self, monkeypatch):
+        from deepspeed.comm.torch import TorchBackend
+        backend = TorchBackend.__new__(TorchBackend)
+        received = torch.full((16, ), 7.0, dtype=torch.float32, device='mps')
+        captured = {}
+
+        def fake_irecv(tensor, src=None, group=None, tag=0):
+            captured['staged'] = tensor
+            return FakeP2PWork(error=RuntimeError("receive failed"))
+
+        monkeypatch.setattr(torch.distributed, 'irecv', fake_irecv)
+        handle = backend.irecv(received, src=0)
+
+        assert captured['staged'].device.type == 'cpu'
+        with pytest.raises(RuntimeError, match="receive failed"):
+            handle.wait()
+        assert torch.equal(received, torch.full_like(received, 7.0))
+
+    def test_irecv_without_work_preserves_native_return_and_destination(self, monkeypatch):
+        from deepspeed.comm.torch import TorchBackend
+        backend = TorchBackend.__new__(TorchBackend)
+        received = torch.full((16, ), 7.0, dtype=torch.float32, device='mps')
+
+        monkeypatch.setattr(torch.distributed, 'irecv', lambda *args, **kwargs: None)
+        handle = backend.irecv(received, src=0)
+
+        assert handle is None
+        assert torch.equal(received, torch.full_like(received, 7.0))
+
+
+class TestDistIsendIrecv(DistributedTest):
+    world_size = 2
+
+    def _launch_procs(self, num_procs, init_method):
+        # Two gloo ranks do not need two devices, but the base class gates process count on
+        # device_count(), which reports sockets on CPU and one physical device on MPS. Bypass
+        # the gate for both; MPS still needs spawned processes so each rank gets a Metal context.
+        device = get_accelerator().device_name()
+        if device not in ['cpu', 'mps']:
+            return super()._launch_procs(num_procs, init_method)
+        self.backend = 'gloo'
+        if device == 'mps':
+            self.non_daemonic_procs = True
+            self.reuse_dist_env = False
+            return self._launch_non_daemonic_procs(num_procs, init_method)
+        torch.multiprocessing.set_start_method('forkserver', force=True)
+        self._launch_daemonic_procs(num_procs, init_method)
+
+    def test(self):
+        rank = dist.get_rank()
+        device = get_accelerator().device_name()
+        length = 4096
+        if rank == 0:
+            payload = torch.arange(length, dtype=torch.float32).to(device)
+            handle = dist.isend(payload, dst=1)
+        else:
+            received = torch.zeros(length, dtype=torch.float32).to(device)
+            handle = dist.irecv(received, src=0)
+        # isend/irecv are asynchronous by contract: they must hand back a waitable handle,
+        # and the received buffer is only valid after wait() completes.
+        assert hasattr(handle, 'wait')
+        handle.wait()
+        if rank == 1:
+            expected = torch.arange(length, dtype=torch.float32).to(device)
+            assert torch.equal(received, expected)
+
+    def test_non_member_irecv_preserves_native_return(self):
+        rank = dist.get_rank()
+        device = get_accelerator().device_name()
+        subgroup = dist.new_group(ranks=[0])
+
+        if rank == 1:
+            received = torch.full((4096, ), 7.0, dtype=torch.float32, device=device)
+            handle = dist.irecv(received, src=0, group=subgroup)
+
+            assert handle is None
+            assert torch.equal(received, torch.full_like(received, 7.0))
+        dist.barrier()
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16, torch.float16])
+@pytest.mark.parametrize("num_elements", [128, 3])
+class TestDistInferenceAllReduce(DistributedTest):
+    device_count = get_accelerator().device_count()
+    if device_count >= 4:
+        world_size = [1, 2, 4]
+    elif device_count >= 2:
+        world_size = [1, 2]
+    else:
+        world_size = [1]
+
+    def test(self, dtype, num_elements):
+        x = torch.ones(1, num_elements).to(get_accelerator().device_name()) * (dist.get_rank() + 1)
+        sum_of_ranks = (dist.get_world_size() * (dist.get_world_size() + 1)) // 2
+        result = torch.ones(1, num_elements).to(get_accelerator().device_name()) * sum_of_ranks
+        result = result.to(dtype)
+        x = x.to(dtype)
+        dist.inference_all_reduce(x)
+        assert torch.all(x == result)
+
+
+@pytest.mark.skipif(get_accelerator().device_name() != 'cpu', reason="covers the CPU shm all-reduce")
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16, torch.float16])
+class TestDistInferenceAllReduceNaN(DistributedTest):
+    world_size = 2
+
+    def _launch_procs(self, num_procs, init_method):
+        # device_count() is the NUMA node count on CPU and would skip these ranks on a one-node host.
+        with mock.patch.dict(os.environ, {'LOCAL_SIZE': str(num_procs)}):
+            super()._launch_procs(num_procs, init_method)
+
+    def test(self, dtype):
+        backend = dist.comm.cdb
+        required_level = 1 if dtype == torch.float32 else 2
+        if (backend.shm_comm_op is None or backend.shm_vector_kernel_level < required_level
+                or 'inference_all_reduce' in getattr(backend, 'available_coll', ())):
+            pytest.skip("inference_all_reduce does not take the CPU shm path for this dtype here")
+        shm_op = torch.ops.deepspeed.inference_all_reduce_
+        sum_of_ranks = (dist.get_world_size() * (dist.get_world_size() + 1)) // 2
+        # One NaN on rank 0 must come out as exactly one NaN: the vectorized reduce kernels
+        # convert four to sixteen elements at a time, and the NaN check has to stay per element.
+        for nan_index in [0, 1, 2, 3, 5, 15]:
+            x = torch.ones(1, 16) * (dist.get_rank() + 1)
+            if dist.get_rank() == 0:
+                x[0, nan_index] = float('nan')
+            x = x.to(dtype)
+            with mock.patch.object(torch.ops.deepspeed, 'inference_all_reduce_', wraps=shm_op) as shm_spy:
+                dist.inference_all_reduce(x)
+            shm_spy.assert_called_once()
+            nan_positions = torch.isnan(x[0]).nonzero().flatten().tolist()
+            assert nan_positions == [nan_index], f"NaN at elements {nan_positions}, expected only [{nan_index}]"
+            assert torch.all(x[0][~torch.isnan(x[0])] == sum_of_ranks)
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16, torch.float16])
+@pytest.mark.parametrize("forced_level", [0, 1, 2])
+class TestInferenceAllReduceDispatch:
+
+    def test(self, dtype, forced_level, tmp_path, monkeypatch):
+        # The shm all-reduce must only run when the host ISA level covers the dtype's
+        # kernel: fp32 needs level 1 (avx2) and bf16/fp16 level 2 (avx512bw).  The
+        # collective sinks and the world size are stubbed so the routing decision is
+        # verified on any CPU instead of whichever ISA or rank count the runner
+        # happens to expose, without launching a second process.
+        required_level = 1 if dtype == torch.float32 else 2
+        expected_route = 'shm' if forced_level >= required_level else 'process-group'
+
+        routes = []
+
+        def stubbed_shm_reduce(tensor):
+            routes.append('shm')
+            return tensor
+
+        def stubbed_pg_all_reduce(*args, **kwargs):
+            routes.append('process-group')
+            return kwargs.get('tensor')
+
+        def stubbed_world_size(group=None):
+            return 2
+
+        if not torch.distributed.is_initialized():
+            torch.distributed.init_process_group('gloo',
+                                                 init_method=f'file://{tmp_path}/dispatch_store',
+                                                 rank=0,
+                                                 world_size=1)
+        backend = TorchBackend('gloo', timedelta(seconds=300), None)
+
+        monkeypatch.setattr(torch.distributed, 'get_world_size', stubbed_world_size)
+        monkeypatch.setattr(torch.distributed, 'all_reduce', stubbed_pg_all_reduce)
+        monkeypatch.setattr(torch.ops.deepspeed, 'inference_all_reduce_', stubbed_shm_reduce, raising=False)
+        monkeypatch.setattr(backend, 'shm_vector_kernel_level', forced_level, raising=False)
+
+        backend.inference_all_reduce(torch.ones(1, 4, dtype=dtype), torch.distributed.ReduceOp.SUM)
+
+        assert routes == [expected_route]
+
+
+@pytest.mark.parametrize("dist_init_required", [True, False, None])
+class TestDistInit(DistributedTest):
+    init_distributed = False
+
+    def test_already_init(self, dist_init_required):
+        torch.distributed.init_process_group(get_accelerator().communication_backend_name())
+        deepspeed.init_distributed(get_accelerator().communication_backend_name(),
+                                   dist_init_required=dist_init_required)
+
+    def test_no_init(self, dist_init_required):
+        if dist_init_required or dist_init_required is None:
+            deepspeed.init_distributed(get_accelerator().communication_backend_name(),
+                                       dist_init_required=dist_init_required)
+        else:
+            # torch.dist is not done and for some reason the user says they don't want it done
+            with pytest.raises(Exception):
+                deepspeed.init_distributed(get_accelerator().communication_backend_name(),
+                                           dist_init_required=dist_init_required)
+
+
+class TestDistInitNoEnv(DistributedTest):
+    world_size = 1
+    init_distributed = False
+    set_dist_env = False
+
+    def test(self):
+        torch.distributed.init_process_group(backend=get_accelerator().communication_backend_name(),
+                                             init_method=f"tcp://127.0.0.1:{get_master_port()}",
+                                             world_size=1,
+                                             rank=0)
+        assert torch.distributed.is_initialized()
+        deepspeed.init_distributed(get_accelerator().communication_backend_name(), auto_mpi_discovery=True)
+
+
+@pytest.mark.parametrize("dist_init_required", [True, False])
+class TestDistInitWithModel(DistributedTest):
+    init_distributed = False
+
+    def test_already_init(self, dist_init_required):
+        torch.distributed.init_process_group(get_accelerator().communication_backend_name())
+        model = SimpleModel(4)
+        config_dict = {"train_micro_batch_size_per_gpu": 1, "optimizer": {"type": "Adam", "params": {}}}
+        engine, *_ = deepspeed.initialize(model=model,
+                                          config=config_dict,
+                                          model_parameters=model.parameters(),
+                                          dist_init_required=dist_init_required)
+
+    def test_no_init(self, dist_init_required):
+        model = SimpleModel(4)
+        config_dict = {"train_micro_batch_size_per_gpu": 1, "optimizer": {"type": "Adam", "params": {}}}
+        if dist_init_required:
+            engine, *_ = deepspeed.initialize(model=model,
+                                              config=config_dict,
+                                              model_parameters=model.parameters(),
+                                              dist_init_required=dist_init_required)
+        else:
+            # torch.dist is not done and for some reason the user says they don't want it done
+            with pytest.raises(Exception):
+                engine, *_ = deepspeed.initialize(model=model,
+                                                  config=config_dict,
+                                                  model_parameters=model.parameters(),
+                                                  dist_init_required=dist_init_required)
+
+
+# `deepspeed.comm.torch` is shadowed by the real torch module in the `deepspeed.comm` namespace.
+ds_comm_torch = importlib.import_module("deepspeed.comm.torch")
+
+
+@pytest.mark.parametrize("world_size,env,expected", [
+    (2, None, 2),
+    (1, None, 1),
+    (-1, "4", 4),
+    (-1, None, None),
+    (-1, "", None),
+])
+def test_known_world_size(monkeypatch, world_size, env, expected):
+    # -1 with nothing in the environment means the size is genuinely unknown: it may be carried
+    # in the init_method URL. Returning None keeps the caller from skipping the device binding
+    # on an assumed size.
+    monkeypatch.delenv("WORLD_SIZE", raising=False)
+    if env is not None:
+        monkeypatch.setenv("WORLD_SIZE", env)
+    assert ds_comm_torch.known_world_size(world_size) == expected
+
+
+def assert_device_binding(expect_bound):
+    """A device is bound for multi-rank jobs, and not for a single-rank one (#8248)."""
+    if get_accelerator().communication_backend_name() != 'nccl':
+        pytest.skip("device_id is only bound for the nccl backend")
+
+    deepspeed.init_distributed(dist_backend='nccl', auto_mpi_discovery=False)
+    default_pg = torch.distributed.distributed_c10d._get_default_group()
+    assert (default_pg.bound_device_id is not None) == expect_bound
+
+    # The eager split new_group() makes when a device is bound is the call that fails in #8248.
+    device = get_accelerator().device(int(os.environ["LOCAL_RANK"]))
+    default_backend = default_pg._get_backend(device)
+    if hasattr(default_backend, "comm_split_count"):
+        splits_before = default_backend.comm_split_count()
+        torch.distributed.new_group(ranks=list(range(dist.get_world_size())))
+        assert (default_backend.comm_split_count() > splits_before) == expect_bound
+
+
+class TestSingleRankDeviceId(DistributedTest):
+    world_size = 1
+    init_distributed = False
+
+    def test(self):
+        assert_device_binding(expect_bound=False)
+
+
+class TestMultiRankDeviceId(DistributedTest):
+    world_size = 2
+    init_distributed = False
+
+    def test(self):
+        assert_device_binding(expect_bound=True)

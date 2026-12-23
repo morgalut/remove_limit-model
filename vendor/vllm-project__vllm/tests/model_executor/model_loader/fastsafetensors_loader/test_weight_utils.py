@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+import glob
+import tempfile
+from datetime import timedelta
+
+import huggingface_hub.constants
+import pytest
+import torch
+from safetensors.torch import save_file
+
+from vllm.model_executor.model_loader import weight_utils
+from vllm.model_executor.model_loader.weight_utils import (
+    download_weights_from_hf,
+    fastsafetensors_weights_iterator,
+    safetensors_weights_iterator,
+)
+from vllm.platforms import current_platform
+
+
+@pytest.mark.parametrize("early_close", [False, True])
+def test_fastsafetensors_releases_distributed_group(monkeypatch, tmp_path, early_close):
+    events = []
+    loaders = []
+    loader_group = object()
+    configured_timeout = timedelta(seconds=17)
+
+    class FakeParallelLoader:
+        def __init__(self, pg, **kwargs):
+            self.pg = pg
+            loaders.append(self)
+
+        def iterate_weights(self):
+            yield "weight", torch.tensor(0)
+
+        def close(self):
+            events.append("close")
+
+    monkeypatch.setattr(
+        "fastsafetensors.parallel_loader.ParallelLoader", FakeParallelLoader
+    )
+    monkeypatch.setattr(torch.distributed, "is_initialized", lambda: True)
+    monkeypatch.setattr(torch.distributed, "get_world_size", lambda: 2)
+    monkeypatch.setattr(weight_utils, "in_single_pp_stage", lambda: False)
+    monkeypatch.setattr(current_platform, "current_device", lambda: 0)
+    monkeypatch.setattr(
+        weight_utils, "get_distributed_timeout_or_none", lambda: configured_timeout
+    )
+
+    def new_group(ranks, timeout, group_desc):
+        assert ranks == [0, 1]
+        assert timeout is configured_timeout
+        assert group_desc == "fastsafetensors_load"
+        events.append("create")
+        return loader_group
+
+    def destroy_process_group(group):
+        assert group is loader_group
+        events.append("destroy")
+
+    monkeypatch.setattr(torch.distributed, "new_group", new_group)
+    monkeypatch.setattr(
+        torch.distributed, "destroy_process_group", destroy_process_group
+    )
+
+    path = str(tmp_path / "model.safetensors")
+    save_file({"weight": torch.tensor(0)}, path)
+    weights = fastsafetensors_weights_iterator([path], False)
+    if early_close:
+        next(weights)
+        weights.close()
+    else:
+        list(weights)
+
+    assert loaders[0].pg is loader_group
+    assert events == ["create", "close", "destroy"]
+
+
+@pytest.mark.skipif(
+    not current_platform.is_cuda_alike(),
+    reason="fastsafetensors requires NVIDIA/AMD GPUs",
+)
+@pytest.mark.parametrize("queue_size", [0, 1])
+def test_fastsafetensors_model_loader(monkeypatch, queue_size):
+    monkeypatch.setenv("VLLM_FASTSAFETENSORS_QUEUE_SIZE", str(queue_size))
+    with tempfile.TemporaryDirectory() as tmpdir:
+        huggingface_hub.constants.HF_HUB_OFFLINE = False
+        download_weights_from_hf(
+            "openai-community/gpt2", allow_patterns=["*.safetensors"], cache_dir=tmpdir
+        )
+        safetensors = glob.glob(f"{tmpdir}/**/*.safetensors", recursive=True)
+        assert len(safetensors) > 0
+
+        fastsafetensors_tensors = {}
+        hf_safetensors_tensors = {}
+
+        for name, tensor in fastsafetensors_weights_iterator(safetensors, True):
+            fastsafetensors_tensors[name] = tensor
+
+        for name, tensor in safetensors_weights_iterator(safetensors, True):
+            hf_safetensors_tensors[name] = tensor
+
+        assert len(fastsafetensors_tensors) == len(hf_safetensors_tensors)
+
+        for name, fastsafetensors_tensor in fastsafetensors_tensors.items():
+            fastsafetensors_tensor = fastsafetensors_tensor.to("cpu")
+            assert fastsafetensors_tensor.dtype == hf_safetensors_tensors[name].dtype
+            assert fastsafetensors_tensor.shape == hf_safetensors_tensors[name].shape
+            assert torch.all(fastsafetensors_tensor.eq(hf_safetensors_tensors[name]))
+
+
+@pytest.mark.skipif(
+    not current_platform.is_cuda_alike(),
+    reason="fastsafetensors requires NVIDIA/AMD GPUs",
+)
+def test_fastsafetensors_large_shard_is_not_staged_whole(monkeypatch, tmp_path):
+    """A shard over the chunk size loads in pieces, even if one tensor exceeds it."""
+    monkeypatch.setattr(weight_utils, "_FASTSAFETENSORS_CHUNK_BYTES", 1 << 20)
+    expected = {f"small.{i}": torch.full((1 << 20,), i) for i in range(16)}
+    expected["large"] = torch.arange(2 << 20)
+    path = tmp_path / "model.safetensors"
+    save_file(expected, path)
+
+    torch.accelerator.reset_peak_memory_stats()
+    before = torch.accelerator.memory_allocated()
+    loaded = {
+        name: tensor.cpu()
+        for name, tensor in fastsafetensors_weights_iterator([str(path)], False)
+    }
+
+    assert torch.accelerator.max_memory_allocated() - before < path.stat().st_size
+    assert loaded.keys() == expected.keys()
+    assert all(torch.equal(loaded[name], expected[name]) for name in expected)

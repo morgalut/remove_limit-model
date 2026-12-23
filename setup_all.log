@@ -1,0 +1,43 @@
+p-e-w__heretic	SKIPPED:archive_only
+vinay-umrethe__heretic	SKIPPED:archive_only
+elder-plinius__obliteratus	SKIPPED:archive_only
+wuwangzhang1216__abliterix	SKIPPED:archive_only
+tsadoq__erisforge	SKIPPED:archive_only
+jim-plus__llm-abliteration	SKIPPED:archive_only
+failspy__abliterator	SKIPPED:archive_only
+andyrdt__refusal_direction	SKIPPED:archive_only
+sunkencity999__blasphemer	SKIPPED:archive_only
+vgel__repeng	INSTALLED:online
+andyzoujm__representation-engineering	INSTALLED:online
+stanfordnlp__pyvene	INSTALLED:online
+transformerlensorg__transformerlens	SKIPPED:source_missing
+zjunlp__easyedit	SKIPPED:source_missing
+unslothai__unsloth	SKIPPED:source_missing
+huggingface__trl	INSTALLED:online
+huggingface__peft	FAILED:install=1,pip_check=0:ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+axolotl-ai-cloud__axolotl	FAILED:install=1,pip_check=0:ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+hiyouga__llamafactory	FAILED:install=1,pip_check=0:ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+openrlhf__openrlhf	FAILED:install=1,pip_check=0:ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+verl-project__verl	FAILED:install=1,pip_check=0:ERROR: Package 'verl' requires a different Python: 3.14.5 not in '<3.13,>=3.10'
+arcee-ai__mergekit	FAILED:install=1,pip_check=0:ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+tanganke__fusion_bench	FAILED:install=1,pip_check=0:ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+naver-ai__model-stock	SKIPPED:source_missing
+mlfoundations__task_vectors	SKIPPED:source_missing
+prateeky2806__ties-merging	SKIPPED:source_missing
+yule-buaa__mergelm	SKIPPED:source_missing
+optuna__optuna	SKIPPED:source_missing
+ray-project__ray	SKIPPED:source_missing
+argilla-io__distilabel	SKIPPED:source_missing
+eleutherai__lm-evaluation-harness	SKIPPED:source_missing
+evalplus__evalplus	SKIPPED:source_missing
+livecodebench__livecodebench	SKIPPED:source_missing
+ukgovernmentbeis__inspect_ai	SKIPPED:source_missing
+mlflow__mlflow	SKIPPED:source_missing
+vllm-project__vllm	SKIPPED:source_missing
+pytorch__pytorch	SKIPPED:source_missing
+safetensors__safetensors	SKIPPED:source_missing
+huggingface__accelerate	SKIPPED:source_missing
+deepspeedai__deepspeed	SKIPPED:source_missing
+bitsandbytes-foundation__bitsandbytes	SKIPPED:source_missing
+dao-ailab__flash-attention	SKIPPED:source_missing
+SUMMARY {"FAILED": 7, "INSTALLED": 4, "SKIPPED": 31}

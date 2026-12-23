@@ -1,0 +1,21 @@
+---
+description: TransformerLens project conventions for Cursor agents.
+alwaysApply: true
+---
+
+Read `AGENTS.md` at the repo root before doing any work. It is the single source of truth for project conventions, quickstart commands, repo layout, hook-naming rules, PR conventions, and hard rules.
+
+Sub-folder `AGENTS.md` files apply when you're working in those directories — read them too:
+
+- `tests/AGENTS.md` — tier placement, conftest hierarchy, MPS rules
+- `transformer_lens/model_bridge/supported_architectures/AGENTS.md` — adapter contract, starter-adapter table, 4-place registration
+- `transformer_lens/tools/model_registry/AGENTS.md` — `verify_models` workflow, the `main_benchmark` trap
+
+Quick reminders that override common defaults:
+
+- Use `uv`, not `pip` or `poetry`. Install with `uv sync`; run commands with `uv run …` or `make` targets.
+- `TransformerBridge` is the only model system; `HookedTransformer` and the other `Hooked*` model classes were removed in 4.0 (`HookedRootModule` / `HookPoint` remain).
+- Base PRs against `dev`, not `main`. Never name a branch `main` or `dev`.
+- No pre-commit hook is installed. Run `make format` and `uv run mypy .` manually before push.
+- Source `.env` (e.g. `set -a; source .env; set +a`) before any HuggingFace-Hub-hitting command.
+- Never add `# type: ignore`, never dismiss failing tests as "pre-existing", never add platform skips to dodge CI, never claim drift is "fp noise" without empirical evidence.

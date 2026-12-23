@@ -1,0 +1,12 @@
+{
+  "schema": "aiwg.doc-sync.last-run.v1",
+  "timestamp": "2026-12-06T02:16:12Z",
+  "direction": "code-to-docs",
+  "mode": "full",
+  "scope": [
+    "README.md",
+    "docs/",
+    ".aiwg/"
+  ],
+  "report": ".aiwg/reports/doc-sync-20261206T021612Z.md"
+}

@@ -1,0 +1,20 @@
+@import 'reset.css';
+@import 'common/components/EditableNote.css';
+@import 'model-registry/index.css';
+
+a {
+  color: var(--db-accent-text);
+}
+a:hover,
+a:focus {
+  color: var(--db-accent-text);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  height: 100%;
+}

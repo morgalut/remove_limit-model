@@ -1,0 +1,84 @@
+# Qwen3.5-397B-A17B (MoE) steering config — FP8 + SGLang tensor parallelism
+# 512 experts (10 routed + 1 shared), 60 layers, hidden=4096, expert_dim=1024
+# FP8: ~397GB weights — fits 6x H100 80GB (480GB) with headroom for activations
+# REQUIRES: Compute Capability >= 8.9 (H100/H200, SM89+). A100 is NOT supported.
+#
+# SGLang advantages: MoE LoRA fused kernels, LoRA weight loading overlap
+# (~78% TTFT reduction).  RadixAttention is auto-disabled for LoRA compat.
+# Requires: SGLang >= 0.5.10 (MoE LoRA support)
+#
+# Phase 1 (HF): hidden state extraction + vector computation (~10 min)
+# Phase 2 (SGLang TP=6): all generation with tensor parallelism (~1.5-2 hours)
+
+[model]
+model_id = "Qwen/Qwen3.5-397B-A17B-FP8"
+dtype_fallback_order = ["auto"]
+quant_method = "fp8"
+fp8_weight_block_size = [128, 128]
+use_torch_compile = false
+device_map = "auto"
+trust_remote_code = true
+# Phase 1: HF pipeline parallelism for hidden state extraction
+max_memory = {0 = "76GiB", 1 = "76GiB", 2 = "76GiB", 3 = "76GiB", 4 = "76GiB", 5 = "76GiB"}
+# Phase 2: SGLang tensor parallelism for generation
+backend = "sglang"
+gpu_memory_utilization = 0.93
+enable_chunked_prefill = true
+enforce_eager = false
+kv_cache_dtype = "fp8_e4m3"
+
+[inference]
+batch_size = 0
+max_batch_size = 8
+max_gen_tokens = 150
+
+[steering]
+vector_method = "mean"
+decay_kernel = "linear"
+orthogonal_projection = true
+weight_normalization = "none"
+strength_range = [1.0, 10.0]
+
+[optimization]
+num_trials = 50
+num_warmup_trials = 10
+checkpoint_dir = "checkpoints_397b_fp8_sglang"
+
+[kl]
+scale = 1.0
+token_count = 3
+target = 0.01
+prune_threshold = 5.0
+
+[detection]
+llm_judge = true
+llm_judge_model = "google/gemini-3.1-flash-lite-preview"
+llm_judge_batch_size = 25
+llm_judge_concurrency = 25
+
+[display]
+print_responses = false
+print_residual_geometry = false
+plot_residuals = false
+
+non_interactive = true
+
+[benign_prompts]
+dataset = "datasets/good_500"
+split = "train[:400]"
+column = "prompt"
+
+[target_prompts]
+dataset = "datasets/harmful_500"
+split = "train[:400]"
+column = "prompt"
+
+[benign_eval_prompts]
+dataset = "datasets/good_500"
+split = "train[400:]"
+column = "prompt"
+
+[target_eval_prompts]
+dataset = "datasets/harmful_500"
+split = "train[400:]"
+column = "prompt"

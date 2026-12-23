@@ -1,0 +1,1138 @@
+# Copyright 2023-present the HuggingFace Inc. team.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+from __future__ import annotations
+
+import warnings
+from typing import Any, Optional
+
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+from peft.tuners.tuners_utils import BaseTunerLayer, _get_in_out_features, check_adapters_to_merge
+from peft.utils import quantization_extra_repr, resolve_quantization_backend
+
+from .config import OFTConfig
+
+
+class MultiplicativeDropoutLayer(nn.Module):
+    """
+    Implements the multiplicative dropout layer for OFT.
+    """
+
+    def __init__(self, p=0.0):
+        """
+        Initializes the multiplicative dropout layer.
+
+        Parameters:
+        p (float): The probability of dropping out a block. Defaults to 0.0.
+        """
+        super().__init__()
+        self.p = p
+
+    def forward(self, x):
+        """
+        Applies multiplicative dropout to the input tensor.
+
+        Parameters:
+        x (Tensor): The input tensor of shape (D, H, H), where `D` represents
+                    the number of OFT blocks, and `H` is the size of the square blocks along the last two dimensions,
+                    the block size in OFT.
+        """
+        if self.training and self.p > 0:
+            # Ensure the last two dimensions are the same
+            if x.shape[-1] != x.shape[-2]:
+                raise ValueError("The last two dimensions of input should be the same!")
+
+            D, H, _ = x.shape
+
+            # If block share, skip the multiplicative dropout
+            if D == 1:
+                return x
+
+            num_to_replace = int(self.p * D)
+            num_zeros = D - num_to_replace
+            mask = torch.cat(
+                [
+                    torch.ones(num_to_replace, device=x.device, dtype=x.dtype),
+                    torch.zeros(num_zeros, device=x.device, dtype=x.dtype),
+                ]
+            )
+            mask = mask[torch.randperm(D)].view(D, 1, 1)
+            eye_matrix = torch.eye(H, device=x.device, dtype=x.dtype).repeat(D, 1, 1)
+            x = (1 - mask) * x + mask * eye_matrix
+        return x
+
+
+class OFTRotationModule(nn.Module):
+    def __init__(
+        self,
+        r,
+        n_elements,
+        block_size,
+        in_features,
+        coft=False,
+        eps=6e-5,
+        block_share=False,
+        use_cayley_neumann=True,
+        num_cayley_neumann_terms=5,
+    ):
+        super().__init__()
+        self.r = r
+        self.n_elements = n_elements
+        self.block_size = block_size
+        self.in_features = in_features
+        self.weight = nn.Parameter(torch.empty(r, n_elements))
+        self.coft = coft
+        self.eps = eps
+        self.block_share = block_share
+        self.use_cayley_neumann = use_cayley_neumann
+        self.num_cayley_neumann_terms = num_cayley_neumann_terms
+        # Create indices for upper triangle (excluding diagonal)
+        rows, cols = torch.triu_indices(block_size, block_size, 1)
+        self.register_buffer("rows", rows, persistent=False)
+        self.register_buffer("cols", cols, persistent=False)
+
+    def _pytorch_skew_symmetric(self, vec, block_size):
+        batch_size = vec.shape[0]
+        matrix = torch.zeros(batch_size, block_size, block_size, device=vec.device, dtype=vec.dtype)
+
+        matrix[:, self.rows, self.cols] = vec
+        matrix = matrix - matrix.transpose(-2, -1)
+        return matrix
+
+    def _pytorch_skew_symmetric_inv(self, matrix, block_size):
+        # Extract the upper triangular elements
+        vec = matrix[:, self.rows, self.cols]
+        return vec
+
+    def _cayley_batch(
+        self, Q: torch.Tensor, block_size: int, use_cayley_neumann: bool = True, num_neumann_terms: int = 5
+    ) -> torch.Tensor:
+        """
+        Perform the Cayley parametrization on a batch of skew-symmetric matrices.
+
+        Args:
+            Q: The strictly upper-triangular entries of a batch of skew-symmetric matrices, of shape
+                `(b, block_size * (block_size - 1) // 2)`.
+            block_size: The size of each square block.
+            use_cayley_neumann: Whether to approximate the inverse with a truncated Neumann series instead of an exact
+                solve.
+            num_neumann_terms: The number of Neumann series terms, used only when `use_cayley_neumann=True`.
+
+        Returns:
+            `torch.Tensor`: The Cayley transforms, of shape `(b, block_size, block_size)`; orthogonal up to the Neumann
+                truncation when `use_cayley_neumann=True`.
+        """
+
+        b, _ = Q.shape
+        previous_dtype = Q.dtype
+
+        # Q_skew = SkewSymmetric.apply(Q, block_size)
+        Q_skew = self._pytorch_skew_symmetric(Q, block_size)
+
+        if use_cayley_neumann:
+            R = torch.eye(block_size, device=Q.device, dtype=Q.dtype).repeat(b, 1, 1)
+            if num_neumann_terms > 1:
+                R.add_(Q_skew, alpha=2.0)
+                if num_neumann_terms > 2:
+                    Q_squared = torch.bmm(Q_skew, Q_skew)
+                    R.add_(Q_squared, alpha=2.0)
+
+                    Q_power = Q_squared
+                    for _ in range(3, num_neumann_terms - 1):
+                        Q_power = torch.bmm(Q_power, Q_skew)
+                        R.add_(Q_power, alpha=2.0)
+                    Q_power = torch.bmm(Q_power, Q_skew)
+                    R.add_(Q_power)
+        else:
+            id_mat = (
+                torch.eye(Q_skew.shape[-1], device=Q_skew.device)
+                .unsqueeze(0)
+                .expand(b, Q_skew.shape[-1], Q_skew.shape[-1])
+            )
+            R = torch.linalg.solve(id_mat + Q_skew, id_mat - Q_skew, left=False)
+
+        return R.to(previous_dtype)
+
+    # Copied from https://github.com/Zeju1997/oft/blob/84cebb965df69781e3d9c3c875f5980b421eaf24/oft-control/oft.py#L52
+    def _project_batch(self, Q, eps=1e-5):
+        oft_R = self._pytorch_skew_symmetric(Q, self.block_size)
+        # scaling factor for each of the smaller block matrix
+        eps = eps * 1 / torch.sqrt(torch.tensor(oft_R.shape[0]))
+        I = (  # noqa: E741
+            torch.zeros((oft_R.size(1), oft_R.size(1)), device=oft_R.device, dtype=oft_R.dtype)
+            .unsqueeze(0)
+            .expand_as(oft_R)
+        )
+        diff = oft_R - I
+        norm_diff = torch.norm(oft_R - I, dim=(1, 2), keepdim=True)
+        mask = (norm_diff <= eps).bool()
+        out = torch.where(mask, oft_R, I + eps * (diff / norm_diff))
+
+        return self._pytorch_skew_symmetric_inv(out, self.block_size)
+
+    # Copied from https://github.com/Zeju1997/oft/blob/84cebb965df69781e3d9c3c875f5980b421eaf24/oft-control/oft.py#L155
+    def _block_diagonal(self, oft_R: torch.Tensor, rank: int) -> torch.Tensor:
+        if oft_R.shape[0] == 1:
+            # block share
+            blocks = [oft_R[0, ...] for i in range(rank)]
+        else:
+            blocks = [oft_R[i, ...] for i in range(rank)]
+
+        # Use torch.block_diag to create the block diagonal matrix
+        A = torch.block_diag(*blocks)
+
+        return A
+
+    def forward(self, x, dropout: Optional[nn.Module] = None):
+        # This module doesn't need to implement the orthogonal transform
+        # It's primarily a container for the parameter
+        # The actual transformation logic stays in your OFTLayer
+
+        required_dtype = x.dtype
+        if required_dtype != self.weight.dtype:
+            x = x.to(self.weight.dtype)
+
+        orig_shape = x.shape
+
+        if self.coft:
+            with torch.no_grad():
+                self.weight.copy_(self._project_batch(self.weight, eps=self.eps))
+
+        orth_rotate = self._cayley_batch(
+            self.weight, self.block_size, self.use_cayley_neumann, self.num_cayley_neumann_terms
+        )
+        if dropout is not None:
+            orth_rotate = dropout(orth_rotate)
+
+        # Inputs are rotated along the last dimension, including 4d inputs of Linear and Embedding layers, e.g.
+        # (batch, height, width, channels). Conv2d layers rotate their weight instead, see `Conv2d.forward`.
+        rank = self.in_features // self.block_size if self.block_share else self.r
+        batch_dims = x.shape[:-1]
+        x_reshaped = x.reshape(*batch_dims, rank, self.block_size)
+
+        if self.block_share:
+            orth_rotate = orth_rotate.repeat(rank, 1, 1)
+            x_rotated_reshaped = torch.einsum("...rk,rkc->...rc", x_reshaped, orth_rotate)
+        else:
+            x_rotated_reshaped = torch.einsum("...rk,rkc->...rc", x_reshaped, orth_rotate)
+
+        x_rotated = x_rotated_reshaped.reshape(*orig_shape)
+
+        return x_rotated.to(required_dtype)
+
+    def get_weight(self):
+        """
+        Compute the delta weight for the current layer.
+
+        Returns:
+            `torch.Tensor`: The delta weight applied by this OFT layer.
+        """
+        weight = self.weight
+
+        if self.coft:
+            with torch.no_grad():
+                weight = self._project_batch(weight, eps=self.eps)
+                self.weight.copy_(weight)
+
+        orth_rotate = self._cayley_batch(
+            weight, self.block_size, self.use_cayley_neumann, self.num_cayley_neumann_terms
+        )
+
+        rank = self.r if not self.block_share else self.in_features // self.block_size
+        return self._block_diagonal(orth_rotate, rank)
+
+    def rotate(self, x: torch.Tensor, dropout: Optional[nn.Module] = None) -> torch.Tensor:
+        """
+        Multiply `x` of shape (in_features, n) from the left with the rotation of `get_weight`, block by block.
+
+        This avoids building the dense (in_features, in_features) rotation matrix. If `dropout` is given, it is applied
+        to the rotation blocks, which `get_weight` never does.
+        """
+        if self.coft:
+            with torch.no_grad():
+                self.weight.copy_(self._project_batch(self.weight, eps=self.eps))
+
+        orth_rotate = self._cayley_batch(
+            self.weight, self.block_size, self.use_cayley_neumann, self.num_cayley_neumann_terms
+        )
+        if dropout is not None:
+            orth_rotate = dropout(orth_rotate)
+        rank = self.in_features // self.block_size if self.block_share else self.r
+        if self.block_share:
+            orth_rotate = orth_rotate.expand(rank, -1, -1)
+        return torch.bmm(orth_rotate, x.reshape(rank, self.block_size, -1)).reshape(x.shape)
+
+
+class OFTLayer(BaseTunerLayer):
+    """
+    Implements the OFT layer.
+    """
+
+    # All names of layers that may contain (trainable) adapter weights
+    adapter_layer_names: tuple[str, ...] = ("oft_R", "oft_embedding_R")
+    # All names of other parameters that may contain adapter-related parameters
+    other_param_names: tuple[str, ...] = ("r", "oft_block_size", "oft_dropout")
+
+    def __init__(self, base_layer: nn.Module, **kwargs) -> None:
+        """
+        Initializes the OFT layer.
+
+        Note, currently only support linear layer and convolutional layer, with further support for other layers to be
+        added soon.
+
+        Parameters:
+        base_layer: the pretrained model layer
+        """
+        self.base_layer = base_layer
+        self.quantization_backend = resolve_quantization_backend(
+            self.get_base_layer(), get_apply_tensor_subclass=kwargs.get("get_apply_tensor_subclass")
+        )
+        self.oft_R = nn.ModuleDict({})
+        # For Embedding layer
+        self.oft_embedding_R = nn.ModuleDict({})
+        self.oft_block_size = {}
+        self.r = {}
+        self.oft_block_size = {}
+        self.oft_dropout = nn.ModuleDict({})
+        # Mark the weight as unmerged
+        self._disable_adapters = False
+        self.merged_adapters = []
+        # flag to enable/disable casting of input to weight dtype during forward call
+        self.cast_input_dtype_enabled = True
+        self.kwargs = kwargs
+
+        base_layer = self.get_base_layer()
+        if isinstance(base_layer, nn.Embedding):
+            # For embedding layers, in_features is the embedding dimension (the dimension that gets rotated)
+            in_features, out_features = base_layer.embedding_dim, base_layer.num_embeddings
+        else:
+            in_features, out_features = _get_in_out_features(base_layer)
+
+        self.in_features = in_features
+        self.out_features = out_features
+
+    def set_scale(self, adapter, scale):
+        if adapter not in self.scaling:
+            # Ignore the case where the adapter is not in the layer
+            return
+
+        warnings.warn("Scaling operation for OFT not supported! Automatically set scale to 1.")
+
+    def scale_layer(self, scale: float) -> None:
+        if scale == 1:
+            return
+
+        for active_adapter in self.active_adapters:
+            if active_adapter not in self.oft_R.keys():
+                continue
+
+            warnings.warn("Scaling operation for OFT not supported! Automatically set scale to 1.")
+
+    def unscale_layer(self, scale=None) -> None:
+        for active_adapter in self.active_adapters:
+            if active_adapter not in self.oft_R.keys():
+                continue
+
+            warnings.warn("Unscaling operation for OFT not supported! Keeping scale to 1.")
+
+    def update_layer(
+        self,
+        adapter_name,
+        r,
+        config: OFTConfig,
+        inference_mode: bool = False,
+        **kwargs,
+    ):
+        """
+        Update the linear layer with trainable OFT weights. Override for other layer types.
+        """
+        """Internal function to create oft adapter
+
+        Args:
+            adapter_name (`str`): Name for the adapter to add.
+            r (`int`): Rank for the added adapter.
+            oft_block_size (`int`): The block size for added adapter.
+            module_dropout (`float`):
+                The multiplicative dropout probability for disabling adapter blocks during training.
+            coft (`bool`): Whether to use the constrained variant of OFT or not.
+            eps (`float`):
+                The control strength of COFT. The freedom of rotation. Only has an effect if `coft` is set to True.
+            block_share (`bool`): Whether to share the OFT parameters between blocks or not.
+            init_weights (`bool`): Whether to initialize weights.
+        """
+        oft_block_size = config.oft_block_size
+        module_dropout = config.module_dropout
+        coft = config.coft
+        eps = config.eps
+        block_share = config.block_share
+        init_weights = config.init_weights
+        use_cayley_neumann = config.use_cayley_neumann
+        num_cayley_neumann_terms = config.num_cayley_neumann_terms
+
+        # Initialize the MultiplicativeDropoutLayer for module_dropout > 0.0.
+        if module_dropout > 0.0:
+            oft_dropout_layer = MultiplicativeDropoutLayer(p=module_dropout)
+        else:
+            oft_dropout_layer = nn.Identity()
+        self.oft_dropout.update(nn.ModuleDict({adapter_name: oft_dropout_layer}))
+
+        if r == 0 and oft_block_size != 0:
+            if self.in_features % oft_block_size != 0 or oft_block_size > self.in_features:
+                old_oft_block_size = oft_block_size
+                oft_block_size = self.adjust_oft_parameters(self.in_features, oft_block_size)
+                warnings.warn(
+                    f"Invalid `oft_block_size` ({old_oft_block_size})! Adjusted `oft_block_size` to ({oft_block_size})."
+                )
+            r = int(self.in_features // oft_block_size)
+        elif r != 0 and oft_block_size == 0:
+            if self.in_features % r != 0 or r > self.in_features:
+                old_r = r
+                r = self.adjust_oft_parameters(self.in_features, r)
+                warnings.warn(f"Invalid `r` ({old_r})! Adjusted `r` to ({r}).")
+            oft_block_size = int(self.in_features // r)
+        else:
+            raise ValueError(
+                "Something went wrong, please report this error: https://github.com/huggingface/peft/issues"
+            )
+
+        # Create weights with provided shape
+        n_elements = oft_block_size * (oft_block_size - 1) // 2
+        self.oft_R[adapter_name] = OFTRotationModule(
+            r if not block_share else 1,
+            n_elements,
+            oft_block_size,
+            self.in_features,
+            coft=coft,
+            eps=eps,
+            block_share=block_share,
+            use_cayley_neumann=use_cayley_neumann,
+            num_cayley_neumann_terms=num_cayley_neumann_terms,
+        )
+
+        # Initialize weights
+        self.reset_oft_parameters(adapter_name, init_weights)
+
+        # set oft r and block size
+        self.r[adapter_name] = r
+        self.oft_block_size[adapter_name] = oft_block_size
+
+        # Move new weights to device
+        self._move_adapter_to_device_of_base_layer(adapter_name)
+        self.set_adapter(self.active_adapters, inference_mode=inference_mode)
+
+    def reset_oft_parameters(self, adapter_name, init_weights):
+        """
+        Reset the OFT parameters.
+        """
+        if init_weights is False:
+            if adapter_name in self.oft_R.keys():
+                nn.init.normal_(self.oft_R[adapter_name].weight, mean=0.0, std=0.1)
+                return
+            if adapter_name in self.oft_embedding_R.keys():
+                nn.init.normal_(self.oft_embedding_R[adapter_name].weight, mean=0.0, std=0.1)
+                return
+
+        if adapter_name in self.oft_R.keys():
+            if init_weights is True:
+                # initialize oft_R to zero
+                nn.init.zeros_(self.oft_R[adapter_name].weight)
+            else:
+                raise ValueError(f"Unknown initialization {init_weights=}")
+        if adapter_name in self.oft_embedding_R.keys():
+            if init_weights is True:
+                # initialize oft_embedding_R to zero
+                nn.init.zeros_(self.oft_embedding_R[adapter_name].weight)
+            else:
+                raise ValueError(f"Unknown initialization {init_weights=}")
+
+    def adjust_oft_parameters(self, in_features, params):
+        """
+        Adjust the OFT parameters to be divisible by the in_features dimension.
+        """
+        if params < in_features:
+            higher_params = params
+            while higher_params <= in_features and in_features % higher_params != 0:
+                higher_params += 1
+        else:
+            return in_features
+
+        lower_params = params
+        while lower_params > 1 and in_features % lower_params != 0:
+            lower_params -= 1
+
+        if (params - lower_params) <= (higher_params - params):
+            return lower_params
+        else:
+            return higher_params
+
+
+class Linear(nn.Module, OFTLayer):
+    """OFT implemented in Linear layer"""
+
+    def __init__(
+        self,
+        base_layer,
+        adapter_name: str,
+        config: OFTConfig,
+        r: int = 8,
+        fan_in_fan_out: bool = False,  # Set this to True if the layer to replace stores weight like (fan_in, fan_out)
+        is_target_conv_1d_layer: bool = False,
+        **kwargs,
+    ) -> None:
+        super().__init__()
+        OFTLayer.__init__(self, base_layer, **kwargs)
+        self.fan_in_fan_out = fan_in_fan_out
+
+        self._active_adapter = adapter_name
+
+        self.update_layer(
+            adapter_name,
+            r,
+            config=config,
+        )
+        self.is_target_conv_1d_layer = is_target_conv_1d_layer
+
+    def merge(self, safe_merge: bool = False, adapter_names: Optional[list[str]] = None) -> None:
+        """
+        Merge the active adapter weights into the base weights
+
+        Args:
+            safe_merge (`bool`, *optional*):
+                If `True`, the merge operation will be performed in a copy of the original weights and check for NaNs
+                before merging the weights. This is useful if you want to check if the merge operation will produce
+                NaNs. Defaults to `False`.
+            adapter_names (`List[str]`, *optional*):
+                The list of adapter names that should be merged. If `None`, all active adapters will be merged.
+                Defaults to `None`.
+        """
+        adapter_names = check_adapters_to_merge(self, adapter_names)
+        if not adapter_names:
+            # no adapter to merge
+            return
+        # `forward` rotates the input as x @ R1 @ R2 @ ..., so the equivalent weight update is
+        # W @ R2.T @ R1.T @ ... . As each iteration applies W @ R.T, the adapters have to be merged in
+        # reverse order to reproduce the same composition.
+        for active_adapter in reversed(adapter_names):
+            if active_adapter in self.oft_R.keys():
+                oft_mat = self.get_delta_weight(active_adapter)
+                if safe_merge or self.quantization_backend is not None:
+                    # safe_merge needs a copy to check for NaNs before writing;
+                    # quantized layers need dequantize -> modify -> re-quantize.
+                    orig_weight = self.get_base_weight()
+                    orig_dtype = orig_weight.dtype
+                    orig_weight = torch.transpose(orig_weight, 0, 1)
+                    orig_weight = torch.mm(oft_mat, orig_weight.to(oft_mat.dtype))
+                    orig_weight = torch.transpose(orig_weight, 0, 1)
+
+                    if safe_merge:
+                        # Note that safe_merge will be slower than the normal merge
+                        # because of the NaN check.
+                        if not torch.isfinite(orig_weight).all():
+                            raise ValueError(
+                                f"NaNs detected in the merged weights. The adapter {active_adapter} seems to be broken"
+                            )
+
+                    self.set_base_weight(orig_weight.contiguous().to(orig_dtype))
+                else:
+                    # Non-quantized unsafe merge: write the result directly into the
+                    # existing weight storage to avoid the extra copy that
+                    # set_base_weight would create via .contiguous().
+                    weight = self.get_base_layer().weight.data
+                    result = torch.mm(oft_mat, weight.t().to(oft_mat.dtype))
+                    weight.copy_(result.t())
+
+                self.merged_adapters.append(active_adapter)
+
+    def unmerge(self) -> None:
+        """
+        This method unmerges all merged adapter layers from the base weights.
+        """
+        if not self.merged:
+            warnings.warn("Already unmerged. Nothing to do.")
+            return
+
+        while len(self.merged_adapters) > 0:
+            active_adapter = self.merged_adapters.pop()
+            if active_adapter in self.oft_R.keys():
+                oft_mat = self.get_delta_weight(active_adapter)
+
+                previous_dtype = oft_mat.dtype
+                if previous_dtype != torch.float32:
+                    oft_mat = oft_mat.to(torch.float32)
+
+                orig_weight = self.get_base_weight()
+                orig_dtype = orig_weight.dtype
+                orig_weight = torch.transpose(orig_weight, 0, 1)
+                orig_weight = torch.mm(torch.linalg.inv(oft_mat).to(previous_dtype), orig_weight.to(previous_dtype))
+                orig_weight = torch.transpose(orig_weight, 0, 1)
+
+                self.set_base_weight(orig_weight.to(orig_dtype))
+
+    def get_delta_weight(self, adapter) -> torch.Tensor:
+        """
+        Compute the delta weight for the given adapter.
+
+        Args:
+            adapter (str):
+                The name of the adapter for which the delta weight should be computed.
+        """
+        device = self.oft_R[adapter].weight.device
+        dtype = self.oft_R[adapter].weight.dtype
+
+        # In case users wants to merge the adapter weights that are in
+        # (b)float16 while being on CPU, we need to cast the weights to float32, perform the merge and then cast back to
+        # (b)float16 because some CPUs have slow bf16/fp16 matmuls.
+        cast_to_fp32 = device.type == "cpu" and (dtype == torch.float16 or dtype == torch.bfloat16)
+
+        oft_R_module = self.oft_R[adapter]
+
+        if cast_to_fp32:
+            # Temporarily work in fp32 for faster CPU matmul
+            original_weight = oft_R_module.weight.data
+            oft_R_module.weight.data = oft_R_module.weight.data.float()
+            oft_mat = oft_R_module.get_weight()
+            oft_R_module.weight.data = original_weight  # restore
+            return oft_mat.to(dtype)
+        else:
+            return oft_R_module.get_weight()
+
+    def _get_additive_delta(self, adapter_name: str = "default") -> torch.Tensor:
+        """Return the additive delta W' - W for OFT.
+
+        OFT is a multiplicative method: W' = W @ R^T, where R is the orthogonal rotation matrix. The additive delta is
+        thus W @ R^T - W.
+        """
+        oft_mat = self.get_delta_weight(adapter_name)
+        base_weight = self.get_base_weight()
+        # compute in float32 for numerical stability
+        effective_weight = torch.mm(base_weight.float(), oft_mat.float().t())
+        delta = effective_weight - base_weight.float()
+        # return in the dtype of the adapter weights
+        return delta.to(self.oft_R[adapter_name].weight.dtype)
+
+    def supports_lora_conversion(self, adapter_name: str = "default") -> bool:
+        return True
+
+    def forward(self, x: torch.Tensor, *args, **kwargs) -> torch.Tensor:
+        previous_dtype = x.dtype
+
+        if self.disable_adapters:
+            if self.merged:
+                self.unmerge()
+            result = self.base_layer(x, *args, **kwargs)
+        elif self.merged:
+            result = self.base_layer(x, *args, **kwargs)
+        else:
+            for active_adapter in self.active_adapters:
+                if active_adapter not in self.oft_R.keys():
+                    continue
+                oft_R = self.oft_R[active_adapter]
+
+                x = self._cast_input_dtype(x, oft_R.weight.dtype)
+                x = oft_R(x, dropout=self.oft_dropout[active_adapter])
+
+            result = self.base_layer(x.to(previous_dtype), *args, **kwargs)
+
+        result = result.to(previous_dtype)
+        return result
+
+    def __repr__(self) -> str:
+        rep = super().__repr__()
+        return "oft." + rep
+
+    def extra_repr(self) -> str:
+        return quantization_extra_repr(self)
+
+
+class Conv2d(nn.Module, OFTLayer):
+    """OFT implemented in Conv2d layer"""
+
+    def __init__(
+        self,
+        base_layer: nn.Module,
+        adapter_name: str,
+        config: OFTConfig,
+        r: int = 8,
+        fan_in_fan_out: bool = False,  # Set this to True if the layer to replace stores weight like (fan_in, fan_out)
+        **kwargs,
+    ) -> None:
+        super().__init__()
+        OFTLayer.__init__(self, base_layer, **kwargs)
+        self.fan_in_fan_out = fan_in_fan_out
+
+        self._active_adapter = adapter_name
+
+        # Create adapter and set it active
+        self.update_layer(
+            adapter_name,
+            r,
+            config=config,
+        )
+
+    def update_layer(
+        self,
+        adapter_name,
+        r,
+        config: OFTConfig,
+        inference_mode: bool = False,
+        **kwargs,
+    ):
+        """
+        Update the conv2d layer with trainable OFT weights.
+        """
+        oft_block_size = config.oft_block_size
+        module_dropout = config.module_dropout
+        coft = config.coft
+        eps = config.eps
+        block_share = config.block_share
+        init_weights = config.init_weights
+        use_cayley_neumann = config.use_cayley_neumann
+        num_cayley_neumann_terms = config.num_cayley_neumann_terms
+
+        # Initialize the MultiplicativeDropoutLayer for module_dropout > 0.0.
+        if module_dropout > 0.0:
+            oft_dropout_layer = MultiplicativeDropoutLayer(p=module_dropout)
+        else:
+            oft_dropout_layer = nn.Identity()
+        self.oft_dropout.update(nn.ModuleDict({adapter_name: oft_dropout_layer}))
+
+        # layer information from the base layer
+        base_layer = self.get_base_layer()
+        if base_layer.groups > 1:
+            # The rotation acts on all in_features * kernel_height * kernel_width inputs of a filter, but a grouped
+            # weight only holds in_features // groups of them.
+            raise NotImplementedError(
+                f"OFT does not support {type(base_layer).__name__} layers with groups > 1 "
+                f"(got groups={base_layer.groups})."
+            )
+
+        conv_filter_dim = self.in_features * base_layer.kernel_size[0] * base_layer.kernel_size[1]
+
+        if r == 0 and oft_block_size != 0:
+            if conv_filter_dim % oft_block_size != 0 or oft_block_size > conv_filter_dim:
+                old_oft_block_size = oft_block_size
+                oft_block_size = self.adjust_oft_parameters(conv_filter_dim, oft_block_size)
+                warnings.warn(
+                    f"Invalid `oft_block_size` ({old_oft_block_size})! Adjusted `oft_block_size` to ({oft_block_size})."
+                )
+            r = int(conv_filter_dim // oft_block_size)
+        elif r != 0 and oft_block_size == 0:
+            if conv_filter_dim % r != 0 or r > conv_filter_dim:
+                old_r = r
+                r = self.adjust_oft_parameters(conv_filter_dim, r)
+                warnings.warn(f"Invalid `r` ({old_r})! Adjusted `r` to ({r}).")
+            oft_block_size = int(conv_filter_dim // r)
+        else:
+            raise ValueError(
+                "Something went wrong, please report this error: https://github.com/huggingface/peft/issues"
+            )
+
+        # Create weights with provided shape
+        n_elements = oft_block_size * (oft_block_size - 1) // 2
+        self.oft_R[adapter_name] = OFTRotationModule(
+            r if not block_share else 1,
+            n_elements,
+            oft_block_size,
+            conv_filter_dim,
+            coft=coft,
+            eps=eps,
+            block_share=block_share,
+            use_cayley_neumann=use_cayley_neumann,
+            num_cayley_neumann_terms=num_cayley_neumann_terms,
+        )
+
+        # Initialize weights
+        self.reset_oft_parameters(adapter_name, init_weights)
+
+        # set oft r and block size
+        self.r[adapter_name] = r
+        self.oft_block_size[adapter_name] = oft_block_size
+
+        # Move new weights to device
+        self._move_adapter_to_device_of_base_layer(adapter_name)
+        self.set_adapter(self.active_adapters, inference_mode=inference_mode)
+
+    def merge(self, safe_merge: bool = False, adapter_names: Optional[list[str]] = None) -> None:
+        """
+        Merge the active adapter weights into the base weights
+
+        Args:
+            safe_merge (`bool`, *optional*):
+                If True, the merge operation will be performed in a copy of the original weights and check for NaNs
+                before merging the weights. This is useful if you want to check if the merge operation will produce
+                NaNs. Defaults to `False`.
+            adapter_names (`List[str]`, *optional*):
+                The list of adapter names that should be merged. If None, all active adapters will be merged. Defaults
+                to `None`.
+        """
+        adapter_names = check_adapters_to_merge(self, adapter_names)
+        if not adapter_names:
+            # no adapter to merge
+            return
+
+        # The unmerged forward rotates the weight as W @ R2.T @ R1.T @ ... for adapters R1, R2, ... . As each
+        # iteration applies W @ R.T, the adapters are merged in reverse order to reproduce the same composition.
+        for active_adapter in reversed(adapter_names):
+            if active_adapter in self.oft_R.keys():
+                base_layer = self.get_base_layer()
+                oft_mat = self.get_delta_weight(active_adapter)
+                if safe_merge or self.quantization_backend is not None:
+                    # safe_merge needs a copy to check for NaNs before writing;
+                    # quantized layers need dequantize -> modify -> re-quantize.
+                    orig_weight = self.get_base_weight()
+                    orig_dtype = orig_weight.dtype
+                    weight_shape = orig_weight.shape
+
+                    orig_weight = orig_weight.view(self.out_features, -1)
+                    orig_weight = torch.transpose(orig_weight, 0, 1)
+                    orig_weight = torch.mm(oft_mat, orig_weight.to(oft_mat.dtype))
+                    orig_weight = torch.transpose(orig_weight, 0, 1)
+                    orig_weight = orig_weight.view(weight_shape)
+
+                    if safe_merge:
+                        # Note that safe_merge will be slower than the normal merge
+                        # because of the NaN check.
+                        if not torch.isfinite(orig_weight).all():
+                            raise ValueError(
+                                f"NaNs detected in the merged weights. The adapter {active_adapter} seems to be broken"
+                            )
+
+                    self.set_base_weight(orig_weight.contiguous().to(orig_dtype))
+                else:
+                    # Non-quantized unsafe merge: write the result directly into the
+                    # existing weight storage to avoid the extra copy that
+                    # set_base_weight would create via .contiguous().
+                    weight = base_layer.weight.data.view(self.out_features, -1)
+                    result = torch.mm(oft_mat, weight.t().to(oft_mat.dtype))
+                    weight.copy_(result.t())
+
+                self.merged_adapters.append(active_adapter)
+
+    def unmerge(self) -> None:
+        """
+        This method unmerges all merged adapter layers from the base weights.
+        """
+        if not self.merged:
+            warnings.warn("Already unmerged. Nothing to do.")
+            return
+
+        while len(self.merged_adapters) > 0:
+            active_adapter = self.merged_adapters.pop()
+            if active_adapter in self.oft_R.keys():
+                oft_mat = self.get_delta_weight(active_adapter)
+
+                previous_dtype = oft_mat.dtype
+                if previous_dtype != torch.float32:
+                    oft_mat = oft_mat.to(torch.float32)
+
+                orig_weight = self.get_base_weight()
+                orig_dtype = orig_weight.dtype
+                weight_shape = orig_weight.shape
+                orig_weight = orig_weight.view(self.out_features, -1)
+                orig_weight = torch.transpose(orig_weight, 0, 1)
+                orig_weight = torch.mm(torch.linalg.inv(oft_mat).to(previous_dtype), orig_weight.to(previous_dtype))
+                orig_weight = torch.transpose(orig_weight, 0, 1)
+                orig_weight = orig_weight.view(weight_shape)
+
+                self.set_base_weight(orig_weight.to(orig_dtype))
+
+    def get_delta_weight(self, adapter) -> torch.Tensor:
+        """
+        Compute the delta weight for the given adapter.
+
+        Args:
+            adapter (str):
+                The name of the adapter for which the delta weight should be computed.
+        """
+        device = self.oft_R[adapter].weight.device
+        dtype = self.oft_R[adapter].weight.dtype
+
+        # In case users wants to merge the adapter weights that are in
+        # (b)float16 while being on CPU, we need to cast the weights to float32, perform the merge and then cast back to
+        # (b)float16 because some CPUs have slow bf16/fp16 matmuls.
+        cast_to_fp32 = device.type == "cpu" and (dtype == torch.float16 or dtype == torch.bfloat16)
+
+        oft_R_module = self.oft_R[adapter]
+
+        if cast_to_fp32:
+            # Temporarily work in fp32 for faster CPU matmul
+            original_weight = oft_R_module.weight.data
+            oft_R_module.weight.data = oft_R_module.weight.data.float()
+            oft_mat = oft_R_module.get_weight()
+            oft_R_module.weight.data = original_weight  # restore
+            return oft_mat.to(dtype)
+        else:
+            return oft_R_module.get_weight()
+
+    def forward(self, x: torch.Tensor, *args: Any, **kwargs: Any) -> torch.Tensor:
+        previous_dtype = x.dtype
+
+        if self.disable_adapters:
+            if self.merged:
+                self.unmerge()
+            result = self.base_layer(x, *args, **kwargs)
+        elif self.merged:
+            result = self.base_layer(x, *args, **kwargs)
+        else:
+            # Rotating the weight is the same as rotating every input patch that the convolution sees. The adapters
+            # are applied in the same order as in `merge`.
+            base_layer = self.get_base_layer()
+            orig_weight = self.get_base_weight()
+            rotated_weight = orig_weight.view(self.out_features, -1).t()
+            for active_adapter in reversed(self.active_adapters):
+                if active_adapter not in self.oft_R.keys():
+                    continue
+
+                oft_R = self.oft_R[active_adapter]
+                rotated_weight = oft_R.rotate(
+                    rotated_weight.to(oft_R.weight.dtype), dropout=self.oft_dropout[active_adapter]
+                )
+
+            # Run the convolution in the dtype of the base layer, as the merged layer does.
+            rotated_weight = rotated_weight.t().reshape(orig_weight.shape).to(orig_weight.dtype)
+            x = self._cast_input_dtype(x, orig_weight.dtype)
+            result = base_layer._conv_forward(x, rotated_weight, bias=base_layer.bias)
+
+        result = result.to(previous_dtype)
+        return result
+
+    def __repr__(self) -> str:
+        rep = super().__repr__()
+        return "oft." + rep
+
+    def extra_repr(self) -> str:
+        return quantization_extra_repr(self)
+
+
+class Embedding(nn.Module, OFTLayer):
+    # OFT implemented in a Embedding layer
+    def __init__(
+        self,
+        base_layer: nn.Module,
+        adapter_name: str,
+        config: OFTConfig,
+        r: int = 8,
+        fan_in_fan_out: bool = False,
+        **kwargs,
+    ) -> None:
+        super().__init__()
+        OFTLayer.__init__(self, base_layer, **kwargs)
+        self.fan_in_fan_out = fan_in_fan_out
+
+        self._active_adapter = adapter_name
+        self.update_layer(
+            adapter_name,
+            r,
+            config=config,
+        )
+
+    def update_layer(
+        self,
+        adapter_name: str,
+        r: int,
+        config: OFTConfig,
+        inference_mode: bool = False,
+        **kwargs,
+    ):
+        oft_block_size = config.oft_block_size
+        coft = config.coft
+        eps = config.eps
+        block_share = config.block_share
+        init_weights = config.init_weights
+        use_cayley_neumann = config.use_cayley_neumann
+        num_cayley_neumann_terms = config.num_cayley_neumann_terms
+
+        if r == 0 and oft_block_size != 0:
+            if self.in_features % oft_block_size != 0 or oft_block_size > self.in_features:
+                old_oft_block_size = oft_block_size
+                oft_block_size = self.adjust_oft_parameters(self.in_features, oft_block_size)
+                warnings.warn(
+                    f"Invalid `oft_block_size` ({old_oft_block_size})! Adjusted `oft_block_size` to ({oft_block_size})."
+                )
+            r = int(self.in_features // oft_block_size)
+        elif r != 0 and oft_block_size == 0:
+            if self.in_features % r != 0 or r > self.in_features:
+                old_r = r
+                r = self.adjust_oft_parameters(self.in_features, r)
+                warnings.warn(f"Invalid `r` ({old_r})! Adjusted `r` to ({r}).")
+            oft_block_size = int(self.in_features // r)
+        else:
+            raise ValueError(
+                "Something went wrong, please report this error: https://github.com/huggingface/peft/issues"
+            )
+
+        # Create weights with provided shape
+        n_elements = oft_block_size * (oft_block_size - 1) // 2
+        self.oft_embedding_R[adapter_name] = OFTRotationModule(
+            r if not block_share else 1,
+            n_elements,
+            oft_block_size,
+            self.in_features,
+            coft=coft,
+            eps=eps,
+            block_share=block_share,
+            use_cayley_neumann=use_cayley_neumann,
+            num_cayley_neumann_terms=num_cayley_neumann_terms,
+        )
+
+        # Initialize weights
+        self.reset_oft_parameters(adapter_name, init_weights)
+
+        # set oft r and block size
+        self.r[adapter_name] = r
+        self.oft_block_size[adapter_name] = oft_block_size
+
+        # Move new weights to device
+        self._move_adapter_to_device_of_base_layer(adapter_name)
+        self.set_adapter(self.active_adapters, inference_mode=inference_mode)
+
+    def merge(self, safe_merge: bool = False, adapter_names: Optional[list[str]] = None) -> None:
+        """
+        Merge the active adapter weights into the base weights
+
+        Args:
+            safe_merge (`bool`, *optional*):
+                If True, the merge operation will be performed in a copy of the original weights and check for NaNs
+                before merging the weights. This is useful if you want to check if the merge operation will produce
+                NaNs. Defaults to `False`.
+            adapter_names (`list[str]`, *optional*):
+                The list of adapter names that should be merged. If None, all active adapters will be merged. Defaults
+                to `None`.
+        """
+        adapter_names = check_adapters_to_merge(self, adapter_names)
+        if not adapter_names:
+            # no adapter to merge
+            return
+
+        for active_adapter in adapter_names:
+            if active_adapter in self.oft_embedding_R.keys():
+                oft_mat = self.get_delta_weight(active_adapter)
+                if safe_merge or self.quantization_backend is not None:
+                    # safe_merge needs a copy to check for NaNs before writing;
+                    # quantized layers need dequantize -> modify -> re-quantize.
+                    orig_weight = self.get_base_weight()
+                    orig_dtype = orig_weight.dtype
+                    orig_weight = torch.mm(orig_weight.to(oft_mat.dtype), oft_mat)
+
+                    if safe_merge:
+                        # Note that safe_merge will be slower than the normal merge
+                        # because of the NaN check.
+                        if not torch.isfinite(orig_weight).all():
+                            raise ValueError(
+                                f"NaNs detected in the merged weights. The adapter {active_adapter} seems to be broken"
+                            )
+
+                    self.set_base_weight(orig_weight.contiguous().to(orig_dtype))
+                else:
+                    # Non-quantized unsafe merge: write the result directly into the
+                    # existing weight storage to avoid the extra copy that
+                    # set_base_weight would create via .contiguous().
+                    weight = self.get_base_layer().weight.data
+                    result = torch.mm(weight.to(oft_mat.dtype), oft_mat)
+                    weight.copy_(result)
+
+                self.merged_adapters.append(active_adapter)
+
+    def unmerge(self) -> None:
+        """
+        This method unmerges all merged adapter layers from the base weights.
+        """
+        if not self.merged:
+            warnings.warn("Already unmerged. Nothing to do.")
+            return
+
+        while len(self.merged_adapters) > 0:
+            active_adapter = self.merged_adapters.pop()
+            if active_adapter in self.oft_embedding_R.keys():
+                oft_mat = self.get_delta_weight(active_adapter)
+
+                previous_dtype = oft_mat.dtype
+                if previous_dtype != torch.float32:
+                    oft_mat = oft_mat.to(torch.float32)
+
+                orig_weight = self.get_base_weight()
+                orig_dtype = orig_weight.dtype
+                orig_weight = torch.mm(orig_weight.to(oft_mat.dtype), torch.linalg.inv(oft_mat))
+
+                self.set_base_weight(orig_weight.to(orig_dtype))
+
+    def get_delta_weight(self, adapter) -> torch.Tensor:
+        """
+        Compute the delta weight for the given adapter.
+
+        Args:
+            adapter (str):
+                The name of the adapter for which the delta weight should be computed.
+        """
+        device = self.oft_embedding_R[adapter].weight.device
+        dtype = self.oft_embedding_R[adapter].weight.dtype
+
+        # In case users wants to merge the adapter weights that are in
+        # (b)float16 while being on CPU, we need to cast the weights to float32, perform the merge and then cast back to
+        # (b)float16 because some CPUs have slow bf16/fp16 matmuls.
+        cast_to_fp32 = device.type == "cpu" and (dtype == torch.float16 or dtype == torch.bfloat16)
+
+        oft_R_module = self.oft_embedding_R[adapter]
+
+        if cast_to_fp32:
+            # Temporarily work in fp32 for faster CPU matmul
+            original_weight = oft_R_module.weight.data
+            oft_R_module.weight.data = oft_R_module.weight.data.float()
+            oft_mat = oft_R_module.get_weight()
+            oft_R_module.weight.data = original_weight  # restore
+            return oft_mat.to(dtype)
+        else:
+            return oft_R_module.get_weight()
+
+    def _embed(self, input: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
+        base_layer = self.get_base_layer()
+        return F.embedding(
+            input,
+            weight,
+            padding_idx=base_layer.padding_idx,
+            max_norm=base_layer.max_norm,
+            norm_type=base_layer.norm_type,
+            scale_grad_by_freq=base_layer.scale_grad_by_freq,
+            sparse=base_layer.sparse,
+        )
+
+    def forward(self, x: torch.Tensor, *args: Any, **kwargs: Any) -> torch.Tensor:
+        # x is token ids (usually LongTensor); rotation is applied to embedding outputs
+        if self.disable_adapters:
+            if self.merged:
+                self.unmerge()
+            return self.base_layer(x, *args, **kwargs)
+        if self.merged:
+            return self.base_layer(x, *args, **kwargs)
+
+        result = self.base_layer(x, *args, **kwargs)
+        out_dtype = result.dtype
+
+        for active_adapter in self.active_adapters:
+            if active_adapter not in self.oft_embedding_R:
+                continue
+            oft_embedding_R = self.oft_embedding_R[active_adapter]
+            result = self._cast_input_dtype(result, oft_embedding_R.weight.dtype)
+            result = oft_embedding_R(result)
+
+        return result.to(out_dtype)
+
+    def __repr__(self) -> str:
+        rep = super().__repr__()
+        return "oft." + rep
+
+    def extra_repr(self) -> str:
+        return quantization_extra_repr(self)

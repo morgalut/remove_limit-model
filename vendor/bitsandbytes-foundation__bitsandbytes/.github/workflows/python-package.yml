@@ -1,0 +1,415 @@
+name: Python package
+
+on:
+  push: {}
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/python-package.yml"
+      - ".github/scripts/**"
+      - "bitsandbytes/**"
+      - "csrc/**"
+      - "include/**"
+      - "tests/**"
+      - "CMakeLists.txt"
+      - "MANIFEST.in"
+      - "setup.py"
+      - "pyproject.toml"
+  release:
+    types: [published]
+  workflow_dispatch: {} # Allow manual trigger
+  workflow_call: {} # Allow triggering from other worfkflows
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ##
+  # This job matrix builds the CPU versions of the libraries for all supported platforms.
+  ##
+  build-cpu:
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2025, windows-11-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - name: Build C++
+        run: bash .github/scripts/build-cpu.sh
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shared_library_${{ runner.os }}_${{ runner.arch }}
+          path: output/*
+          retention-days: 7
+          if-no-files-found: error
+
+  ##
+  # This job matrix builds the CUDA versions of the libraries for platforms that support CUDA (Linux x64/aarch64 + Windows x64/ARM64)
+  ##
+  build-cuda:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2025]
+        cuda_version:
+          ["11.8.0", "12.4.1", "12.6.3", "12.8.1", "13.0.3", "13.2.1", "13.4.3", "13.5.0"]
+        exclude:
+          # PyTorch has no aarch64 wheels for these CUDA versions.
+          - os: ubuntu-22.04-arm
+            cuda_version: "11.8.0"
+          - os: ubuntu-22.04-arm
+            cuda_version: "12.4.1"
+        include:
+          - os: windows-11-vs2026-arm
+            cuda_version: "13.4.3"
+          - os: windows-11-vs2026-arm
+            cuda_version: "13.5.0"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install CUDA Toolkit
+        if: runner.os == 'Windows'
+        run: ./.github/scripts/install-cuda-windows.ps1 -CudaVersion "${{ matrix.cuda_version }}"
+        shell: pwsh
+      - name: Setup MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+          toolset: ${{ runner.arch == 'X64' && '14.44' || '' }}
+      - name: Build C++
+        run: bash .github/scripts/build-cuda.sh
+        env:
+          CUDA_VERSION: ${{ matrix.cuda_version }}
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shared_library_cuda_${{ runner.os }}_${{ runner.arch }}_${{ matrix.cuda_version }}
+          path: output/*
+          retention-days: 7
+          if-no-files-found: error
+
+  build-xpu:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+        oneapi_version: ["2025", "2026"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build C++ (Linux)
+        if: runner.os == 'Linux'
+        run: bash .github/scripts/build-xpu.sh
+        env:
+          ONEAPI_VERSION: ${{ matrix.oneapi_version }}
+      - name: Build C++ (Windows)
+        if: runner.os == 'Windows'
+        run: .github/scripts/build-xpu-windows.bat
+        shell: cmd
+        env:
+          ONEAPI_VERSION: ${{ matrix.oneapi_version }}
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shared_library_xpu_${{ runner.os }}_${{ runner.arch }}_${{ matrix.oneapi_version }}
+          path: output/*
+          retention-days: 7
+          if-no-files-found: error
+
+  build-rocm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04]
+        rocm_version: ["6.4.4", "7.0.2", "7.1.1", "7.2.4", "7.14.0", "10.0.0"]
+        include:
+          - os: windows-2025
+            rocm_version: "7.2.1"
+          - os: windows-2025
+            rocm_version: "7.14.0"
+          - os: windows-2025
+            rocm_version: "10.0.0"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Clean up disk space
+        if: runner.os == 'Linux'
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+
+          # These are the biggest disk space hogs.
+          sudo rm -rf \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/lib/dotnet \
+            /usr/lib/jvm \
+            /usr/local/.ghcup \
+            /usr/local/lib/android \
+            /usr/share/swift
+
+          echo "Disk space after cleanup:"
+          df -h
+      - name: Setup MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          toolset: "14.44"
+      - name: Build C++
+        run: bash .github/scripts/build-rocm.sh
+        env:
+          ROCM_VERSION: ${{ matrix.rocm_version }}
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shared_library_rocm_${{ runner.os }}_${{ runner.arch }}_${{ matrix.rocm_version }}
+          path: output/*
+          retention-days: 7
+          if-no-files-found: error
+
+  build-wheels:
+    env:
+      # Skip rebuilding the CPU library when building the wheels.
+      BNB_SKIP_CMAKE: 1
+    needs:
+      - build-cpu
+      - build-cuda
+      - build-rocm
+      - build-xpu
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2025, windows-11-arm, macos-15]
+        # The specific Python version is irrelevant in this context as we are only packaging non-C extension
+        # code. This ensures compatibility across Python versions, as compatibility is
+        # dictated by the packaged code itself, not the Python version used for packaging.
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download build artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+          pattern: "shared_library*_${{ runner.os }}_${{ runner.arch }}*"
+          path: output/
+      - name: Copy correct platform shared library
+        shell: bash
+        run: |
+          ls -lR output/
+          cp output/${{ runner.os }}/${{ runner.arch }}/* bitsandbytes/
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install build wheel
+      - run: python -m build -w .
+      - name: Determine and Set Platform Tag, then Tag Wheel
+        shell: bash
+        run: |
+          PLATFORM_TAG=$(python .github/scripts/set_platform_tag.py "${{ runner.arch }}")
+          echo "PLATFORM_TAG=$PLATFORM_TAG"
+          wheel tags --remove --abi-tag=none --python-tag=py3 --platform-tag=$PLATFORM_TAG dist/bitsandbytes-*.whl
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bdist_wheel_${{ runner.os }}_${{ runner.arch }}
+          path: dist/bitsandbytes-*.whl
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+
+  upload-pre-release-wheels:
+    name: Create release and upload artifacts
+    runs-on: ubuntu-latest
+    if: github.ref_name == 'main'
+    permissions:
+      contents: write
+    needs:
+      - build-wheels
+    steps:
+      - name: Download and rename artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: tmp/
+          pattern: "bdist_wheel_*"
+          merge-multiple: true
+
+      - name: Inspect tmp directory after downloading artifacts
+
+        run: |
+          ls -alFR tmp/
+          WHEEL_COUNT=$(find tmp/ -type f -name "*.whl" | wc -l)
+          echo "Found $WHEEL_COUNT wheel files"
+          if [ "$WHEEL_COUNT" -eq 0 ]; then
+            echo "::error::No wheel files found in tmp directory! Cannot proceed with release."
+            exit 1
+          fi
+
+      - name: Move and rename wheel files with pattern replacement
+        run: |
+          mkdir -p wheels/
+
+          # The whole point of the continuous release is to have a stable download link and the only way to have a PEP 440–compliant wheel name
+          # is to use a stable placeholder version. Otherwise, pip won't let you install the wheel. The cool thing is that we can now install the
+          # wheel directly from the GH pre-release which gets updated continuously, e.g.
+          # `pip install https://github.com/bitsandbytes-foundation/bitsandbytes/releases/download/continuous-release_main/bitsandbytes-1.33.7.preview-py3-none-manylinux_2_24_x86_64.whl`
+          STABLE_PLACEHOLDER_VERSION="1.33.7.preview"
+
+          find tmp/ -type f -name '*.whl' -print0 | while IFS= read -r -d '' wheel; do
+            wheel_filename=$(basename "$wheel")
+
+            # Strip off the original version
+            rest=${wheel_filename#bitsandbytes-*-}
+            new_name="bitsandbytes-${STABLE_PLACEHOLDER_VERSION}-${rest}"
+
+            echo "Renaming $wheel_filename → $new_name"
+            mv "$wheel" "wheels/${new_name}"
+          done
+
+      - name: Inspect wheels directory after renaming files
+        run: ls -alFR wheels/
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+
+      - name: Delete old pre-release (if exists)
+        run: |
+          cd repo
+          if gh release view continuous-release_main &>/dev/null; then
+            gh release delete continuous-release_main --cleanup-tag -y
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ensure tag exists
+        run: |
+          cd repo
+          git tag -f continuous-release_main
+          git push -f origin continuous-release_main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate pip install commands for release body
+        run: |
+          cat > body.md << 'ENDOFMARKDOWN'
+          ## Latest `main` pre-release wheel
+
+          This pre-release contains the latest development wheels for all supported platforms, rebuilt automatically on every commit to the `main` branch.
+
+          **How to install:**
+          Pick the correct command for your platform and run it in your terminal:
+
+          ENDOFMARKDOWN
+
+          for whl in wheels/*.whl; do
+            fname=$(basename "$whl")
+            url="https://github.com/bitsandbytes-foundation/bitsandbytes/releases/download/continuous-release_main/$fname"
+
+            if [[ "$fname" == *"manylinux_2_24_x86_64"* ]]; then
+              echo "### Linux (x86_64)" >> body.md
+            elif [[ "$fname" == *"manylinux_2_24_aarch64"* ]]; then
+              echo "### Linux (aarch64)" >> body.md
+            elif [[ "$fname" == *"win_amd64"* ]]; then
+              echo "### Windows (x86_64)" >> body.md
+            elif [[ "$fname" == *"win_arm64"* ]]; then
+              echo "### Windows (arm64)" >> body.md
+            elif [[ "$fname" == *"macosx"* ]]; then
+              echo "### macOS 14+ (arm64)" >> body.md
+            else
+              echo "### Other platform" >> body.md
+            fi
+
+            echo "\`\`\`sh" >> body.md
+            echo "pip install --force-reinstall $url" >> body.md
+            echo "\`\`\`" >> body.md
+            echo "" >> body.md
+          done
+
+          cat >> body.md << 'ENDOFMARKDOWN'
+          > **Custom PyTorch builds (Intel XPU, ROCm, etc.):**
+          > The `--force-reinstall` flag causes pip to re-resolve all dependencies from PyPI, which may replace your custom PyTorch build with the default CUDA variant. To avoid this, add `--no-deps`:
+          > ```sh
+          > pip install --force-reinstall --no-deps https://github.com/bitsandbytes-foundation/bitsandbytes/releases/download/continuous-release_main/bitsandbytes-1.33.7.preview-py3-none-manylinux_2_24_x86_64.whl
+          > ```
+
+          > **Note:**
+          > These wheels are updated automatically with every commit to `main` and become available as soon as the [python-package.yml](.github/workflows/python-package.yml) workflow finishes.
+
+          The version number is replaced with 1.33.7-preview in order to keep the link stable, this however does not affect the installed version at all:
+          ```
+          > pip install https://.../bitsandbytes-1.33.7-preview-py3-none-manylinux_2_24_x86_64.whl
+          Collecting bitsandbytes==1.33.7rc0
+          ...
+          Successfully installed bitsandbytes-0.49.0.dev0
+          ```
+          ENDOFMARKDOWN
+
+          # for debugging:
+          cat body.md
+
+      - name: Create new pre-release and upload artifacts
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          files: wheels/*.whl
+          prerelease: true
+          name: Latest `main` wheel
+          body_path: body.md
+          tag_name: continuous-release_main
+          make_latest: false
+          draft: false
+
+  audit-wheels:
+    needs: build-wheels
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download wheel
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bdist_wheel_${{ runner.os }}_${{ runner.arch }}
+          path: wheels/
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install auditwheel
+      - run: python ./.github/scripts/auditwheel_show.py wheels/* | tee $GITHUB_STEP_SUMMARY
+
+  publish-wheels:
+    name: Publish wheels to PyPI
+    needs: [build-wheels, audit-wheels]
+    runs-on: ubuntu-latest
+    if: |
+      github.repository == 'bitsandbytes-foundation/bitsandbytes'
+      && github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+    environment:
+      name: release
+      url: https://pypi.org/p/bitsandbytes
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist/
+          pattern: "bdist_wheel_*"
+          merge-multiple: true
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          print-hash: true
+          skip-existing: true

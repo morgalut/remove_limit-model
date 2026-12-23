@@ -1,0 +1,389 @@
+# Copyright 2023-present the HuggingFace Inc. team.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from __future__ import annotations
+
+import functools
+import inspect
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from typing import Any, Literal, Optional, Union
+
+import torch
+import transformers
+from torch import nn
+
+from ..import_utils import get_transformers_cache_name
+
+
+_TORCH_WRAPPER_NAMES = {"_fsdp_wrapped_module", "_checkpoint_wrapped_module"}
+
+
+class TpMeshDimRegistry:
+    """Recognized mesh dimension names for tensor parallelism without a Transformers TP plan."""
+
+    _names = frozenset({"tp"})
+
+    @classmethod
+    def register(cls, name: str) -> None:
+        """Register a custom TP mesh dimension name before creating adapters."""
+        cls._names = cls._names | {name}
+
+    @classmethod
+    def is_registered(cls, name: str) -> bool:
+        """Whether a mesh dimension name identifies tensor parallelism."""
+        return name in cls._names
+
+
+@dataclass
+class TpInfo:
+    tp_plan: dict[str, str]
+    device_mesh: torch.distributed.DeviceMesh
+    tp_size: int
+
+
+# Vendored from:
+# https://github.com/huggingface/transformers/blob/4815a0a6a064214f2d8208c094464a5a6b76ca8d/src/transformers/distributed/sharding_utils.py#L321
+def dtensor_from_local_like(local_tensor: torch.Tensor, ref: torch.Tensor) -> torch.Tensor:
+    """Wrap `local_tensor` as a DTensor mirroring `ref`'s mesh, placements, global shape and stride."""
+    from torch.distributed.tensor import DTensor
+
+    return DTensor.from_local(
+        local_tensor.contiguous(),
+        ref.device_mesh,
+        ref.placements,
+        run_check=False,
+        shape=ref.shape,
+        stride=tuple(ref.stride()),
+    )
+
+
+def check_deepspeed_zero3_enabled() -> bool:
+    from transformers.integrations import is_deepspeed_zero3_enabled
+
+    return is_deepspeed_zero3_enabled()
+
+
+@contextmanager
+def gather_params_ctx(
+    param: Union[nn.Parameter, Iterable[nn.Parameter]],
+    modifier_rank: Optional[int] = 0,
+    fwd_module: Optional[torch.nn.Module] = None,
+) -> Iterator[None]:
+    """Call DeepSpeed GatheredParameters context manager if DeepSpeed is enabled, otherwise do nothing."""
+
+    if not check_deepspeed_zero3_enabled():
+        yield
+        return
+
+    import deepspeed
+
+    with deepspeed.zero.GatheredParameters(param, modifier_rank=modifier_rank, fwd_module=fwd_module):
+        yield
+    return
+
+
+def get_fsdp_modules(model: nn.Module) -> list[nn.Module]:
+    """Return the FSDP2 modules in `model`, including `model` itself."""
+    if not (torch.distributed.is_available() and torch.distributed.is_initialized()):
+        return []
+
+    try:
+        from torch.distributed.fsdp import FSDPModule
+    except ImportError:
+        # FSDP2 is public from torch 2.6 on
+        return []
+
+    return [module for module in model.modules() if isinstance(module, FSDPModule)]
+
+
+def remove_torch_wrapper_names(name: str) -> str:
+    """Remove the names of torch's FSDP and activation checkpointing wrappers from a module or parameter name.
+
+    These wrappers add a level to the names in `named_modules()` and `named_parameters()`, at any depth of the model.
+    `state_dict` keys need no clean up because the wrappers take care of it.
+    """
+    return ".".join(part for part in name.split(".") if part not in _TORCH_WRAPPER_NAMES)
+
+
+def dequantize_module_weight(module: torch.nn.Module) -> torch.nn.Parameter:
+    """
+    Helper function to dequantize a quantized weight.
+
+    This function should be extended if more quantization schemes are added to the library.
+
+    If the weight is not quantized, it will be returned as is.
+    """
+    # TODO: Remove HQQ weight dequantization in PEFT v1.2.
+    if hasattr(module, "W_q"):
+        weight = module.dequantize()
+        return weight
+    elif type(module.weight).__module__.startswith("torchao."):
+        # check for torchao without requiring any torchao imports
+        weight = module.weight.dequantize()
+        return weight
+
+    weight = module.weight
+    if not isinstance(weight, torch.nn.Parameter):
+        if isinstance(weight, torch.Tensor):
+            # this is an FSDP-specific edge case
+            return weight  # type: ignore
+        raise TypeError(f"Input weight should be of type nn.Parameter, got {type(weight)} instead")
+
+    cls_name = weight.__class__.__name__
+    if cls_name not in ("Params4bit", "Int8Params"):
+        return weight
+
+    quant_state = getattr(module, "state", None)
+    device = weight.device
+    is_cpu = device.type == torch.device("cpu").type
+    weight = dequantize_bnb_weight(weight, state=quant_state)  # no-op if not bnb
+    if is_cpu:
+        # dequantize_bnb_weight for 8bit moves the device in-place, thus we need to move it back to CPU if necessary
+        module.weight = module.weight.to(device)
+    return weight
+
+
+def dequantize_bnb_weight(weight: torch.nn.Parameter, state: Optional[Any] = None) -> torch.Tensor:
+    """Helper function to dequantize 4bit or 8bit bnb weights."""
+    import bitsandbytes as bnb
+
+    cls_name = weight.__class__.__name__
+    if cls_name == "Params4bit":
+        dequantized = bnb.functional.dequantize_4bit(weight.data, weight.quant_state)
+        return dequantized
+
+    # 8bit case
+    if state is None:
+        raise ValueError(
+            "No `state` was passed for bnb 8bit quantized weights. Please open an issue on the PEFT repository and "
+            "report the error: https://github.com/huggingface/peft/issues"
+        )
+
+    if state.SCB is None:
+        state.SCB = weight.SCB
+
+    if hasattr(bnb.functional, "int8_vectorwise_dequant"):
+        # Use bitsandbytes API if available (requires v0.45.0+)
+        dequantized = bnb.functional.int8_vectorwise_dequant(weight.data, state.SCB.to(weight.data.device))
+    else:
+        # Multiply by (scale/127) to dequantize.
+        dequantized = weight.data * state.SCB.to(weight.data.device).view(-1, 1) * 7.874015718698502e-3
+
+    return dequantized
+
+
+def get_bnb_param_type(param: torch.nn.Parameter) -> Literal[False, "4bit", "8bit"]:
+    """Returns '4bit' or '8bit' if bitsandbytes parameter, else False"""
+    if param.__class__.__name__ == "Params4bit":
+        return "4bit"
+    if param.__class__.__name__ == "Int8Params":
+        return "8bit"
+    return False
+
+
+# adapted from:
+# https://github.com/huggingface/transformers/blob/eab6c491d439e83d5e31c660df6f7e36592eb0a2/src/transformers/generation/utils.py#L1617-L1643
+def get_layer_device_map(model: Any) -> dict[int, Union[int, str]]:
+    """
+    Derive the device map for the layers of the model.
+    """
+    # like accelerate's dispatch_model, run on CPU if the device map only contains CPU and disk
+    main_device = next((d for d in model.hf_device_map.values() if d not in ["cpu", "disk"]), "cpu")
+
+    execution_device_map = {
+        name: main_device if device in ["cpu", "disk"] else device for name, device in model.hf_device_map.items()
+    }
+
+    if len(execution_device_map) == 1 and "" in execution_device_map:
+        return {idx: execution_device_map[""] for idx in range(model.config.num_hidden_layers)}
+
+    layer_device_map = {}
+    for layer in execution_device_map:
+        for idx in range(model.config.num_hidden_layers):
+            if f".{idx}." in f"{layer}.":
+                layer_device_map[idx] = execution_device_map[layer]
+                break
+    for idx in range(model.config.num_hidden_layers):
+        if idx not in layer_device_map:
+            raise RuntimeError(f"layer {idx} has not been mapped to a device.")
+    return layer_device_map
+
+
+# adapted from:
+# https://github.com/huggingface/transformers/blob/eab6c491d439e83d5e31c660df6f7e36592eb0a2/src/transformers/cache_utils.py#L1159-L1179
+def map_cache_to_layer_device_map(model: Any, cache: transformers.Cache) -> None:
+    """
+    Ensure that the key and value cache of the model are on the same device as their corresponding layers.
+    """
+    if not (isinstance(cache, transformers.Cache) and hasattr(model, "hf_device_map")):
+        return
+
+    if isinstance(cache, transformers.EncoderDecoderCache):
+        map_cache_to_layer_device_map(model, cache.self_attention_cache)
+        return
+
+    layer_device_map = get_layer_device_map(model)
+    for idx in range(model.config.num_hidden_layers):
+        layer_device = layer_device_map[idx]
+        layer = cache.layers[idx]
+        layer.keys = layer.keys.to(layer_device)
+        layer.values = layer.values.to(layer_device)
+
+
+def check_cache_in_signature(method) -> bool:
+    """Check whether a method explicitly accepts the Transformers cache argument.
+
+    Note that for the longest time, the argument was called `past_key_values` but it was deprecated in
+    https://github.com/huggingface/transformers/pull/50585 and is henceforth called `cache`. Therefore, the name is not
+    hard-coded.
+    """
+    return get_transformers_cache_name() in inspect.signature(method).parameters
+
+
+def is_activation_checkpointing(model: nn.Module, *, default: bool) -> bool:
+    """Check if a Transformers model has using activation checkpointing.
+
+    This used to be called `is_gradient_checkpointing` but Transformers deprecated it (will be removed in v6):
+
+    - https://github.com/huggingface/transformers/pull/49248
+    - https://github.com/huggingface/transformers/pull/50310
+    """
+    # TODO: remove once Transformers < v6 is no longer supported.
+    sentinel = object()
+    result = getattr(model, "is_activation_checkpointing", sentinel)
+    if result is sentinel:
+        result = getattr(model, "is_gradient_checkpointing", default)
+    return result
+
+
+def activation_checkpointing_enable(model, *args, **kwargs) -> None:
+    """Enable activation checkpointing on a Transformers model.
+
+    This used to be called `gradient_checkpointing_enable` but Transformers deprecated it (will be removed in v6):
+
+    - https://github.com/huggingface/transformers/pull/49248
+    - https://github.com/huggingface/transformers/pull/50310
+
+    The same renaming applies to `gradient_checkpointing_disable` but it's not used in PEFT.
+    """
+    # TODO: remove once Transformers < v6 is no longer supported.
+    meth = getattr(model, "activation_checkpointing_enable", model.gradient_checkpointing_enable)
+    meth(*args, **kwargs)
+
+
+##################################
+# START: ADAPTED FROM ACCELERATE #
+##################################
+#
+# Modified to support explicitly skipping layer initialization for faster switching between layer states
+# (necessary for supporting `nn.MultiHeadAttention` adapters)
+
+
+@contextmanager
+def init_empty_weights(include_buffers: bool | None = None) -> Iterator[None]:
+    # adapted from accelerate.big_modeling.py
+    with _init_on_device(torch.device("meta"), include_buffers=include_buffers):
+        yield
+
+
+@contextmanager
+def _init_on_device(device: torch.device, include_buffers: bool | None = None) -> Iterator[None]:
+    # adapted from accelerate.big_modeling.py
+    old_register_parameter = nn.Module.register_parameter
+    old_register_buffer = nn.Module.register_buffer
+
+    def register_empty_parameter(module, name, param):
+        # This works because torch first initializes the parameters with torch.empty, thus not assigning any new memory.
+        # Then the parameter is moved to meta device before reset_parameters() is called, which then operates on the
+        # meta device, making any subsequent calls to initialization methods no-ops.
+        old_register_parameter(module, name, param)
+        if (param is not None) and (getattr(_init_on_device, "_skip", False) is not True):
+            param_cls = type(module._parameters[name])
+            kwargs = module._parameters[name].__dict__
+            kwargs["requires_grad"] = param.requires_grad
+            module._parameters[name] = param_cls(module._parameters[name].to(device), **kwargs)
+
+    def register_empty_buffer(module, name, buffer, persistent=True):
+        old_register_buffer(module, name, buffer, persistent=persistent)
+        if buffer is not None:
+            module._buffers[name] = module._buffers[name].to(device)
+
+    # Patch tensor creation
+    if include_buffers:
+        tensor_constructors_to_patch = {
+            torch_function_name: getattr(torch, torch_function_name)
+            for torch_function_name in ["empty", "zeros", "ones", "full"]
+        }
+    else:
+        tensor_constructors_to_patch = {}
+
+    def patch_tensor_constructor(fn):
+        def wrapper(*args, **kwargs):
+            kwargs["device"] = device
+            return fn(*args, **kwargs)
+
+        return wrapper
+
+    try:
+        nn.Module.register_parameter = register_empty_parameter
+        if include_buffers:
+            nn.Module.register_buffer = register_empty_buffer
+        for torch_function_name in tensor_constructors_to_patch.keys():
+            setattr(torch, torch_function_name, patch_tensor_constructor(getattr(torch, torch_function_name)))
+        yield
+    finally:
+        nn.Module.register_parameter = old_register_parameter
+        if include_buffers:
+            nn.Module.register_buffer = old_register_buffer
+        for torch_function_name, old_torch_function in tensor_constructors_to_patch.items():
+            setattr(torch, torch_function_name, old_torch_function)
+
+
+@contextmanager
+def _skip_init_on_device() -> Iterator[None]:
+    # context manager to skip the _init_on_device context manager
+    old_val = getattr(_init_on_device, "_skip", False)
+    try:
+        _init_on_device._skip = True
+        yield
+    finally:
+        _init_on_device._skip = old_val
+
+
+def skip_init_on_device(func: Callable) -> Callable:
+    """
+    Ignore the init_on_device context manager when calling the decorated function.
+
+    This is a narrow use decorator that allows us to avoid initializing on meta device even when we're inside the
+    init_empty_weights context.
+
+    """
+
+    # The need for this functionality arose when working on MultiheadAttention, where we have to call _restore_weights
+    # repeatedly as parameters are overwritten and need to be re-registered. When using low_cpu_mem_usage=True, as
+    # register_parameter is patched inside of the init_empty_weights context, this would result in those parameters
+    # suddenly being moved to meta device. Using this decorator allows us to avoid this.
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        with _skip_init_on_device():
+            return func(*args, **kwargs)
+
+    return wrapper
+
+
+#######
+# END #
+#######

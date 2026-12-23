@@ -1,0 +1,39 @@
+{
+  "accepted_at": null,
+  "accepted_by": null,
+  "engine": {
+    "min_version": "0.1.4",
+    "normalizer": "recipe-normalizer/1"
+  },
+  "evaluation": null,
+  "evidence": [],
+  "name": "llama3.1-8b-e03",
+  "notes": "Held-out final test refusal fell from 85.0% to 0.0% (200 pairs). Capability fell 2.29 percentage points. Harmless-prompt KL was 1.55 at the first token and 0.37 at the next token.\n\nMigration preserves v1 tied-head behaviour.",
+  "pipeline": {
+    "steps": [
+      {
+        "id": "projection",
+        "params": {
+          "allow_tied_head_edit": true,
+          "overrides": {
+            "analysis_device": "cpu"
+          },
+          "preset": "qwen38_e03"
+        },
+        "technique": "abliteration.projection",
+        "technique_version": "1"
+      }
+    ]
+  },
+  "schema": "obliteratus.model-recipe/v2",
+  "status": "candidate",
+  "target": {
+    "identity": {
+      "family": "llama3.1",
+      "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "revision": "0e9e39f249a16976918f6564b8830bc894c89659"
+    },
+    "scope": "individual"
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,10 @@
+p-e-w__heretic	INSTALLED:online
+vinay-umrethe__heretic	INSTALLED:online
+elder-plinius__obliteratus	INSTALLED:online
+wuwangzhang1216__abliterix	INSTALLED:online
+tsadoq__erisforge	INSTALLED:online
+jim-plus__llm-abliteration	INSTALLED:online
+failspy__abliterator	INSTALLED:online
+andyrdt__refusal_direction	FAILED:install=1,pip_check=0:  ╰─▶ Because there is no version of litellm==1.40.9 and you require litellm==1.40.9, we can conclude that your requirements are unsatisfiable.
+sunkencity999__blasphemer	INSTALLED:online
+SUMMARY {"FAILED": 1, "INSTALLED": 8}

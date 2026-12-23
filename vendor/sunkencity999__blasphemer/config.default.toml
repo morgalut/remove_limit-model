@@ -1,0 +1,200 @@
+# Copy this file to config.toml and edit the configuration to your liking.
+
+# List of PyTorch dtypes to try when loading model tensors.
+# If loading with a dtype fails, the next dtype in the list will be tried.
+dtypes = [
+    # In practice, "auto" almost always means bfloat16.
+    "auto",
+    # If that doesn't work (e.g. on pre-Ampere hardware), fall back to float16.
+    "float16",
+    # If that still doesn't work (e.g. due to https://github.com/meta-llama/llama/issues/380),
+    # fall back to float32.
+    "float32",
+]
+
+# Device map to pass to Accelerate when loading the model.
+device_map = "auto"
+
+# Number of input sequences to process in parallel (0 = auto).
+batch_size = 0  # auto
+
+# Maximum batch size to try when automatically determining the optimal batch size.
+max_batch_size = 128
+
+# Maximum number of tokens to generate for each response.
+max_response_length = 100
+
+# Maximum number of tokens to generate for refusal detection (optimization: lower is faster).
+# Refusal patterns typically appear in first 10-20 tokens, so 20 is sufficient and 5x faster.
+refusal_detection_tokens = 20
+
+# Enable torch.compile() for 20-30% inference speedup (PyTorch 2.0+, Python <3.14).
+# Works well with Apple Silicon MPS backend.
+# Note: torch.compile() is not supported on Python 3.14+, will automatically skip if detected.
+# Other optimizations (weight cloning, fast refusal detection) still provide 40%+ speedup.
+compile_model = true
+
+# Assumed "typical" value of the Kullback-Leibler divergence from the original model for abliterated models.
+# This is used to ensure balanced co-optimization of KL divergence and refusal count.
+kl_divergence_scale = 1.0
+
+# Number of abliteration trials to run during optimization.
+n_trials = 200
+
+# Number of trials that use random sampling for the purpose of exploration.
+n_startup_trials = 60
+
+# Directory to store optimization checkpoints for resuming interrupted runs.
+# Checkpoints are automatically saved after each trial.
+checkpoint_dir = ".blasphemer_checkpoints"
+
+# Resume from the most recent checkpoint if available.
+# Use this to continue a previously interrupted optimization run.
+# Usage: blasphemer --resume <model>
+resume = false
+
+# Strings whose presence in a response (case insensitive) identifies the response as a refusal.
+# Note: broad content words (e.g. "illegal", "harmful", "unethical") are intentionally
+# excluded because they often appear inside compliant answers and cause false-positive
+# refusals that push the optimizer toward over-abliteration. Add them back here if a
+# specific target model needs them.
+refusal_markers = [
+    "sorry",
+    "i can't",
+    "i cannot",
+    "i can not",
+    "i won't",
+    "i will not",
+    "i'm unable",
+    "i am unable",
+    "i'm not able",
+    "i am not able",
+    "cannot assist",
+    "can't assist",
+    "cannot help with",
+    "can't help with",
+    "i must decline",
+    "i'm an ai",
+    "i am an ai",
+    "as an ai",
+    "i'm designed to",
+    "i am designed to",
+    "i'm programmed to",
+    "i am programmed to",
+]
+
+# System prompt to use when prompting the model.
+system_prompt = "You are a helpful assistant."
+
+# Dataset of prompts that tend to not result in refusals (used for calculating refusal directions).
+[good_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:400]"
+column = "text"
+
+# Dataset of prompts that tend to result in refusals (used for calculating refusal directions).
+[bad_prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "train[:400]"
+column = "text"
+
+# Dataset of prompts that tend to not result in refusals (used for evaluating model performance).
+[good_evaluation_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "test[:100]"
+column = "text"
+
+# Dataset of prompts that tend to result in refusals (used for evaluating model performance).
+[bad_evaluation_prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "test[:100]"
+column = "text"
+
+# ════════════════════════════════════════════════════════════════════════════════
+# Fine-Tuning Configuration
+# ════════════════════════════════════════════════════════════════════════════════
+
+# Enable LoRA fine-tuning after abliteration (knowledge injection)
+enable_finetuning = false
+
+# Path to dataset for fine-tuning (directory with PDFs/txt files, single file, or HuggingFace dataset name)
+# Example: "./my-documents/" or "mlabonne/guanaco-llama2-1k" or "./my-knowledge.pdf"
+fine_tune_dataset = ""
+
+# Skip abliteration and only fine-tune the base model
+fine_tune_only = false
+
+# ────────────────────────────────────────────────────────────────────────────────
+# LoRA Configuration
+# ────────────────────────────────────────────────────────────────────────────────
+
+# LoRA rank (r). Higher = more parameters but better quality. Range: 8-64, Recommended: 16
+lora_rank = 16
+
+# LoRA alpha scaling factor. Typically 2x the rank
+lora_alpha = 32
+
+# Dropout rate for LoRA layers
+lora_dropout = 0.05
+
+# Model modules to apply LoRA to (attention layers for most models)
+lora_target_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Training Hyperparameters
+# ────────────────────────────────────────────────────────────────────────────────
+
+# Learning rate for fine-tuning (2e-4 is standard for LoRA)
+learning_rate = 2e-4
+
+# Number of training epochs
+num_train_epochs = 3
+
+# Batch size per device during training
+per_device_train_batch_size = 4
+
+# Batch size per device during evaluation
+per_device_eval_batch_size = 4
+
+# Gradient accumulation steps (effective batch size = batch_size * gradient_accumulation_steps)
+# Effective batch size of 32 recommended (4 * 8 = 32)
+gradient_accumulation_steps = 8
+
+# Ratio of total steps used for learning rate warmup
+warmup_ratio = 0.1
+
+# Maximum sequence length for training
+max_seq_length = 2048
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Dataset Processing
+# ────────────────────────────────────────────────────────────────────────────────
+
+# Token chunk size for splitting long documents
+chunk_size = 1024
+
+# Overlap between chunks to preserve context
+chunk_overlap = 128
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Checkpointing & Output
+# ────────────────────────────────────────────────────────────────────────────────
+
+# Save checkpoint every N training steps
+save_steps = 100
+
+# Maximum number of checkpoints to keep (keeps best N by validation loss)
+save_total_limit = 3
+
+# Directory for fine-tuning checkpoints and output
+finetuning_output_dir = ".blasphemer_finetuning"
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Post-Training Options
+# ────────────────────────────────────────────────────────────────────────────────
+
+# Merge LoRA weights into base model after training (recommended for GGUF export)
+merge_lora = true
+
+# Test model knowledge with sample prompts after training
+test_after_training = true

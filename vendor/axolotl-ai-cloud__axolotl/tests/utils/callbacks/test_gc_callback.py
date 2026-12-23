@@ -1,0 +1,82 @@
+"""Tests for the GCCallback"""
+
+from unittest.mock import MagicMock, patch
+
+from axolotl.utils.callbacks import GCCallback
+
+
+class TestGCCallback:
+    """Tests for GCCallback which handles Python gc.collect() during training."""
+
+    def test_init_with_gc_collect_steps(self):
+        cb = GCCallback(gc_collect_steps=10)
+        assert cb.gc_collect_steps == 10
+
+    def test_init_with_negative_gc_collect_steps(self):
+        cb = GCCallback(gc_collect_steps=-1)
+        assert cb.gc_collect_steps == -1
+
+    def test_init_with_legacy_gc_steps(self):
+        cb = GCCallback(gc_steps=5)
+        assert cb.gc_collect_steps == 5
+
+    def test_init_gc_collect_steps_overrides_gc_steps(self):
+        cb = GCCallback(gc_collect_steps=10, gc_steps=5)
+        assert cb.gc_collect_steps == 10
+
+    def test_init_default(self):
+        cb = GCCallback()
+        assert cb.gc_collect_steps == -1
+
+    @patch("axolotl.utils.callbacks.clear_device_cache")
+    def test_gc_clears_device_cache_with_collection(self, mock_clear):
+        GCCallback(gc_collect_steps=1)._gc()
+        mock_clear.assert_called_once_with(garbage_collection=True)
+
+    @patch("axolotl.utils.callbacks.clear_device_cache")
+    def test_on_step_end_periodic_gc(self, mock_clear):
+        cb = GCCallback(gc_collect_steps=5)
+        args = MagicMock()
+        args.save_strategy = "no"
+        state = MagicMock()
+        state.global_step = 10
+        state.save_steps = 0
+        state.max_steps = 100
+        control = MagicMock()
+        control.should_evaluate = False
+
+        cb.on_step_end(args, state, control)
+
+        # Step 10 % 5 == 0, so GC should have been called
+        mock_clear.assert_called_once()
+
+    @patch("axolotl.utils.callbacks.clear_device_cache")
+    def test_on_step_end_no_gc_when_not_on_interval(self, mock_clear):
+        cb = GCCallback(gc_collect_steps=5)
+        args = MagicMock()
+        args.save_strategy = "no"
+        state = MagicMock()
+        state.global_step = 7
+        state.save_steps = 0
+        state.max_steps = 100
+        control = MagicMock()
+        control.should_evaluate = False
+
+        cb.on_step_end(args, state, control)
+
+        # Step 7 % 5 != 0, so GC should not have been called
+        mock_clear.assert_not_called()
+
+    @patch("axolotl.utils.callbacks.clear_device_cache")
+    def test_on_step_end_gc_before_eval(self, mock_clear):
+        cb = GCCallback(gc_collect_steps=-1)
+        args = MagicMock()
+        state = MagicMock()
+        state.global_step = 3
+        control = MagicMock()
+        control.should_evaluate = True
+
+        cb.on_step_end(args, state, control)
+
+        mock_clear.assert_called_once()
+        assert cb.next_gc_on_begin_step == 4

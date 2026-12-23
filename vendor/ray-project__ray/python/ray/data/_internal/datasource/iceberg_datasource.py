@@ -1,0 +1,495 @@
+"""Module to read an iceberg table into a Ray Dataset, by using the Ray Datasource API."""
+
+import heapq
+import itertools
+import logging
+from dataclasses import dataclass
+from functools import partial
+from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Optional, Set, Tuple, Union
+
+import pyarrow as pa
+
+import ray
+from ray.data._internal.arrow_block import _BATCH_SIZE_PRESERVING_STUB_COL_NAME
+from ray.data._internal.datasource_v2.formats.iceberg.iceberg_utils import (
+    _estimate_inmemory_file_size,
+    _get_empty_projection_schema,
+    _IcebergExpressionVisitor,
+    check_pyiceberg_version,
+)
+from ray.data._internal.object_extensions.arrow import raise_on_pickle_object_columns
+from ray.data._internal.untrusted_unpickling import allow_unsafe_unpickling
+from ray.data._internal.util import _check_import
+from ray.data.block import Block, BlockAccessor, BlockMetadata
+from ray.data.datasource.datasource import Datasource, ReadTask
+from ray.data.expressions import Expr
+from ray.util.annotations import DeveloperAPI
+
+if TYPE_CHECKING:
+    from pyiceberg.catalog import Catalog
+    from pyiceberg.expressions import BooleanExpression
+    from pyiceberg.io import FileIO
+    from pyiceberg.manifest import DataFile
+    from pyiceberg.schema import Schema
+    from pyiceberg.table import DataScan, FileScanTask, Table
+    from pyiceberg.table.metadata import TableMetadata
+
+    from ray.data.context import DataContext
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class _IcebergReadTaskSharedState:
+    table_io: "FileIO"
+    table_metadata: "TableMetadata"
+    row_filter: "BooleanExpression"
+    case_sensitive: bool
+    limit: Optional[int]
+    schema: "Schema"
+    empty_projection: bool
+    read_file_tasks_sequentially: bool
+
+
+def _resolve_shared_read_state(
+    state_ref: "ray.ObjectRef",
+) -> _IcebergReadTaskSharedState:
+    # Ray's own object, so it may be unpickled inside the guard.
+    with allow_unsafe_unpickling():
+        return ray.get(state_ref)
+
+
+def _get_read_task(
+    tasks: Iterable["FileScanTask"],
+    table_io: "FileIO",
+    table_metadata: "TableMetadata",
+    row_filter: "BooleanExpression",
+    case_sensitive: bool,
+    limit: Optional[int],
+    schema: "Schema",
+    empty_projection: bool = False,
+    read_file_tasks_sequentially: bool = True,
+) -> Iterable[Block]:
+    def _generate_tables() -> Iterable[pa.Table]:
+        from pyiceberg.io.pyarrow import ArrowScan, schema_to_pyarrow
+
+        def _create_scanner(scan_limit: Optional[int]) -> ArrowScan:
+            return ArrowScan(
+                table_metadata=table_metadata,
+                io=table_io,
+                row_filter=row_filter,
+                projected_schema=schema,
+                case_sensitive=case_sensitive,
+                limit=scan_limit,
+            )
+
+        if not read_file_tasks_sequentially:
+            result_table = _create_scanner(limit).to_table(tasks=tasks)
+            for batch in result_table.to_batches():
+                yield pa.Table.from_batches([batch])
+            return
+
+        target_schema = schema_to_pyarrow(schema, include_field_ids=False)
+        rows_remaining = limit
+        scanner = _create_scanner(None) if rows_remaining is None else None
+        for task in tasks:
+            if rows_remaining is not None and rows_remaining <= 0:
+                break
+
+            # Scan one file at a time. ArrowScan.to_record_batches() materializes
+            # all batches for each FileScanTask in its thread pool, so passing the
+            # full task chunk can retain several files before yielding any output.
+            # Singleton calls can reread delete files shared by multiple data
+            # files, but avoid relying on PyIceberg's private scan APIs.
+            if rows_remaining is not None:
+                scanner = _create_scanner(rows_remaining)
+            assert scanner is not None
+            for batch in scanner.to_record_batches(tasks=(task,)):
+                if rows_remaining is not None:
+                    rows_remaining -= len(batch)
+                yield pa.Table.from_batches([batch.cast(target_schema)])
+
+    for table in _generate_tables():
+        # PyIceberg decodes files on its own threads, which run without the
+        # unpickling guard, so check each table on this guarded thread.
+        raise_on_pickle_object_columns(table)
+        if empty_projection:
+            # The scan read a boolean-typed stub, see
+            # ``_get_empty_projection_schema``. Re-derive it through Ray's own
+            # empty projection so the column is ``null``-typed, matching the
+            # schema we report and every other reader's stub.
+            table = BlockAccessor.for_block(table).select([])
+        yield table
+
+
+def _get_read_task_from_shared_state(
+    tasks: Iterable["FileScanTask"],
+    state_ref: "ray.ObjectRef",
+) -> Iterable[Block]:
+    state = _resolve_shared_read_state(state_ref)
+    yield from _get_read_task(
+        tasks=tasks,
+        table_io=state.table_io,
+        table_metadata=state.table_metadata,
+        row_filter=state.row_filter,
+        case_sensitive=state.case_sensitive,
+        limit=state.limit,
+        schema=state.schema,
+        empty_projection=state.empty_projection,
+        read_file_tasks_sequentially=state.read_file_tasks_sequentially,
+    )
+
+
+@DeveloperAPI
+class IcebergDatasource(Datasource):
+    """Iceberg datasource to read Iceberg tables into a Ray Dataset. This module heavily
+    uses PyIceberg to read iceberg tables. All the routines in this class override
+    `ray.data.Datasource`.
+    """
+
+    def __init__(
+        self,
+        table_identifier: str,
+        row_filter: Union[str, "BooleanExpression"] = None,
+        selected_fields: Tuple[str, ...] = ("*",),
+        snapshot_id: Optional[int] = None,
+        scan_kwargs: Optional[Dict[str, Any]] = None,
+        catalog_kwargs: Optional[Dict[str, Any]] = None,
+    ):
+        """Initialize an IcebergDatasource.
+
+        Args:
+            table_identifier: Fully qualified table identifier (i.e.,
+                "db_name.table_name")
+            row_filter: A PyIceberg BooleanExpression to use to filter the data *prior*
+                 to reading
+            selected_fields: Which columns from the data to read, passed directly to
+                PyIceberg's load functions
+            snapshot_id: Optional snapshot ID for the Iceberg table
+            scan_kwargs: Optional arguments to pass to PyIceberg's Table.scan()
+                function
+            catalog_kwargs: Optional arguments to use when setting up the Iceberg
+                catalog
+        """
+        # Initialize parent class to set up predicate pushdown mixin
+        super().__init__()
+
+        _check_import(self, module="pyiceberg", package="pyiceberg")
+        check_pyiceberg_version()
+        from pyiceberg.expressions import AlwaysTrue
+
+        # Copy both dicts: we pop ``name`` from the catalog kwargs and write
+        # ``snapshot_id`` into the scan kwargs, and doing that in place would
+        # break a second read that reuses the caller's dict.
+        self._scan_kwargs = dict(scan_kwargs) if scan_kwargs is not None else {}
+        self._catalog_kwargs = (
+            dict(catalog_kwargs) if catalog_kwargs is not None else {}
+        )
+
+        if "name" in self._catalog_kwargs:
+            self._catalog_name = self._catalog_kwargs.pop("name")
+        else:
+            self._catalog_name = "default"
+
+        self.table_identifier = table_identifier
+
+        self._row_filter = row_filter if row_filter is not None else AlwaysTrue()
+        # Convert selected_fields to projection_map (identity mapping if specified)
+        # Note: Empty tuple () means no columns, None/"*" means all columns
+        if selected_fields is None or selected_fields == ("*",):
+            self._projection_map = None
+        else:
+            self._projection_map = {col: col for col in selected_fields}
+
+        if snapshot_id:
+            self._scan_kwargs["snapshot_id"] = snapshot_id
+
+        self._plan_files = None
+        self._table = None
+
+    def _get_catalog(self) -> "Catalog":
+        from pyiceberg import catalog
+
+        return catalog.load_catalog(self._catalog_name, **self._catalog_kwargs)
+
+    @property
+    def table(self) -> "Table":
+        """Return the table reference from the catalog"""
+        if self._table is None:
+            catalog = self._get_catalog()
+            self._table = catalog.load_table(self.table_identifier)
+        return self._table
+
+    @property
+    def plan_files(self) -> List["FileScanTask"]:
+        """Return the plan files specified by this query"""
+        # Calculate and cache the plan_files if they don't already exist
+        if self._plan_files is None:
+            data_scan = self._get_data_scan()
+            # Annotated ``Iterable[FileScanTask]``; a list today, but this cache
+            # is iterated more than once, so don't depend on that.
+            self._plan_files = list(data_scan.plan_files())
+
+        return self._plan_files
+
+    def apply_predicate(self, predicate_expr: Expr) -> "IcebergDatasource":
+        """Push a predicate down, discarding plan files planned without it.
+
+        The base implementation shallow-copies, so the clone would inherit a
+        cache planned before this predicate existed: all-``AlwaysTrue``
+        residuals, which ``get_read_tasks`` turns into an unfiltered row count
+        for a filtered read.
+        """
+        return self._invalidate_plan_files(super().apply_predicate(predicate_expr))
+
+    def apply_projection(
+        self, projection_map: Optional[Dict[str, str]]
+    ) -> "IcebergDatasource":
+        """Push a projection down, discarding plan files planned without it.
+
+        The projected columns are part of the scan, so a cache built for a
+        different projection does not belong to the clone. See ``apply_predicate``.
+        """
+        return self._invalidate_plan_files(super().apply_projection(projection_map))
+
+    def _invalidate_plan_files(self, clone: "IcebergDatasource") -> "IcebergDatasource":
+        """Drop ``clone``'s inherited plan-file cache, so it re-plans its scan."""
+        # ``self`` signals "no pushdown applied": no clone, cache still valid.
+        if clone is not self:
+            clone._plan_files = None
+        return clone
+
+    def _get_combined_filter(self) -> "BooleanExpression":
+        """Get the combined filter including both row_filter and pushed-down predicates."""
+        combined_filter = self._row_filter
+
+        if self._predicate_expr is not None:
+            # Convert Ray Data expression to PyIceberg expression using internal visitor
+            visitor = _IcebergExpressionVisitor()
+            iceberg_filter = visitor.visit(self._predicate_expr)
+
+            # Combine with existing row_filter using AND
+            from pyiceberg.expressions import AlwaysTrue, And
+
+            if not isinstance(combined_filter, AlwaysTrue):
+                combined_filter = And(combined_filter, iceberg_filter)
+            else:
+                combined_filter = iceberg_filter
+
+        return combined_filter
+
+    def _is_empty_projection(self) -> bool:
+        """Whether the pushed-down projection selects no columns at all."""
+        return self._get_data_columns() == []
+
+    def _get_data_scan(self) -> "DataScan":
+        # Get the combined filter
+        combined_filter = self._get_combined_filter()
+
+        # Convert back to tuple for PyIceberg API (None -> ("*",)). An empty
+        # projection also scans everything: it selects its own columns through
+        # the projected schema instead, see ``_get_empty_projection_schema``.
+        data_columns = self._get_data_columns()
+        if not data_columns:
+            selected_fields = ("*",)
+        else:
+            selected_fields = tuple(data_columns)
+
+        data_scan = self.table.scan(
+            row_filter=combined_filter,
+            selected_fields=selected_fields,
+            **self._scan_kwargs,
+        )
+
+        return data_scan
+
+    def estimate_inmemory_data_size(self) -> Optional[int]:
+        projected_field_ids = self._get_projected_field_ids(self._get_data_scan())
+        # This does not account for delete files, but is a reasonable approximation.
+        return sum(
+            _estimate_inmemory_file_size(task.file, projected_field_ids)
+            for task in self.plan_files
+        )
+
+    def _get_projected_field_ids(self, data_scan: "DataScan") -> Optional[Set[int]]:
+        """Return projected top-level field IDs, or ``None`` for all fields."""
+        if self._is_empty_projection():
+            return set()
+        if self._projection_map is None:
+            return None
+        return {field.field_id for field in data_scan.projection().columns}
+
+    def supports_predicate_pushdown(self) -> bool:
+        """Returns True to indicate this datasource supports predicate pushdown."""
+        return True
+
+    def supports_projection_pushdown(self) -> bool:
+        """Returns True to indicate this datasource supports projection pushdown."""
+        return True
+
+    @staticmethod
+    def _distribute_tasks_into_equal_chunks(
+        plan_files: Iterable["FileScanTask"], n_chunks: int
+    ) -> List[List["FileScanTask"]]:
+        """Implement a greedy knapsack algorithm to distribute the files in the scan
+        across tasks, based on their file size, as evenly as possible
+        """
+        chunks = [list() for _ in range(n_chunks)]
+
+        chunk_sizes = [(0, chunk_id) for chunk_id in range(n_chunks)]
+        heapq.heapify(chunk_sizes)
+
+        # From largest to smallest, add the plan files to the smallest chunk one at a
+        # time
+        for plan_file in sorted(
+            plan_files, key=lambda f: f.file.file_size_in_bytes, reverse=True
+        ):
+            smallest_chunk = heapq.heappop(chunk_sizes)
+            chunks[smallest_chunk[1]].append(plan_file)
+            heapq.heappush(
+                chunk_sizes,
+                (
+                    smallest_chunk[0] + plan_file.file.file_size_in_bytes,
+                    smallest_chunk[1],
+                ),
+            )
+
+        return chunks
+
+    def get_read_tasks(
+        self,
+        parallelism: int,
+        per_task_row_limit: Optional[int] = None,
+        data_context: Optional["DataContext"] = None,
+    ) -> List[ReadTask]:
+        from pyiceberg.expressions import AlwaysTrue
+        from pyiceberg.io import pyarrow as pyi_pa_io
+        from pyiceberg.manifest import DataFileContent
+
+        from ray.data.context import DataContext
+
+        data_context = data_context or DataContext.get_current()
+
+        # Get the PyIceberg scan
+        data_scan = self._get_data_scan()
+        # Get the plan files in this query
+        plan_files = self.plan_files
+
+        # Get the projected schema for this scan, given all the row filters,
+        # snapshot ID, etc.
+        projected_schema = data_scan.projection()
+        # Get the arrow schema, to set in the metadata
+        pya_schema = pyi_pa_io.schema_to_pyarrow(projected_schema)
+        projected_field_ids = self._get_projected_field_ids(data_scan)
+
+        # An empty projection reads a fabricated stub column instead of none at
+        # all, see ``_get_empty_projection_schema``. Declare the placeholder so
+        # the reported schema matches the blocks; it is hidden from the
+        # user-visible schema.
+        empty_projection = self._is_empty_projection()
+        if empty_projection:
+            projected_schema = _get_empty_projection_schema()
+            pya_schema = pa.schema(
+                [pa.field(_BATCH_SIZE_PRESERVING_STUB_COL_NAME, pa.null())]
+            )
+
+        # Set the n_chunks to the min of the number of plan files and the actual
+        # requested n_chunks, so that there are no empty tasks
+        if parallelism > len(plan_files):
+            parallelism = len(plan_files)
+            logger.warning(
+                f"Reducing the parallelism to {parallelism}, as that is the number of files"
+            )
+        # Store state shared by all read tasks once in the object store. Capturing
+        # this state in every task duplicates table metadata and projected schema,
+        # which can make large Iceberg scans expensive to construct and spill.
+        #
+        # See https://github.com/ray-project/ray/issues/49107 for more context
+        row_filter = self._get_combined_filter()
+        case_sensitive = self._scan_kwargs.get("case_sensitive", True)
+        limit = self._scan_kwargs.get("limit")
+        state_ref = ray.put(
+            _IcebergReadTaskSharedState(
+                table_io=self.table.io,
+                table_metadata=self.table.metadata,
+                row_filter=row_filter,
+                case_sensitive=case_sensitive,
+                limit=limit,
+                schema=projected_schema,
+                empty_projection=empty_projection,
+                read_file_tasks_sequentially=(
+                    data_context.iceberg_config.read_file_tasks_sequentially
+                ),
+            )
+        )
+
+        # Manifests record how many rows each file holds, which is only still an
+        # exact count if every surviving row matches the filter. PyIceberg puts
+        # whatever the filter leaves after file pruning in
+        # ``FileScanTask.residual``, so ``AlwaysTrue`` means nothing is left to
+        # check and the counts hold. Same test PyIceberg's own
+        # ``DataScan.count()`` uses. A ``limit`` stops the read early, so no
+        # count taken from the manifests describes what comes back.
+        #
+        # The subtraction below only accounts for position deletes, but an
+        # equality delete cannot reach here: ``plan_files`` rejects them in both
+        # of its paths, locally in ``_plan_files_local`` and over REST in
+        # ``FileScanTask.from_rest_response``.
+        counts_are_exact = limit is None and (
+            isinstance(row_filter, AlwaysTrue)
+            or all(
+                isinstance(getattr(task, "residual", None), AlwaysTrue)
+                for task in plan_files
+            )
+        )
+
+        get_read_task = partial(
+            _get_read_task_from_shared_state,
+            state_ref=state_ref,
+        )
+
+        read_tasks = []
+        # Chunk the plan files based on the requested parallelism
+        for chunk_tasks in IcebergDatasource._distribute_tasks_into_equal_chunks(
+            plan_files, parallelism
+        ):
+            unique_deletes: Set[DataFile] = set(
+                itertools.chain.from_iterable(
+                    [task.delete_files for task in chunk_tasks]
+                )
+            )
+            # Get a rough estimate of the number of deletes by just looking at
+            # position deletes. Equality deletes are harder to estimate, as they
+            # can delete multiple rows.
+            position_delete_count = sum(
+                delete.record_count
+                for delete in unique_deletes
+                if delete.content == DataFileContent.POSITION_DELETES
+            )
+            # ``None`` means "unknown", which makes ``Dataset.count()`` do the
+            # read instead of trusting these manifest counts.
+            num_rows = None
+            if counts_are_exact:
+                num_rows = (
+                    sum(task.file.record_count for task in chunk_tasks)
+                    - position_delete_count
+                )
+            metadata = BlockMetadata(
+                num_rows=num_rows,
+                size_bytes=sum(
+                    _estimate_inmemory_file_size(task.file, projected_field_ids)
+                    for task in chunk_tasks
+                ),
+                input_files=[task.file.file_path for task in chunk_tasks],
+                exec_stats=None,
+            )
+            read_tasks.append(
+                ReadTask(
+                    read_fn=lambda tasks=chunk_tasks: get_read_task(tasks),
+                    metadata=metadata,
+                    schema=pya_schema,
+                    per_task_row_limit=per_task_row_limit,
+                )
+            )
+
+        return read_tasks

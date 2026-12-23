@@ -1,0 +1,24 @@
+tag: qasper
+task: qasper_freeform
+dataset_path: allenai/qasper
+dataset_kwargs:
+  revision: 06806e4608976fc2fac0a090ac425d5b2b29caf4
+  data_files:
+    train: qasper/train/0000.parquet
+    validation: qasper/validation/0000.parquet
+    test: qasper/test/0000.parquet
+output_type: generate_until
+training_split: train
+validation_split: validation
+process_docs: !function utils.process_docs_freeform
+doc_to_text: "TITLE: {{title}}\nABSTRACT: {{abstract}}\n\nQ: {{question}}\n\nA:"
+doc_to_target: answer
+generation_kwargs:
+  until:
+    - "\n"
+metric_list:
+  - metric: !function metrics.f1_abstractive
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 2.0

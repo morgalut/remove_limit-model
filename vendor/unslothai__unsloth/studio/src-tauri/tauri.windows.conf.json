@@ -1,0 +1,37 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Unsloth",
+        "width": 760,
+        "height": 560,
+        "center": true,
+        "visible": false,
+        "resizable": false,
+        "decorations": false,
+        "titleBarStyle": "Overlay",
+        "trafficLightPosition": { "x": 14, "y": 26 },
+        "hiddenTitle": true
+      }
+    ]
+  },
+  "bundle": {
+    "resources": {
+      "../../install.ps1": "install.ps1"
+    },
+    "windows": {
+      "signCommand": {
+        "cmd": "powershell",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "windows/sign-with-trusted-signing.ps1",
+          "%1"
+        ]
+      }
+    }
+  }
+}

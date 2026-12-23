@@ -1,0 +1,47 @@
+name: Reviewdog
+
+on:
+  pull_request:
+    types: [opened, review_requested]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  reviewdog:
+    runs-on: ubuntu-latest
+
+    if: github.event.action == 'opened' || github.event.requested_team.name == 'reviewdog'
+
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Install the latest version of uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        python-version: 3.12
+        enable-cache: true
+
+    - name: Install
+      run: |
+        uv sync --group checking
+
+    - name: Output installed packages
+      run: |
+        uv pip freeze
+    - name: Output dependency tree
+      run: |
+        uv tree --group checking
+
+    - name: Apply formatters
+      run: |
+        uv run ruff check . --fix
+        uv run ruff format .
+
+    - name: Reviewdog
+      uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
+      with:
+        tool_name: formatters

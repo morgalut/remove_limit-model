@@ -1,0 +1,359 @@
+{
+  "run_info": {
+    "created_at": "2026-11-18T18:02:44+00:00",
+    "total_time": 2035.888746073,
+    "experiment_name": "fourierft/llama-3.2-3B-default",
+    "peft_branch": "main",
+    "peft_worktree_is_dirty": false,
+    "train_config": {
+      "model_id": "meta-llama/Llama-3.2-3B",
+      "dtype": "bfloat16",
+      "max_seq_length": 768,
+      "batch_size": 4,
+      "batch_size_eval": 50,
+      "max_steps": 5000,
+      "eval_steps": 250,
+      "compile": false,
+      "use_gc": false,
+      "query_template": "Question: {query} Think step by step.\nAnswer:",
+      "seed": 0,
+      "grad_norm_clip": 1.0,
+      "optimizer_type": "AdamW",
+      "optimizer_kwargs": {
+        "lr": 0.3,
+        "weight_decay": 0.1
+      },
+      "lr_scheduler": "cosine",
+      "use_amp": false,
+      "autocast_adapter_dtype": true,
+      "generation_kwargs": {
+        "max_length": 800,
+        "max_new_tokens": 300
+      },
+      "attn_implementation": null,
+      "init_kv_cache_prefix": null
+    },
+    "peft_config": {
+      "task_type": null,
+      "peft_type": "FOURIERFT",
+      "auto_mapping": null,
+      "peft_version": "0.21.4.dev0@UNKNOWN",
+      "base_model_name_or_path": "meta-llama/Llama-3.2-3B",
+      "revision": null,
+      "inference_mode": false,
+      "n_frequency": 1000,
+      "scaling": 300,
+      "random_loc_seed": 777,
+      "fan_in_fan_out": false,
+      "target_modules": [
+        "q_proj",
+        "v_proj"
+      ],
+      "exclude_modules": null,
+      "bias": "none",
+      "modules_to_save": null,
+      "layers_to_transform": null,
+      "layers_pattern": null,
+      "n_frequency_pattern": {},
+      "init_weights": false
+    },
+    "error_msg": ""
+  },
+  "train_info": {
+    "accelerator_memory_reserved_avg": 15755476415,
+    "accelerator_memory_max": 23657971712,
+    "accelerator_memory_reserved_99th": 21596471296,
+    "train_time": 1651.1631631690002,
+    "file_size": 231416,
+    "num_trainable_params": 56000,
+    "num_total_params": 3212805824,
+    "status": "success",
+    "metrics": [
+      {
+        "step": 250,
+        "valid accuracy": 0.3,
+        "train loss": 0.9310264513492584,
+        "train samples": 1000,
+        "train time": 53.60415631999956,
+        "eval time": 17.304732368000032,
+        "tokens / sec": 3949.67507250941,
+        "mem allocated avg": 6781233817.6,
+        "mem reserved avg": 15884693274.624,
+        "elapsed time": 148.3022554590001
+      },
+      {
+        "step": 500,
+        "valid accuracy": 0.22,
+        "train loss": 0.7747938158512115,
+        "train samples": 2000,
+        "train time": 52.75011308900025,
+        "eval time": 17.12653972199996,
+        "tokens / sec": 3943.0247220336723,
+        "mem allocated avg": 6773646718.976,
+        "mem reserved avg": 15483910750.208,
+        "elapsed time": 221.5984878779999
+      },
+      {
+        "step": 750,
+        "valid accuracy": 0.34,
+        "train loss": 0.771260930299759,
+        "train samples": 3000,
+        "train time": 53.66469855799937,
+        "eval time": 13.05452607999996,
+        "tokens / sec": 3995.19620460145,
+        "mem allocated avg": 6783837839.36,
+        "mem reserved avg": 15709337812.992,
+        "elapsed time": 291.6220844799999
+      },
+      {
+        "step": 1000,
+        "valid accuracy": 0.38,
+        "train loss": 0.7637928118705749,
+        "train samples": 4000,
+        "train time": 52.70460548000028,
+        "eval time": 17.099675514999944,
+        "tokens / sec": 3952.8993358854923,
+        "mem allocated avg": 6776533200.896,
+        "mem reserved avg": 15742464425.984,
+        "elapsed time": 364.87065264399996
+      },
+      {
+        "step": 1250,
+        "valid accuracy": 0.3,
+        "train loss": 0.7733807719945908,
+        "train samples": 5000,
+        "train time": 53.160207331002766,
+        "eval time": 17.071412561999978,
+        "tokens / sec": 3922.8214198175574,
+        "mem allocated avg": 6775468322.816,
+        "mem reserved avg": 15789172195.328,
+        "elapsed time": 438.45179727900006
+      },
+      {
+        "step": 1500,
+        "valid accuracy": 0.34,
+        "train loss": 0.7705180857181549,
+        "train samples": 6000,
+        "train time": 52.55123185699904,
+        "eval time": 17.055759096999964,
+        "tokens / sec": 3983.369991585083,
+        "mem allocated avg": 6777252579.328,
+        "mem reserved avg": 15718020022.272,
+        "elapsed time": 511.50049648800007
+      },
+      {
+        "step": 1750,
+        "valid accuracy": 0.32,
+        "train loss": 0.7718994376659394,
+        "train samples": 7000,
+        "train time": 52.49229822400116,
+        "eval time": 17.055164906000073,
+        "tokens / sec": 3988.2993712071116,
+        "mem allocated avg": 6778257688.576,
+        "mem reserved avg": 16096094584.832,
+        "elapsed time": 584.4576142720001
+      },
+      {
+        "step": 2000,
+        "valid accuracy": 0.26,
+        "train loss": 0.7737106666564941,
+        "train samples": 8000,
+        "train time": 52.37270828800115,
+        "eval time": 14.801018759000044,
+        "tokens / sec": 3965.729609739968,
+        "mem allocated avg": 6774017167.36,
+        "mem reserved avg": 15731718619.136,
+        "elapsed time": 655.141964773
+      },
+      {
+        "step": 2250,
+        "valid accuracy": 0.34,
+        "train loss": 0.7684124335050583,
+        "train samples": 9000,
+        "train time": 54.10120209599927,
+        "eval time": 17.11464352500002,
+        "tokens / sec": 3973.072532077715,
+        "mem allocated avg": 6785447598.08,
+        "mem reserved avg": 16044118769.664,
+        "elapsed time": 729.7330436569999
+      },
+      {
+        "step": 2500,
+        "valid accuracy": 0.34,
+        "train loss": 0.7684744474887848,
+        "train samples": 10000,
+        "train time": 52.655550976998484,
+        "eval time": 17.065652925999984,
+        "tokens / sec": 3911.5913930892593,
+        "mem allocated avg": 6770920921.088,
+        "mem reserved avg": 15530173923.328,
+        "elapsed time": 802.8405045860001
+      },
+      {
+        "step": 2750,
+        "valid accuracy": 0.3,
+        "train loss": 0.7618810886144638,
+        "train samples": 11000,
+        "train time": 53.69730940400109,
+        "eval time": 17.07289855299996,
+        "tokens / sec": 3945.8401612988887,
+        "mem allocated avg": 6781567514.624,
+        "mem reserved avg": 15914674159.616,
+        "elapsed time": 876.9992672909999
+      },
+      {
+        "step": 3000,
+        "valid accuracy": 0.26,
+        "train loss": 0.7530236327648163,
+        "train samples": 12000,
+        "train time": 53.0288080600003,
+        "eval time": 15.13970283599997,
+        "tokens / sec": 3936.1812500825577,
+        "mem allocated avg": 6776783323.136,
+        "mem reserved avg": 15800899469.312,
+        "elapsed time": 948.662919388
+      },
+      {
+        "step": 3250,
+        "valid accuracy": 0.4,
+        "train loss": 0.7604633779525757,
+        "train samples": 13000,
+        "train time": 53.456400042000496,
+        "eval time": 12.706713313000137,
+        "tokens / sec": 3945.2899902405675,
+        "mem allocated avg": 6778878132.224,
+        "mem reserved avg": 15678232854.528,
+        "elapsed time": 1018.093128886
+      },
+      {
+        "step": 3500,
+        "valid accuracy": 0.38,
+        "train loss": 0.7481103440523148,
+        "train samples": 14000,
+        "train time": 53.06660391999776,
+        "eval time": 17.152268837999827,
+        "tokens / sec": 3952.58005046291,
+        "mem allocated avg": 6776918253.568,
+        "mem reserved avg": 15695161065.472,
+        "elapsed time": 1091.7519747259998
+      },
+      {
+        "step": 3750,
+        "valid accuracy": 0.3,
+        "train loss": 0.7403357182741165,
+        "train samples": 15000,
+        "train time": 54.29507478599976,
+        "eval time": 17.091449396000144,
+        "tokens / sec": 3991.2091631537432,
+        "mem allocated avg": 6788272844.8,
+        "mem reserved avg": 16003526295.552,
+        "elapsed time": 1166.554487753
+      },
+      {
+        "step": 4000,
+        "valid accuracy": 0.36,
+        "train loss": 0.7559290494918823,
+        "train samples": 16000,
+        "train time": 52.539162069998156,
+        "eval time": 14.148732798999845,
+        "tokens / sec": 3889.917386343409,
+        "mem allocated avg": 6769100636.16,
+        "mem reserved avg": 15746784559.104,
+        "elapsed time": 1236.7371543929999
+      },
+      {
+        "step": 4250,
+        "valid accuracy": 0.42,
+        "train loss": 0.731326621890068,
+        "train samples": 17000,
+        "train time": 53.616694111001834,
+        "eval time": 17.065615757999694,
+        "tokens / sec": 3942.596676370321,
+        "mem allocated avg": 6780145895.424,
+        "mem reserved avg": 15731827671.04,
+        "elapsed time": 1310.665093962
+      },
+      {
+        "step": 4500,
+        "valid accuracy": 0.38,
+        "train loss": 0.7401377462148666,
+        "train samples": 18000,
+        "train time": 53.13726298600022,
+        "eval time": 17.166319792000195,
+        "tokens / sec": 3910.965456665554,
+        "mem allocated avg": 6775147868.16,
+        "mem reserved avg": 15662470660.096,
+        "elapsed time": 1384.4393366099998
+      },
+      {
+        "step": 4750,
+        "valid accuracy": 0.4,
+        "train loss": 0.732305835723877,
+        "train samples": 19000,
+        "train time": 53.41571066200186,
+        "eval time": 15.798981517999891,
+        "tokens / sec": 3930.2856294177054,
+        "mem allocated avg": 6777865984.0,
+        "mem reserved avg": 15767336648.704,
+        "elapsed time": 1457.008053266
+      },
+      {
+        "step": 5000,
+        "valid accuracy": 0.32,
+        "train loss": 0.7364391478300094,
+        "train samples": 20000,
+        "train time": 52.717979616000775,
+        "eval time": 17.069794428000023,
+        "tokens / sec": 3950.8342602868565,
+        "mem allocated avg": 6773924222.976,
+        "mem reserved avg": 15378910543.872,
+        "elapsed time": 1530.098430813
+      },
+      {
+        "step": 5000,
+        "test accuracy": 0.3161485974222896,
+        "train loss": 0.7364391478300094,
+        "train samples": 20000,
+        "train total tokens": 4198051,
+        "forgetting": 0.02774369716644287
+      }
+    ]
+  },
+  "meta_info": {
+    "model_info": {
+      "sha": "13afe5124825b4f3751f836b40dafda64c1ed062",
+      "created_at": "2024-09-18T15:23:48+00:00"
+    },
+    "dataset_info": {
+      "metamath": {
+        "sha": "aa4f34d3d2d3231299b5b03d9b3e5a20da45aa18",
+        "created_at": "2023-09-21T17:22:46+00:00"
+      },
+      "gsm8k": {
+        "sha": "740312add88f781978c0658806c59bc2815b9866",
+        "created_at": "2022-04-12T10:22:10+00:00"
+      }
+    },
+    "package_info": {
+      "transformers-version": "5.23.0",
+      "transformers-commit-hash": null,
+      "peft-version": "0.21.4.dev0",
+      "peft-commit-hash": "c1e3b768911406766bb7960e063a2d317f09802c",
+      "datasets-version": "4.2.0",
+      "datasets-commit-hash": null,
+      "bitsandbytes-version": "0.49.2",
+      "bitsandbytes-commit-hash": null,
+      "torch-version": "2.13.0+cu130",
+      "torch-commit-hash": null
+    },
+    "system_info": {
+      "system": "Linux",
+      "release": "7.0.0-1012-aws",
+      "version": "#12~24.04.1-Ubuntu SMP PREEMPT Wed Aug 12 14:00:57 UTC 2026",
+      "machine": "x86_64",
+      "processor": "x86_64",
+      "accelerator": "NVIDIA L40S"
+    },
+    "pytorch_info": "PyTorch built with:\n  - GCC 13.3\n  - C++ Version: 202002\n  - Intel(R) oneAPI Math Kernel Library Version 2024.2-Product Build 20240605 for Intel(R) 64 architecture applications\n  - Intel(R) MKL-DNN v3.12.0 (Git Hash 80afa71049cd69a3df32adcccb623b12cd7baa22)\n  - OpenMP 201511 (a.k.a. OpenMP 4.5)\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: AVX2\n  - CUDA Runtime 13.0\n  - NVCC architecture flags: -gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_90,code=sm_90;-gencode;arch=compute_100,code=sm_100;-gencode;arch=compute_120,code=sm_120\n  - CuDNN 90.7.1  (built against CUDA 12.8)\n    - Built with CuDNN 92.0\n  - Magma 2.6.1\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, COMMIT_SHA=cf30153c4c131c8164ee7798e5022d810682e2cb, CUDA_FLAGS= -DLIBCUDACXX_ENABLE_SIMPLIFIED_COMPLEX_OPERATIONS -Xfatbin -compress-all -DONNX_NAMESPACE=onnx_torch -gencode arch=compute_75,code=sm_75 -gencode arch=compute_80,code=sm_80 -gencode arch=compute_86,code=sm_86 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_100,code=sm_100 -gencode arch=compute_120,code=sm_120 -Xcudafe --diag_suppress=cc_clobber_ignored,--diag_suppress=field_without_dll_interface,--diag_suppress=base_class_has_different_dll_interface,--diag_suppress=dll_interface_conflict_none_assumed,--diag_suppress=dll_interface_conflict_dllexport_assumed,--diag_suppress=bad_friend_decl --expt-relaxed-constexpr --expt-extended-lambda -Xfatbin -compress-all --threads 2 -compress-mode=size -Wno-deprecated-gpu-targets --expt-extended-lambda -DCUB_WRAPPED_NAMESPACE=at_cuda_detail -DDISABLE_CUSPARSE_DEPRECATED -DCUDA_HAS_FP16=1 -D__CUDA_NO_HALF_OPERATORS__ -D__CUDA_NO_HALF_CONVERSIONS__ -D__CUDA_NO_HALF2_OPERATORS__ -D__CUDA_NO_BFLOAT16_CONVERSIONS__ -DC10_NODEPRECATED, CUDA_VERSION=13.0, CUDNN_VERSION=9.20.0, CXX_COMPILER=/opt/rh/gcc-toolset-13/root/usr/bin/c++, CXX_FLAGS= -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DHAS_CUPTI -DUSE_FBGEMM -DUSE_MSLK -DUSE_PYTORCH_QNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -DC10_NODEPRECATED -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=range-loop-construct -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=old-style-cast -faligned-new -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-dangling-reference -Wno-error=dangling-reference -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, TORCH_VERSION=2.13.0, USE_CUDA=1, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=ON, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n"
+  }
+}

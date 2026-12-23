@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
+
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import test from "node:test";
+
+import { installLocalStorageFake, readSrc } from "./helpers/kit.ts";
+
+installLocalStorageFake();
+register("./store-settings-resolver.mjs", import.meta.url);
+
+const { applyQwenThinkingParams } = await import(
+  "../src/features/chat/utils/qwen-params.ts"
+);
+const { resolveQwenThinkingParams } = await import(
+  "../src/features/chat/utils/qwen-sampling-table.ts"
+);
+const { useChatRuntimeStore } = await import(
+  "../src/features/chat/stores/chat-runtime-store.ts"
+);
+
+test("Qwen3.8 reuses the Qwen3.6 sampling table in both modes", () => {
+  for (const thinkingOn of [true, false]) {
+    const qwen36 = resolveQwenThinkingParams(
+      "unsloth/Qwen3.6-27B-GGUF",
+      thinkingOn,
+    );
+    const qwen38 = resolveQwenThinkingParams(
+      "unsloth/Qwen3.8-27B-GGUF",
+      thinkingOn,
+    );
+
+    assert.deepEqual(qwen38, qwen36);
+    assert.equal(qwen38?.presencePenalty, 1.5);
+  }
+});
+
+test("an Ollama Qwen3.5 MLX tag gets the table by its checkpoint", () => {
+  const checkpoint = "/h/.studio_links/0c918e29a9/mlx/qwen3.5-4b-mlx";
+  assert.equal(resolveQwenThinkingParams(checkpoint, true)?.presencePenalty, 1.5);
+});
+
+test("the Qwen3.8 Think toggle puts 1.5 in the live chat settings", () => {
+  for (const thinkingOn of [true, false]) {
+    const store = useChatRuntimeStore.getState();
+    useChatRuntimeStore.setState({
+      params: {
+        ...store.params,
+        checkpoint: "unsloth/Qwen3.8-27B-GGUF",
+        presencePenalty: 0.0,
+      },
+      activePresetSource: "builtin-default",
+    });
+
+    applyQwenThinkingParams(thinkingOn);
+
+    assert.equal(useChatRuntimeStore.getState().params.presencePenalty, 1.5);
+  }
+});
+
+test("every status merge is wired to the active Qwen thinking table", () => {
+  const source = readSrc(
+    "features/chat/lib/apply-inference-status-to-store.ts",
+  );
+  assert.match(
+    source,
+    /if \(status\.inference && supportsReasoning\) \{[\s\S]*?resolveQwenThinkingParams\(\s*checkpointId,\s*reasoningAlwaysOn \|\| current\.reasoningEnabled,\s*status\.gguf_variant,\s*\)/,
+  );
+});
+
+test("picker samples for the loaded quant and auto-load keeps the requested checkpoint", () => {
+  assert.match(readSrc("features/chat/hooks/use-chat-model-runtime.ts"),
+    /resolveQwenThinkingParams\(\s*modelId,\s*nextReasoningEnabled,\s*loadResponse\.gguf_variant \?\? ggufVariant\s*\)/,
+  );
+  const adapter = readSrc("features/chat/api/chat-adapter.ts");
+  assert.match(adapter, /\.setCheckpoint\(loadedModelId, candidate\.ggufVariant \?\? undefined,/);
+  assert.match(adapter, /\.setCheckpoint\(DEFAULT_CHAT_MODEL_REPO, DEFAULT_CHAT_MODEL_VARIANT,/);
+});
+
+test("Qwen3.8 does not change the generic Qwen3 presence penalty", () => {
+  assert.equal(
+    resolveQwenThinkingParams("unsloth/Qwen3-8B-GGUF", true)?.presencePenalty,
+    undefined,
+  );
+});
+
+test("Qwen4 toggles live sampling and retains small-quant overrides", () => {
+  for (const variant of ["UD-Q4_K_XL", "UD-IQ1_S"]) {
+    useChatRuntimeStore.setState({
+      params: { ...useChatRuntimeStore.getState().params, checkpoint: "unsloth/Qwen4-35B-A3B-GGUF" },
+      activeGgufVariant: variant,
+      activePresetSource: "builtin-default",
+      presetEditedKeys: [],
+    });
+    for (const thinking of [false, true]) {
+      applyQwenThinkingParams(thinking);
+      const { temperature, topP, minP, presencePenalty } = useChatRuntimeStore.getState().params;
+      assert.deepEqual([temperature, topP, minP, presencePenalty], [
+        thinking ? 1 : 0.7, thinking ? 0.95 : 0.8,
+        variant === "UD-IQ1_S" ? 0.01 : 0, thinking && variant === "UD-Q4_K_XL" ? 0 : 1.5,
+      ]);
+    }
+  }
+});

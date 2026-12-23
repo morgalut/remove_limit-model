@@ -1,0 +1,134 @@
+"""Gemma3 architecture adapter."""
+
+
+from typing import Any
+
+from transformer_lens.conversion_utils.conversion_steps import TransposeTensorConversion
+from transformer_lens.conversion_utils.param_processing_conversion import (
+    ParamProcessingConversion,
+)
+from transformer_lens.model_bridge.architecture_adapter import ArchitectureAdapter
+from transformer_lens.model_bridge.generalized_components import (
+    BlockBridge,
+    EmbeddingBridge,
+    LinearBridge,
+    RMSNormalizationBridge,
+    RotaryEmbeddingBridge,
+    UnembeddingBridge,
+)
+from transformer_lens.model_bridge.generalized_components.position_embeddings_attention import (
+    PositionEmbeddingsAttentionBridge,
+)
+
+
+def _enable_native_qk_norm_autograd(bridge_model: Any) -> None:
+    """Component tests grad-check through the wrapped Q/K norms; delegate them
+    to HF's native layernorm autograd (shared by text and multimodal Gemma-3)."""
+    if bridge_model is None or not hasattr(bridge_model, "blocks"):
+        return
+    for block in bridge_model.blocks:
+        hf_attn = getattr(getattr(block, "attn", None), "original_component", None)
+        if hf_attn is None:
+            continue
+        if hasattr(hf_attn, "q_norm"):
+            hf_attn.q_norm.use_native_layernorm_autograd = True
+        if hasattr(hf_attn, "k_norm"):
+            hf_attn.k_norm.use_native_layernorm_autograd = True
+
+
+class Gemma3ArchitectureAdapter(ArchitectureAdapter):
+    """Architecture adapter for Gemma3 models."""
+
+    def __init__(self, cfg: Any) -> None:
+        """Initialize the Gemma3 architecture adapter."""
+        super().__init__(cfg)
+
+        self.cfg.gated_mlp = True
+
+        self.cfg.uses_rms_norm = True
+        self.cfg.normalization_type = "RMS"
+        # Gemma models use (1.0 + weight) in RMSNorm instead of just weight
+        # See: https://github.com/huggingface/transformers/pull/29402
+        self.cfg.rmsnorm_uses_offset = True
+
+        # Gemma 3 uses rotary positional embeddings (dual RoPE)
+        self.cfg.positional_embedding_type = "rotary"
+
+        # Use eager attention to support output_attentions for hook_attn_scores and hook_pattern
+        # SDPA doesn't support output_attentions, which is required for HookedTransformer compatibility
+        self.cfg.attn_implementation = "eager"
+
+        self.weight_processing_conversions = {
+            # Note: Gemma3TextScaledWordEmbedding scales by sqrt(d_model) inside
+            # its own forward(). Bridge.embed wraps that layer, so embed.hook_out
+            # already captures the scaled value — no weight pre-scaling and no
+            # hook_conversion needed (setup_hook_compatibility is a no-op).
+            #
+            # Q/K/V weight conversions
+            **self._qkvo_weight_conversions(),
+            # Norm weights (incl. q_norm/k_norm) carry no conversion entry:
+            # cfg.rmsnorm_uses_offset is the only offset signal — weight processing
+            # and the runtime norm read it directly and apply (1 + w) themselves.
+            # MLP weight conversions - transpose from [out, in] to [in, out]
+            "blocks.{i}.mlp.gate.weight": ParamProcessingConversion(
+                tensor_conversion=TransposeTensorConversion(),
+            ),
+            "blocks.{i}.mlp.in.weight": ParamProcessingConversion(
+                tensor_conversion=TransposeTensorConversion(),
+            ),
+            "blocks.{i}.mlp.out.weight": ParamProcessingConversion(
+                tensor_conversion=TransposeTensorConversion(),
+            ),
+            # Unembed weight conversion - transpose from [vocab, d_model] to [d_model, vocab]
+            "unembed.weight": ParamProcessingConversion(
+                tensor_conversion=TransposeTensorConversion(),
+            ),
+            # Note: Gemma-3 does NOT have biases on attention projections (q/k/v/o_proj.bias are all None)
+            # No bias conversions needed
+        }
+
+        # Set up component mapping with actual bridge instances
+        self.component_mapping = {
+            "embed": EmbeddingBridge(name="model.embed_tokens"),
+            "rotary_emb": RotaryEmbeddingBridge(name="model.rotary_emb"),
+            "blocks": BlockBridge(
+                name="model.layers",
+                submodules={
+                    # All Gemma-3 normalizations use simple RMSNorm pass-through
+                    "ln1": RMSNormalizationBridge(name="input_layernorm", config=self.cfg),
+                    "ln1_post": RMSNormalizationBridge(
+                        name="post_attention_layernorm", config=self.cfg
+                    ),
+                    "ln2": RMSNormalizationBridge(
+                        name="pre_feedforward_layernorm", config=self.cfg
+                    ),
+                    "ln2_post": RMSNormalizationBridge(
+                        name="post_feedforward_layernorm", config=self.cfg
+                    ),
+                    "attn": PositionEmbeddingsAttentionBridge(
+                        name="self_attn",
+                        config=self.cfg,
+                        submodules={
+                            "q": LinearBridge(name="q_proj"),
+                            "k": LinearBridge(name="k_proj"),
+                            "v": LinearBridge(name="v_proj"),
+                            "o": LinearBridge(name="o_proj"),
+                            "q_norm": RMSNormalizationBridge(name="q_norm", config=self.cfg),
+                            "k_norm": RMSNormalizationBridge(name="k_norm", config=self.cfg),
+                        },
+                    ),
+                    "mlp": self._gated_mlp(),
+                },
+            ),
+            "ln_final": RMSNormalizationBridge(name="model.norm", config=self.cfg),
+            "unembed": UnembeddingBridge(name="lm_head"),
+        }
+
+    def setup_component_testing(self, hf_model: Any, bridge_model: Any = None) -> None:
+        """Wire local RoPE + eager attention; q/k norms delegate to HF autograd.
+
+        Gemma-3 uses dual RoPE (global + local); component tests share the local
+        instance across all layers (layers on global RoPE accept the tradeoff).
+        """
+        super().setup_component_testing(hf_model, bridge_model)
+        _enable_native_qk_norm_autograd(bridge_model)
