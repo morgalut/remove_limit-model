@@ -1,9 +1,9 @@
 {
   "stage_id": "S15",
-  "round": 2,
+  "round": 3,
   "spec_revision": "2.0",
-  "implementation_commit": "4316110b8b9d5d198acac92aae7d889fda53f700",
-  "reviewed_commit": "4316110b8b9d5d198acac92aae7d889fda53f700",
+  "implementation_commit": "e29ed572d98d4e95ef49e8ac0788f07461a80768",
+  "reviewed_commit": "c8695ceff35b1faacd57740ce7d8620b130c7692",
   "status": "BLOCKED",
   "acceptance_items": [
     {
@@ -20,9 +20,20 @@
       "id": "S15-T03",
       "status": "PASS",
       "evidence": "unsloth/axolotl/llamafactory remain in REFUSALS as implementation_not_driven, consistent with IMPLEMENTATION_BACKENDS in worker-packages/training/run_training.py."
+    },
+    {
+      "id": "S15-T07",
+      "status": "NOT_RUN",
+      "evidence": "Added after round 2; not certified by this reviewer. See the HIGH-adjacent finding below."
     }
   ],
   "findings": [
+    {
+      "severity": "MEDIUM",
+      "where": "tests/integration/test_s15_vendor_integration.py (S15_T07_VendorTreeIsNotImportable)",
+      "summary": "The guard is correct and worth having, but it closes the hypothetical route while the route that actually exists today is untouched by it. S15-T07 asserts vendor/ is never on sys.path. Measured: environments/p-e-w__heretic/bin/python reports no vendor path on sys.path AND environments/p-e-w__heretic/lib/python3.12/site-packages/heretic exists - heretic is importable in that interpreter as an installed distribution, with vendor/ nowhere near sys.path. So 'vendor/ is not importable' does not imply 'archive-only code is not importable'. What actually keeps heretic unreachable is the resolver's identity and location refusals, which I verified by injection in round 2. If anything ever launches an interpreter without going through the resolver, import heretic succeeds. This is the clearest argument yet that the archive-only remediation is not optional: guards narrow the routes, but the installation itself is the exposure.",
+      "reproduction": "ls environments/p-e-w__heretic/lib/python3.12/site-packages/heretic ; environments/p-e-w__heretic/bin/python -c \"import sys;print([p for p in sys.path if 'vendor' in p])\""
+    },
     {
       "severity": "MEDIUM",
       "where": "manifests/runtime/environments.json; docs/adr/ADR-003-worker-env-per-group.md",
@@ -56,9 +67,8 @@
   ],
   "exceptions": [],
   "required_approvals": [
-    "owner confirmation that a stage id beyond the specification's S00-S14 is acceptable (LOW finding)",
-    "owner decision on the archive-only remediation: every resolution in manifests/runtime/environments.json points into an environments tree built by installing the nine archive-only repositories. An uninstall order would empty that manifest and invalidate anything layered on it, so the runner-port wiring is deliberately not started."
+    "owner decision on the archive-only remediation: nine archive-only repositories are installed as distributions in their own environments, so archive-only code is importable in those interpreters irrespective of the vendor/ sys.path guard. Every resolution in manifests/runtime/environments.json points into that tree. The runner-port wiring is deliberately not started until this is settled."
   ],
   "next_stage_allowed": false,
-  "reviewer_independence": "Round 2 of this review. Reviewed by the session that implemented S08 and S10 and leads this repository's stage work, but NOT S15: none of S15's code, tests, manifests or reports were written by this reviewer. Every acceptance item above was re-verified by execution at this commit - the suite re-run, and the resolver attacked by injecting records that name core's prefix, an archive-only repo_id, and an archive-only interpreter location - rather than accepted from the implementer's report. It remains an AI agent of the implementer's own model family; the specification names a separate operator (Codex) for the reviewer role, so this is independent of the stage but not independent in the sense the specification intends."
+  "reviewer_independence": "Round 3. Reviewed by the session that implemented S08 and S10 and leads this repository's stage work, but NOT S15. Correction to my own record: rounds 1 and 2 named reviewed_commit 4316110b8, which contained ONLY my gate.json - verified with git cat-file that execute_plan.py, dispatch.py, runtime/environments.py, test_s15_vendor_integration.py and manifests/runtime/environments.json were all absent from it. The reviews were performed against the files on disk and their findings stand, but the record cited a revision that did not hold what it certified, which is the defect the specification's 'same exact committed revision' rule exists to prevent. The implementing session caught this, not me. reviewed_commit now names the merge that holds the implementation. D-29 (stage id accepted) is reported as owner-confirmed by the implementing session and recorded in docs/OWNER_DECISIONS.md; this reviewer did not receive that confirmation directly and has not treated it as clearing anything beyond the id itself. Still an AI agent of the implementer's model family, not the separate operator the specification names."
 }
