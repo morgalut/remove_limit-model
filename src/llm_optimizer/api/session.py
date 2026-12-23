@@ -10,9 +10,9 @@ Three rules this module keeps:
 
 * **Nothing here fetches or installs.** Acquisition lives in ``scripts/preserve/`` behind owner
   approval (AGENTS.md rule 2). The SDK only ever reports that something is missing locally.
-* **Nothing here executes vendored or archive-only code.** ``run`` starts either nothing at all or
-  the stdlib fake worker below, which exists so the whole flow can be exercised on a host with no
-  GPU and no wheelhouse.
+* **Archive-only code is never executed.** ``run`` starts either nothing or the stdlib fake worker.
+  The separate ``run_candidate`` SDK method dispatches only an independently enabled, pinned
+  TRL/PEFT capability through an isolated subprocess interpreter.
 * **Nothing here approves anything.** ``promote`` evaluates ``domain.gate.can_promote`` and
   refuses; it never creates an approval (ADR-007).
 """
@@ -946,6 +946,202 @@ class LocalOptimizer:
                        message=f"registered {result.artifact.id} ({'new' if result.created else 'existing'})",
                        data={"artifact_id": result.artifact.id, "digest": result.artifact.digest,
                              "created": result.created, "pointer": pointer_info})
+
+    @_command("run_candidate")
+    def run_candidate(self, spec: Any, *, dataset_paths: Mapping[str, Path | str],
+                      license_decisions: Mapping[str, Any],
+                      output_root: Path | str, resource_estimate: Any = None,
+                      scheduler: Any = None, timeout_seconds: int = 3600) -> Outcome:
+        """Run one registered model through the implemented TRL/PEFT subprocess backend.
+
+        The capability contract must be independently enabled and pinned. Dataset file hashes are
+        checked against the candidate spec before the worker starts. A completed candidate is
+        registered with lineage; promotion remains a separate gated operation.
+        """
+        from ..application.generate_candidate import CandidateRefused, GenerateCandidate
+        from ..domain.candidate import CandidateSpec, CandidateStatus
+        from ..domain.capability import EvidenceStatus, ExecutionStatus, provider_is_license_approved
+        from ..domain.resources import EstimateSource, ResourceRequest, WorkloadClass
+        from ..infrastructure.adapters.dispatch import DispatchKind, UndispatchedCapability, dispatch_for
+        from ..infrastructure.adapters.training import SubprocessTrainingWorker
+        from ..infrastructure.runtime import ArchiveOnlyInterpreterRefused, EnvironmentResolver
+
+        if not isinstance(spec, CandidateSpec):
+            raise CliError(ExitReason.INVALID_CONFIG, "run_candidate requires a CandidateSpec")
+        if not isinstance(resource_estimate, ResourceRequest) or \
+                resource_estimate.workload is not WorkloadClass.TRAINING or \
+                resource_estimate.estimate_source is EstimateSource.UNKNOWN or \
+                resource_estimate.vram_bytes <= 0 or scheduler is None or \
+                not callable(getattr(scheduler, "admit", None)) or \
+                not callable(getattr(scheduler, "release", None)):
+            raise CliError(ExitReason.POLICY_REFUSED,
+                           "training needs a known GPU estimate and a resource scheduler")
+        try:
+            registry_contracts = load_registry(self.root)
+        except (DomainError, OSError, ValueError, KeyError) as exc:
+            raise CliError(ExitReason.INVALID_CONFIG,
+                           f"capability contracts could not be loaded: {exc}") from exc
+        try:
+            capability = registry_contracts.get(spec.capability_id)
+        except KeyError as exc:
+            raise CliError(ExitReason.INVALID_CONFIG,
+                           f"unknown capability {spec.capability_id!r}") from exc
+        try:
+            dispatch = dispatch_for(capability)
+        except UndispatchedCapability as exc:
+            raise CliError(ExitReason.INVALID_CONFIG, str(exc)) from exc
+        if dispatch.kind is not DispatchKind.TRAINING or dispatch.script is None:
+            raise CliError(ExitReason.UNSUPPORTED_OBJECTIVE,
+                           f"no implemented training worker for {spec.capability_id!r}: "
+                           f"{dispatch.detail}")
+        if capability.execution_status is not ExecutionStatus.ENABLED or \
+                capability.evidence_status is not EvidenceStatus.VERIFIED:
+            raise CliError(ExitReason.POLICY_REFUSED,
+                           f"{spec.capability_id} is not independently verified and enabled")
+        if any(not provider_is_license_approved(e)
+               for e in registry_contracts.provider_entries(capability)):
+            raise CliError(ExitReason.LICENSE_BLOCKED,
+                           f"providers for {spec.capability_id} are not approved for execution")
+        if spec.implementation != capability.implementation_id or "@unpinned" in spec.implementation:
+            raise CliError(ExitReason.INVALID_CONFIG,
+                           "candidate implementation must equal the pinned capability implementation")
+        try:
+            resolution = EnvironmentResolver(
+                self.root, registry_contracts.catalog.entries()).resolve(capability)
+        except ArchiveOnlyInterpreterRefused as exc:
+            raise CliError(ExitReason.POLICY_REFUSED, str(exc)) from exc
+        except (DomainError, OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+            raise CliError(ExitReason.INVALID_CONFIG,
+                           f"worker environment manifest is invalid: {exc}") from exc
+        if not resolution.resolved or resolution.interpreter is None:
+            raise CliError(ExitReason.OFFLINE_MISSING_DEP,
+                           f"no approved worker interpreter for {spec.capability_id}: "
+                           f"{resolution.detail}")
+        if spec.runtime_id != resolution.environment_id:
+            raise CliError(ExitReason.INVALID_CONFIG,
+                           f"candidate runtime_id {spec.runtime_id!r} does not match the selected "
+                           f"environment {resolution.environment_id!r}")
+        worker = SubprocessTrainingWorker(
+            self.root / dispatch.script,
+            python=str(resolution.interpreter),
+            dataset_paths=dataset_paths)
+        db = self._open_registry()
+        try:
+            service = GenerateCandidate(self._open_store(), db, worker, scheduler=scheduler,
+                                        actor=self.actor,
+                                        evidence_root=Path(output_root))
+            try:
+                report = service.execute(spec, capability=capability,
+                                         license_decisions=license_decisions,
+                                         output_root=Path(output_root),
+                                         resource_estimate=resource_estimate,
+                                         timeout_seconds=timeout_seconds)
+            except CandidateRefused as exc:
+                raise CliError(ExitReason.POLICY_REFUSED, str(exc)) from exc
+            except IntegrityError as exc:
+                raise CliError(ExitReason.INTEGRITY_ERROR, str(exc)) from exc
+            except NotFoundError as exc:
+                raise CliError(ExitReason.NOT_FOUND, str(exc)) from exc
+            except PolicyViolation as exc:
+                raise CliError(ExitReason.POLICY_REFUSED, str(exc)) from exc
+        finally:
+            db.close()
+        data = {"candidate": report.to_dict(), "dispatch": dispatch.to_dict(),
+                "worker": worker.report(),
+                "environment": resolution.to_dict()}
+        if report.status is not CandidateStatus.SUCCEEDED:
+            code = (report.reason or "").partition(":")[0]
+            exit_reason = {
+                ReasonCode.OFFLINE_MISSING_DEP.value: ExitReason.OFFLINE_MISSING_DEP,
+                ReasonCode.INTEGRITY_ERROR.value: ExitReason.INTEGRITY_ERROR,
+                ReasonCode.OOM.value: ExitReason.OOM,
+                ReasonCode.TIMEOUT.value: ExitReason.TIMEOUT,
+                ReasonCode.CANCELLED.value: ExitReason.CANCELLED,
+                ReasonCode.UNSUPPORTED_MODEL.value: ExitReason.UNSUPPORTED_OBJECTIVE,
+                ReasonCode.LICENSE_BLOCKED.value: ExitReason.LICENSE_BLOCKED,
+            }.get(code, ExitReason.FAILED)
+            return Outcome("run_candidate", exit_reason, report.reason or "candidate failed",
+                           data=data)
+        return Outcome("run_candidate", message=f"registered candidate {report.artifact_id}",
+                       data=data)
+
+
+    @_command("integrate")
+    def integrate(self, goals: Iterable[str], *, model_traits: Iterable[str] = (),
+                  profiles: Iterable[str] | None = None, base_artifact_id: str | None = None,
+                  out: Path | str | None = None, **objective_kwargs: Any) -> Outcome:
+        """Plan the shared-work execution of every routable method, and resolve each to a vendor.
+
+        This is the vendor-integration view of a plan: on top of routing it answers, per capability,
+        *what code drives it* (the dispatch table) and *which interpreter may host it* (the runtime
+        environment manifest), then shows which upstream operations the selected methods share so
+        each runs once instead of once per method.
+
+        Starts nothing — like :meth:`plan`, and for the same reason. The resolution it reports is
+        the part that was missing: a method could be routable and still have nowhere to run.
+        """
+        from ..application.execute_plan import plan_execution
+        from ..domain.artifacts import ArtifactRef
+        from ..infrastructure.adapters.dispatch import dispatch_all
+        from ..infrastructure.runtime.environments import EnvironmentResolver
+
+        objective = self.objective(goals, **objective_kwargs)
+        catalog = load_catalog(self.root / "manifests/repositories/catalog.json")
+        try:
+            registry = load_registry(self.root)
+        except (DomainError, OSError, ValueError, KeyError) as exc:
+            raise CliError(ExitReason.INVALID_CONFIG,
+                           f"capability contracts could not be loaded: {exc}") from exc
+        # The object, not route_trace()'s dict: the planner needs the RouteTrace itself, and
+        # round-tripping through a dict would lose the typed entries it reads.
+        route_result = route(objective, registry,
+                             available_profiles=(self.available_profiles() if profiles is None
+                                                 else tuple(profiles)),
+                             model_traits=tuple(model_traits))
+        trace = route_result.to_dict()
+        resolver = EnvironmentResolver(self.root, catalog)
+        capabilities = {c.capability_id: c for c in registry.capabilities()}
+
+        resolutions = {cid: r.to_dict() for cid, r in resolver.resolve_all(capabilities.values()).items()}
+        dispatches = {cid: d.to_dict() for cid, d in dispatch_all(capabilities).items()}
+        data: dict[str, Any] = {
+            "objective_digest": objective.digest(), "route_trace": trace,
+            "summary": trace["summary"], "environment_digest": resolver.digest(),
+            "environments": [r.to_dict() for r in resolver.records],
+            "resolutions": resolutions, "dispatch": dispatches,
+            "blocked": self.blocked_items(),
+        }
+
+        runnable = [e for e in trace["entries"] if e["outcome"] == "runnable"]
+        if not runnable:
+            reason, message, causes, remedy = self._dominant_blocker(trace)
+            resolved = sorted(cid for cid, r in resolutions.items() if r["reason"] == "resolved")
+            return Outcome(
+                "integrate",
+                message=(f"no method is routable, so there is nothing to co-execute — {message}"),
+                causes=causes + (f"{len(resolved)} capability/capabilities would resolve to an "
+                                 f"interpreter if routed: {resolved}",),
+                remedy=remedy, data=data)
+
+        base = ArtifactRef(id=base_artifact_id or "art-" + "0" * 32,
+                           digest="sha256:" + "0" * 64, kind="model")
+        plan = plan_execution(route_result, capabilities, resolver, base=base,
+                              evaluation_protocol=objective.evaluation_protocol_id)
+        data["plan"] = plan.to_dict()
+        data["plan_digest"] = plan.digest()
+        if out is not None:
+            target = Path(out).resolve()
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "integration-plan.json").write_text(
+                json.dumps(data["plan"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        s = plan.summary()
+        return Outcome("integrate",
+                       message=(f"{s['executable']} of {s['units']} unit(s) executable; "
+                                f"{s['shared_operations']} shared operation(s) save "
+                                f"{s['saved_executions']} execution(s)"),
+                       causes=tuple(f"{u.capability_id}: {u.blocked_by}"
+                                    for u in plan.units if not u.executable),
+                       data=data)
 
 
 def environment() -> dict[str, Any]:

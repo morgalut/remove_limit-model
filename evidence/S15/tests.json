@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "stage_id": "S15",
+  "round": 3,
+  "recorded_at": "2026-12-23T17:43:10Z",
+  "framework": "python3 -m unittest",
+  "suites": [
+    {
+      "suite": "tests.integration.test_s15_vendor_integration",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": "evidence/S15/unittest-verbose.log",
+      "interpreter": "/usr/bin/python3 (3.12)"
+    },
+    {
+      "suite": "discover -s tests -t . (whole repository)",
+      "tests": 841,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": null,
+      "interpreter": "/usr/bin/python3 (3.12) and python3 (3.14 uv build); both green"
+    }
+  ],
+  "acceptance": {
+    "S15-T01": "PASS",
+    "S15-T02": "PASS",
+    "S15-T03": "PASS",
+    "S15-T04": "PASS",
+    "S15-T05": "PASS",
+    "S15-T06": "PASS"
+  },
+  "note": "Round 3: 41 S15 tests, 841 repository-wide, green under both interpreters. Round 1 recorded 836/0 under the 3.14 runner only and missed F-6; round 2 fixed the check and added both interpreters; round 3 replaced the path-based guard with the sys.prefix guard per F-7 and enforces it on load."
+}

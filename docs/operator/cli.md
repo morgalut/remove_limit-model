@@ -59,6 +59,7 @@ help can never describe an interface that does not exist.
 | `llmopt schema validate` | validate a JSON document against a schema in `schemas/` |
 | `llmopt stage status` | the reviewed gate status of one delivery stage |
 | `llmopt plan` | route an objective and explain every method's outcome; starts nothing |
+| `llmopt integrate` | resolve every method to its vendor worker and interpreter, and show the shared work a co-execution would reuse; starts nothing |
 | `llmopt status` | active pointer, artifact count and audit-chain health |
 | `llmopt report` | lineage, skipped reasons, evaluation and resource evidence, schema-validated |
 
@@ -72,6 +73,41 @@ help can never describe an interface that does not exist.
 
 `run`, `promote` and `rollback` all accept `--dry-run`, which checks every precondition and changes
 nothing.
+
+## `integrate`: what drives each method, and where it may run
+
+`plan` answers *which* methods should run. `integrate` adds the two answers a plan needs before any
+of them can actually reach vendor code:
+
+* **what drives it** — the worker package bound to the capability
+  (`infrastructure/adapters/dispatch.py`). A capability with no worker is a refusal with a reason,
+  never a silent no-op: `no_worker_package`, `implementation_not_driven` (a worker exists for the
+  zone but not that engine), or `superseded_by_core_search` (Optuna only — core implements the
+  deterministic bounded search the specification permits instead).
+* **where it may run** — the interpreter allowed to host it, from
+  `manifests/runtime/environments.json`. Resolution is *deny by default*: an interpreter is eligible
+  only because a reviewed manifest entry names it. There is no discovery pass over `environments/`,
+  and no fallback to the core interpreter — core can never hold torch (rule 1), so a fallback would
+  be a bug rather than a convenience.
+
+It also reports the **shared work**. Capability contracts declare `shared_operation_ids`
+(`load_model_weights`, `baseline_eval`, `tokenize`, `dataset_prep`); a co-execution runs each once
+and feeds every consumer, instead of once per method. For five merge methods over one base model
+that is two operations instead of ten, and the plan states the saving so it can be checked:
+
+```sh
+llmopt integrate --goal merge_compatible --json | jq '.data.plan.summary'
+llmopt integrate --goal merge_compatible --json | jq -r '.data.resolutions[] | "\(.capability_id): \(.reason) \(.environment_id // "")"'
+```
+
+Archive-only repositories never appear. They are refused twice over — by identity and by interpreter
+location — so a legitimate capability cannot borrow an interpreter that was built from archive-only
+source. `llmopt integrate` starts nothing, exactly like `plan`.
+
+The manifest is written by `scripts/probe_environments.py`, which inspects each interpreter with
+`importlib.util.find_spec` and `importlib.metadata.version` — locating modules and reading
+`dist-info`, never importing vendor code — and which skips every archive-only repository before any
+subprocess starts.
 
 ## `doctor`: checks versus blocked work
 

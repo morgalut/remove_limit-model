@@ -9,8 +9,9 @@
 
 Every call returns an :class:`~llm_optimizer.api.results.Outcome` carrying a structured
 :class:`~llm_optimizer.api.exit_reasons.ExitReason`; the ``llmopt`` CLI is a thin renderer over
-exactly these calls, so the two cannot drift. Nothing in this package performs network access,
-installs anything, executes vendored code or creates an approval.
+exactly these calls, so the two cannot drift for shared commands. Nothing in this package performs
+network access, installs anything, executes archive-only code or creates an approval. The SDK-only
+``run_candidate`` method can dispatch an independently enabled TRL/PEFT worker subprocess.
 """
 
 from __future__ import annotations

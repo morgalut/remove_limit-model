@@ -12,7 +12,9 @@
         "S01-T03",
         "S01-T04",
         "S01-T05",
-        "S14-T05"
+        "S14-T05",
+        "S15-T01",
+        "S15-T07"
       ]
     },
     {
@@ -23,7 +25,8 @@
         "S08-T01",
         "S07-T01",
         "S08-T02",
-        "S08-T04"
+        "S08-T04",
+        "S15-T03"
       ]
     },
     {
@@ -441,5 +444,14 @@
     "S14-T05": "The nine archive-only abliteration repositories ship as readable source in a quarantine area and nothing in the release makes them installable, importable or executable: no installable file, no wheel, .pth, .egg-link, .dist-info or entry_points.txt, not on sys.path after restore, licence decision still pending, no other kind may hide in the area and a manifest that enables them fails the restore",
     "S14-T06": "The licence checklist records a decision for every one of the 42 catalog entries and is incomplete while any is pending or missing, the security checklist is incomplete while manifest integrity is the HMAC placeholder, the release is therefore marked unreleasable with named blockers, a build that requires releasability is refused, no redistribution right is claimed, and the restore of such a package reports BLOCKED rather than PASS",
     "S14-T07": "Every S14 test ID is declared, mapped to a requirement and implemented"
+  },
+  "s15_tests": {
+    "S15-T01": "The runtime environment manifest loads, declares no archive-only repository, and is refused on load both when an entry names an archive-only repo_id and when its interpreter lies inside an archive-only repository's environment directory; injected records cannot bypass either refusal; all nine archive-only repositories are asserted absent by name; an absolute interpreter path is refused; a missing manifest resolves everything to a reason rather than raising.",
+    "S15-T02": "A capability resolves only to an interpreter that serves every one of its provider_repo_ids together and declares its logical runtime profile; a split trl/peft pair resolves to nothing; the most specific environment wins deterministically; a declared but absent interpreter is reported, not guessed. Rule 1 is guarded by a pair: closure - every interpreter a resolution returns is one the manifest declared, mutation-tested - and prefix - no declared environment carries core's sys.prefix, refused on load by CoreInterpreterRefused and verified by running the resolver from inside a declared environment. Not by comparing interpreter paths, which cannot work: every environment here and core are the same binary (findings F-6, F-7). Also refused: an absolute interpreter path, and a relative one that climbs out with '..' (reachable two ways - it defeats the portability check and independently the archive-only location check).",
+    "S15-T03": "Every shipped capability contract is either in the dispatch table or carries an explicit refusal; the two sets are disjoint; an unknown capability raises rather than defaulting; every dispatched worker script exists and lives outside core; Unsloth, Axolotl and LLaMA-Factory are refused as implementation_not_driven rather than routed to the trl worker; no dispatched capability has an archive-only provider.",
+    "S15-T04": "Shared upstream operations are planned once with every consumer attached: five merge methods share two operations and save eight executions; shared nodes precede every consumer; independent units occupy one level; the plan digest is deterministic and changes with the base model; an unresolved capability is blocked with its reason rather than dropped; sharing an evaluation operation without a protocol is refused.",
+    "S15-T05": "Co-execution runs every node exactly once; five units in one level overlap (proved by a barrier that would deadlock a sequential executor); a failed shared node skips its consumers instead of retrying them against a half-built input; a crashing runner becomes a failed node without losing the other results; blocked units are never started; max_concurrency below one is refused.",
+    "S15-T06": "The behaviour worker refuses any goal but improve_style and the evaluation worker refuses the holdout split and an unknown harness, each before importing vendor code; no core module imports a worker-only module.",
+    "S15-T07": "vendor/ is preserved source and an install input only, never an import root: no core or worker module imports the vendor tree or any vendor directory by name, no module mutates sys.path with a vendor path, importing the CLI leaves no vendor entry on sys.path, and a declared interpreter resolves its engine to its own site-packages rather than to vendor/<repo_id>/. Were vendor/ ever on sys.path, every archive-only tree would become importable in-process and rule 4 would be bypassed with no manifest, dispatch entry or resolution involved."
   }
 }

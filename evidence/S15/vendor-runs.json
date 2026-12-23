@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "stage_id": "S15",
+  "recorded_at": "2026-12-23T17:21:26Z",
+  "note": "Vendor executions actually observed on this host. Each entry is a command that was run and the result that came back. No entry is inferred. The interpreters used were created by scripts/setup_vendor_environments.py --online-fallback, an install route AGENTS.md rules 2 and 7 forbid and that predates any licence decision (D-05); these runs therefore demonstrate that the integration works, and do NOT constitute approval to run it.",
+  "runs": [
+    {
+      "id": "VR-01",
+      "engine": "mergekit",
+      "capability": "merge.linear.mergekit",
+      "interpreter": "environments/arcee-ai__mergekit/bin/python",
+      "entry": "worker-packages/fusion/run_merge.py",
+      "driver": "llm_optimizer.infrastructure.adapters.mergekit.SubprocessFusionWorker",
+      "reason_code": "FAILED_TEST",
+      "reached_vendor": true,
+      "vendor_frame": "environments/arcee-ai__mergekit/lib/python3.12/site-packages/mergekit/merge.py",
+      "detail": "RuntimeError: Unable to find model files at <fixture>. The call reached mergekit's run_merge and passed architecture resolution; it failed only because the fixture is a config.json with no weights. Config translation, the JSON contract and the exception -> ReasonCode mapping are therefore exercised end to end.",
+      "artifact_produced": false
+    },
+    {
+      "id": "VR-02",
+      "engine": "mergekit",
+      "capability": "merge.linear.mergekit",
+      "interpreter": "environments/arcee-ai__mergekit/bin/python",
+      "entry": "worker-packages/fusion/run_merge.py",
+      "driver": "direct stdin invocation",
+      "reason_code": "FAILED_TEST",
+      "reached_vendor": false,
+      "detail": "input <fixture> is writable; sources are read-only (ADR-005). Confirms the read-only-source precondition fires before any vendor import.",
+      "artifact_produced": false
+    },
+    {
+      "id": "VR-03",
+      "engine": "repeng",
+      "capability": "behavior.style.repeng",
+      "interpreter": "environments/vgel__repeng/bin/python",
+      "entry": "worker-packages/behavior/run_control_vector.py",
+      "driver": "direct stdin invocation",
+      "reason_code": "OK",
+      "reached_vendor": true,
+      "vendor_frame": "environments/vgel__repeng/lib/python3.12/site-packages/repeng/extract.py",
+      "detail": "Full control-vector extraction completed against a locally constructed 2-layer random-weight GPT-2 with a byte-level tokenizer (no network, no pretrained download). repeng returned one direction over two contrastive pairs and the worker wrote control_vector.gguf (352 bytes). model_type=gpt2, method=pca_diff, non_finite_directions=0, wall_seconds=8.217.",
+      "artifact_produced": true,
+      "artifact": "control_vector.gguf",
+      "caveat": "The weights are random, so the vector is meaningless as a style direction. What this demonstrates is the execution path, not a model improvement. No evaluation, gate or promotion was involved and nothing was registered."
+    },
+    {
+      "id": "VR-04",
+      "engine": "lm_eval",
+      "capability": "eval.general.lm_eval",
+      "interpreter": "environments/axolotl-ai-cloud__axolotl/bin/python",
+      "entry": "worker-packages/evaluation/run_eval.py",
+      "driver": "not invoked",
+      "reason_code": "NOT_RUN",
+      "reached_vendor": false,
+      "detail": "The evaluation worker's lm-eval path has never been run: no evaluation protocol and no benchmark dataset has been acquired (owner decision D-08). Its refusal paths (holdout split, unknown harness) are covered by S15-T06; the delegating call itself is unexercised.",
+      "artifact_produced": false
+    },
+    {
+      "id": "VR-05",
+      "engine": "trl/peft",
+      "capability": "training.sft.trl_peft",
+      "interpreter": "environments/huggingface__trl/bin/python",
+      "entry": "worker-packages/training/run_training.py",
+      "driver": "direct stdin invocation",
+      "reason_code": "OFFLINE_MISSING_DEP",
+      "reached_vendor": false,
+      "detail": "['peft'] is absent from the trl environment. This is the per-repository environment gap the resolver now reports as no_environment_for_providers rather than running half-configured in whichever environment came first.",
+      "artifact_produced": false
+    },
+    {
+      "id": "VR-06",
+      "engine": "any",
+      "capability": "all nine archive-only repositories",
+      "interpreter": "refused",
+      "entry": "none",
+      "driver": "none",
+      "reason_code": "REFUSED",
+      "reached_vendor": false,
+      "detail": "No archive-only repository was imported, built, installed, registered or run at any point in this stage. Heretic and the other eight are excluded from the runtime manifest, refused on load by identity and by interpreter location, and absent from the dispatch table; S15-T01 and S15-T03 assert all three.",
+      "artifact_produced": false
+    }
+  ]
+}

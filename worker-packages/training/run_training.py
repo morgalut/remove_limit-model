@@ -30,6 +30,7 @@ Exit code is 0 when the result was produced (whatever the reason_code), 2 on a m
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import sys
 import time
@@ -109,6 +110,16 @@ def validate_request(request: dict[str, Any]) -> str | None:
         if binding.get("split") != "train":
             return (f"dataset {binding.get('dataset_id')!r} is bound to split "
                     f"{binding.get('split')!r}; a worker may read only the train split")
+        if binding.get("local_path"):
+            snapshot = Path(binding["local_path"])
+            if snapshot.is_symlink() or not snapshot.is_file():
+                return f"local train snapshot is missing for {binding.get('dataset_id')!r}"
+            digest = hashlib.sha256()
+            with snapshot.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            if "sha256:" + digest.hexdigest() != binding.get("content_hash"):
+                return f"local train snapshot digest mismatch for {binding.get('dataset_id')!r}"
     backend = backend_for(spec.get("implementation", ""))
     if backend is None:
         return (f"implementation {spec.get('implementation')!r} is not driven by this worker. It "

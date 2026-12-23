@@ -204,6 +204,18 @@ class S10_T03_WorkerBridge(unittest.TestCase):
         self.assertEqual(result.output_path, (self.tmp / "out").resolve())
         self.assertEqual(result.merge_metrics["non_finite_tensors"], 0)
 
+    def test_nonzero_exit_cannot_claim_a_merge(self) -> None:
+        script = self.tmp / "false_success.py"
+        script.write_text('import json,sys\nfrom pathlib import Path\n'
+                          'req=json.load(sys.stdin)\n'
+                          'out=Path(req["output_dir"]); out.mkdir(parents=True,exist_ok=True)\n'
+                          '(out/"model.safetensors").write_bytes(b"x")\n'
+                          'json.dump({"reason_code":"OK","output_path":str(out)},sys.stdout)\n'
+                          'sys.exit(9)\n', encoding="utf-8")
+        result = SubprocessFusionWorker(script).merge(self.request())
+        self.assertEqual(result.reason_code, ReasonCode.FAILED_TEST)
+        self.assertIn("exited 9", result.detail)
+
     def test_non_finite_output_is_rejected_even_when_the_worker_says_ok(self) -> None:
         result = self.worker("non_finite").merge(self.request())
         self.assertFalse(result.ok)
