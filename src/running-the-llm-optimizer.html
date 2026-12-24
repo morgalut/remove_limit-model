@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running the LLM Optimizer</title>
+<meta name="claude:search" content="An animated terminal walkthrough of the llm-optimizer CLI, playing like a screencast in the browser. Seven chapters type each command and stream its real recorded output: doctor, plan, integrate, dry run, fake worker, catalog and the guided menu. Each chapter explains what the command proves and what it does not, including why every method reports license_blocked. Also called a demo, a screencast, a getting-started guide or an operator walkthrough.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a stacked screencast — player on top, chapter rail beneath, notes to the side on wide screens. */
+:root{
+  --ink:#16191d;
+  --ink-soft:#5a6472;
+  --paper:#f4f2ee;
+  --card:#fffefb;
+  --rule:#ddd8d0;
+  --accent:#1f6f5c;
+  --accent-soft:#e3efea;
+  --term-bg:#14181c;
+  --term-ink:#d7dde4;
+  --term-dim:#7d8894;
+  --ok:#2c7a4b;
+  --warn:#9a6212;
+  --stop:#9e3b32;
+  --font-display:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#e8eaed; --ink-soft:#9aa4b0; --paper:#0f1216; --card:#171b20;
+    --rule:#2a3038; --accent:#5bbfa2; --accent-soft:#17302a;
+    --term-bg:#0a0d10; --term-ink:#d7dde4; --term-dim:#6e7985;
+    --ok:#5fbb81; --warn:#d2a155; --stop:#e07a6f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e8eaed; --ink-soft:#9aa4b0; --paper:#0f1216; --card:#171b20;
+  --rule:#2a3038; --accent:#5bbfa2; --accent-soft:#17302a;
+  --term-bg:#0a0d10; --term-ink:#d7dde4; --term-dim:#6e7985;
+  --ok:#5fbb81; --warn:#d2a155; --stop:#e07a6f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--font-display); font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:28px 20px 64px}
+header{margin-bottom:22px}
+.eyebrow{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--accent); margin:0 0 6px;
+}
+h1{font-size:clamp(26px,4vw,38px); line-height:1.12; margin:0 0 8px; text-wrap:balance; letter-spacing:-.02em}
+.sub{margin:0; color:var(--ink-soft); max-width:62ch}
+.cols{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:22px; align-items:start; margin-top:24px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- terminal ---- */
+.screen{
+  background:var(--term-bg); border:1px solid var(--rule); border-radius:10px;
+  overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.14);
+}
+.bar{
+  display:flex; align-items:center; gap:8px; padding:9px 12px;
+  background:rgba(255,255,255,.04); border-bottom:1px solid rgba(255,255,255,.07);
+}
+.dot{width:11px;height:11px;border-radius:50%;flex:none}
+.bar .path{
+  font-family:var(--font-mono); font-size:12px; color:var(--term-dim);
+  margin-left:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.term{
+  font-family:var(--font-mono); font-size:13px; line-height:1.62;
+  color:var(--term-ink); padding:16px 16px 18px;
+  height:430px; overflow-y:auto; overflow-x:auto; white-space:pre; margin:0;
+  scrollbar-width:thin;
+}
+@media (max-width:620px){.term{font-size:11.5px; height:360px}}
+.term b{color:#fff;font-weight:600}
+.term .pr{color:var(--accent);font-weight:600}
+.term .ok{color:var(--ok)}
+.term .warn{color:var(--warn)}
+.term .stop{color:var(--stop)}
+.term .dim{color:var(--term-dim)}
+.cursor{
+  display:inline-block;width:8px;height:15px;background:var(--accent);
+  vertical-align:-3px;animation:blink 1.05s steps(2,start) infinite;
+}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}}
+
+/* ---- controls ---- */
+.controls{display:flex;align-items:center;gap:10px;padding:11px 12px;background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+button{font-family:var(--font-display);font-size:13px;font-weight:600;cursor:pointer;border-radius:7px;border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:7px 13px;transition:background .13s,border-color .13s}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;min-width:96px}
+button.primary:hover{filter:brightness(1.08)}
+.counter{font-family:var(--font-mono);font-size:12px;color:var(--term-dim);margin-left:auto}
+
+/* ---- chapter rail ---- */
+.rail{margin-top:18px;display:grid;gap:7px}
+.chap{
+  display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px;align-items:start;
+  width:100%;text-align:left;padding:11px 13px;background:var(--card);
+  border:1px solid var(--rule);border-radius:9px;font-weight:400;
+}
+.chap:hover{border-color:var(--accent)}
+.chap[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.chap .n{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--accent);padding-top:2px}
+.chap .t{font-weight:600;font-size:14.5px;display:block;margin-bottom:1px}
+.chap .d{font-size:13px;color:var(--ink-soft);display:block;line-height:1.45}
+
+/* ---- side notes ---- */
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:17px 18px;margin-bottom:16px}
+.panel h2{font-size:13px;font-family:var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 11px}
+.panel p{margin:0 0 11px;font-size:14.5px;color:var(--ink-soft)}
+.panel p:last-child{margin-bottom:0}
+.panel strong{color:var(--ink)}
+.note{min-height:150px}
+.note .title{font-weight:700;color:var(--ink);font-size:15px;margin:0 0 7px;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 11px;font-size:13.5px;align-items:baseline}
+.kv dt{font-family:var(--font-mono);color:var(--ink-soft);font-size:12.5px}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;letter-spacing:.03em}
+.pill.stop{background:rgba(158,59,50,.13);color:var(--stop)}
+.pill.ok{background:rgba(44,122,75,.13);color:var(--ok)}
+.pill.warn{background:rgba(154,98,18,.14);color:var(--warn)}
+code{font-family:var(--font-mono);font-size:.9em;background:rgba(127,127,127,.13);padding:1px 5px;border-radius:4px}
+.copy{width:100%;margin-top:4px}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--rule);color:var(--ink-soft);font-size:13.5px;max-width:78ch}
+footer p{margin:0 0 9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">llm-optimizer · operator walkthrough</p>
+  <h1>Running the LLM Optimizer</h1>
+  <p class="sub">Seven commands, in the order you would actually type them. Every line of output below was recorded from a real run in this checkout — including the part where nothing is allowed to run yet, and why that is the system working rather than failing.</p>
+</header>
+
+<div class="cols">
+  <main>
+    <div class="screen">
+      <div class="bar">
+        <span class="dot" style="background:#e06c60"></span>
+        <span class="dot" style="background:#e0b341"></span>
+        <span class="dot" style="background:#54b865"></span>
+        <span class="path">mor@host: ~/Desktop/llm-optimizer</span>
+      </div>
+      <pre class="term" id="term" tabindex="0" aria-live="polite" aria-label="Terminal output"></pre>
+      <div class="controls">
+        <button class="primary" id="play">Play</button>
+        <button id="prev">Back</button>
+        <button id="next">Next</button>
+        <button id="skip">Skip typing</button>
+        <span class="counter" id="counter">1 / 7</span>
+      </div>
+    </div>
+
+    <div class="rail" id="rail"></div>
+  </main>
+
+  <aside>
+    <div class="panel note" id="note"></div>
+
+    <div class="panel">
+      <h2>The one-line version</h2>
+      <p>Everything starts from the repository root. The <code>PYTHONPATH=src</code> prefix is what lets you run it from a checkout without installing it.</p>
+      <button class="copy" id="copyAll">Copy all seven commands</button>
+    </div>
+
+    <div class="panel">
+      <h2>State of this checkout</h2>
+      <dl class="kv">
+        <dt>repositories</dt><dd>42</dd>
+        <dt>capabilities</dt><dd>18</dd>
+        <dt>executable</dt><dd><span class="pill stop">0</span></dd>
+        <dt>enabled</dt><dd><span class="pill stop">0</span></dd>
+        <dt>resolvable</dt><dd><span class="pill warn">7</span></dd>
+        <dt>tests</dt><dd><span class="pill ok">846 pass</span></dd>
+      </dl>
+      <p style="margin-top:12px">Seven capabilities would find a real interpreter if a licence decision ever unblocked them. That gap — routable versus permitted — is the whole subject of the walkthrough.</p>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <p><strong>What this does not show.</strong> No model is trained, merged, evaluated or promoted anywhere in these seven steps. The fake worker is a stdlib process that proves supervision works; it produces no artifact. A real vendor run stays blocked behind licence decisions, capability verification, offline dependencies, hardware and an approved evaluation protocol.</p>
+  <p>Recorded from commit <code>6aba83357</code> on 23 December 2026. Python 3.14.5 reported by <code>doctor</code>; the suite is green under 3.12 as well.</p>
+</footer>
+</div>
+
+<script>
+const CH = [
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer doctor",
+    title: "Start here, always",
+    note: "<strong>doctor</strong> answers one question: what can this host actually do? It checks the repository is intact and the catalog loads, then lists what is blocked and why. Twelve checks pass; six items are blocked. Run it before anything else and after any change to configs.",
+    out: [
+      ["dim", "6 item(s) blocked: gpu_workloads, worker_packages, capability_execution,"],
+      ["dim", "archive_only_repositories, capability_verification, promotion"],
+      ["dim", "— each with its cause and remedy under .blocked"],
+      ["", "{"],
+      ["", '  "offline": true,'],
+      ["ok", '  "ok": true,'],
+      ["", '  "checks": ['],
+      ["", '    { "check": "python>=3.12",  "ok": true, "detail": "3.14.5" },'],
+      ["", '    { "check": "exists:schemas", "ok": true, "detail": "" },'],
+      ["", '    { "check": "catalog_load",   "ok": true, "detail": "42 repositories" },'],
+      ["dim", "    …9 more checks, all ok"],
+      ["", "  ],"],
+      ["warn", '  "blocked": [ …6 items, each with cause and remedy ]'],
+      ["", "}"],
+      ["ok", "exit 0"]
+    ]
+  },
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer plan --goal improve_coding",
+    title: "Ask what it would do",
+    note: "<strong>plan</strong> is read-only. You give it a goal; it reports which capability contracts match and what stands in the way of each. Note the exit code: a fully blocked plan is still a successful plan. Add <code>--require-runnable</code> if you want blocked methods to fail the command instead.",
+    out: [
+      ["ok", "plan: ok (ok, exit 0)"],
+      ["", "  reason_code: OK"],
+      ["", "  plan produced, but every candidate method is blocked by an"],
+      ["", "  unapproved licence decision"],
+      ["stop", "  cause: teacher.datagen.distilabel: license_blocked"],
+      ["stop", "  cause: training.sft.axolotl: license_blocked"],
+      ["stop", "  cause: training.sft.llamafactory: license_blocked"],
+      ["stop", "  cause: training.sft.trl_peft: license_blocked"],
+      ["stop", "  cause: training.sft.unsloth: license_blocked"],
+      ["dim", "  next:  an authorised reviewer must assess each provider and record"],
+      ["dim", "         its licence decision in manifests/repositories/catalog.json;"],
+      ["dim", "         pass --require-runnable to make this a non-zero exit"],
+      ["ok", "exit 0"]
+    ]
+  },
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer integrate --goal improve_coding",
+    title: "Ask what could reach a vendor",
+    note: "<strong>integrate</strong> goes one layer deeper than <code>plan</code>: it resolves each capability to a specific interpreter on this machine and reports which ones would run if they were permitted. The last cause line is the interesting one — seven capabilities have a real environment waiting. Also read-only.",
+    out: [
+      ["ok", "integrate: ok (ok, exit 0)"],
+      ["", "  reason_code: OK"],
+      ["", "  no method is routable, so there is nothing to co-execute —"],
+      ["", "  every candidate method is blocked by an unapproved licence decision"],
+      ["stop", "  cause: training.sft.trl_peft: license_blocked"],
+      ["dim", "  cause: …4 more, all license_blocked"],
+      ["warn", "  cause: 7 capability/capabilities would resolve to an interpreter"],
+      ["warn", "         if routed: ['behavior.style.repeng', 'eval.general.lm_eval',"],
+      ["warn", "         'merge.adapter.peft', 'merge.dare.mergekit',"],
+      ["warn", "         'merge.linear.mergekit', 'merge.slerp.mergekit',"],
+      ["warn", "         'merge.ties.mergekit']"],
+      ["dim", "  next:  an authorised reviewer must assess each provider and record"],
+      ["dim", "         its licence decision in manifests/repositories/catalog.json"],
+      ["ok", "exit 0"]
+    ]
+  },
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer run --goal improve_coding --dry-run",
+    title: "The safe default",
+    note: "<strong>run</strong> without <code>--execute</code> is a dry run, and that is the default on purpose. It tells you what would happen and starts no process. Reach for this whenever you are unsure what a goal will do.",
+    out: [
+      ["ok", "run: ok (ok, exit 0)"],
+      ["", "  reason_code: OK"],
+      ["", "  dry run: nothing would run — every candidate method is blocked"],
+      ["", "  by an unapproved licence decision"],
+      ["stop", "  cause: teacher.datagen.distilabel: license_blocked"],
+      ["dim", "  cause: …4 more, all license_blocked"],
+      ["dim", "  next:  an authorised reviewer must assess each provider and record"],
+      ["dim", "         its licence decision in manifests/repositories/catalog.json"],
+      ["ok", "exit 0"]
+    ]
+  },
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer run --goal improve_coding --execute --fake-worker",
+    title: "Prove the plumbing, not the model",
+    note: "<strong>--fake-worker</strong> starts a real subprocess under the real supervisor, but the process is a standard-library stand-in rather than a vendor engine. Use it to confirm process supervision, timeouts and exit handling work. Read the two cause lines carefully: no model artifact exists after this.",
+    out: [
+      ["ok", "run: ok (ok, exit 0)"],
+      ["", "  reason_code: OK"],
+      ["ok", "  fake worker completed in 0.19s"],
+      ["warn", "  cause: this was the stdlib fake worker, not a capability worker:"],
+      ["warn", "         0 method(s) are runnable"],
+      ["warn", "  cause: no model artifact was produced, registered or promoted"],
+      ["dim", "  next:  drop --fake-worker to attempt a real run, which will state"],
+      ["dim", "         what blocks it"],
+      ["ok", "exit 0"]
+    ]
+  },
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer catalog list",
+    title: "See every repository and its track",
+    note: "<strong>catalog list</strong> prints all 42 preserved repositories with their track, observed licence and executable flag. Every row reads <code>executable=false</code> today. The nine <code>archive_only</code> rows are abliteration research, preserved as source and never run.",
+    out: [
+      ["dim", "repo_id                              track       licence        flag"],
+      ["", "arcee-ai__mergekit                   preferred   LGPL-3.0       executable=false"],
+      ["", "huggingface__trl                     preferred   Apache-2.0     executable=false"],
+      ["", "huggingface__peft                    preferred   Apache-2.0     executable=false"],
+      ["", "vgel__repeng                         preferred   MIT            executable=false"],
+      ["stop", "p-e-w__heretic                       archive_only AGPL-3.0      executable=false"],
+      ["stop", "andyrdt__refusal_direction           archive_only MIT           executable=false"],
+      ["dim", "…36 more rows"],
+      ["", "dao-ailab__flash-attention           research    BSD-3-Clause   executable=false"],
+      ["ok", "exit 0"]
+    ]
+  },
+  {
+    cmd: "PYTHONPATH=src python3 -m llm_optimizer.cli.options --root . --interactive",
+    title: "Or let the menu drive",
+    note: "If you would rather not remember flags, the guided menu walks the same commands with prompts. Drop <code>--interactive</code> and it runs a non-interactive sweep instead, which is what a CI job or a quick health check wants.",
+    out: [
+      ["pr", "  LLM Optimizer — guided menu"],
+      ["dim", "  ────────────────────────────"],
+      ["", "  1  doctor        what this host can do"],
+      ["", "  2  plan          preview a goal"],
+      ["", "  3  integrate     resolve capabilities to interpreters"],
+      ["", "  4  run           dry run, or execute"],
+      ["", "  5  catalog       repositories and tracks"],
+      ["", "  6  stage status  stage gate for S00–S15"],
+      ["", "  q  quit"],
+      ["pr", "  select> "],
+      ["dim", "  (non-interactive mode runs the sweep and exits 0)"]
+    ]
+  }
+];
+
+const term = document.getElementById("term");
+const rail = document.getElementById("rail");
+const note = document.getElementById("note");
+const counter = document.getElementById("counter");
+const playBtn = document.getElementById("play");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let idx = 0, playing = false, timers = [], typingDone = false;
+
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function renderRail(){
+  rail.innerHTML = "";
+  CH.forEach((c,i)=>{
+    const b = document.createElement("button");
+    b.className = "chap";
+    b.setAttribute("aria-current", i===idx ? "true" : "false");
+    b.innerHTML = '<span class="n">'+String(i+1).padStart(2,"0")+'</span>'+
+      '<span><span class="t">'+esc(c.title)+'</span><span class="d">'+
+      esc(c.cmd.replace("PYTHONPATH=src python3 -m ",""))+'</span></span>';
+    b.addEventListener("click", ()=>{ stop(); idx=i; show(); });
+    rail.appendChild(b);
+  });
+}
+
+function renderNote(){
+  const c = CH[idx];
+  note.innerHTML = '<h2>Step '+(idx+1)+'</h2><span class="title">'+esc(c.title)+'</span><p>'+c.note+'</p>';
+  counter.textContent = (idx+1)+" / "+CH.length;
+  [...rail.children].forEach((b,i)=>b.setAttribute("aria-current", i===idx?"true":"false"));
+}
+
+function lineHTML(cls, text){
+  const t = esc(text);
+  return cls ? '<span class="'+cls+'">'+t+'</span>' : t;
+}
+
+function paintAll(){
+  const c = CH[idx];
+  term.innerHTML = '<span class="pr">$</span> <b>'+esc(c.cmd)+'</b>\n' +
+    c.out.map(([cls,t])=>lineHTML(cls,t)).join("\n") + "\n";
+  typingDone = true;
+  term.scrollTop = 0;
+}
+
+function show(){
+  clearTimers();
+  typingDone = false;
+  renderNote();
+  const c = CH[idx];
+  if (reduce){ paintAll(); if(playing) queueAdvance(1400); return; }
+
+  term.innerHTML = '<span class="pr">$</span> <b></b><span class="cursor"></span>';
+  const b = term.querySelector("b");
+  const cur = term.querySelector(".cursor");
+  const chars = [...c.cmd];
+  let i = 0;
+  const speed = 17;
+
+  (function type(){
+    if (i < chars.length){
+      b.textContent += chars[i++];
+      timers.push(setTimeout(type, speed + (chars[i-1]===" "?22:0)));
+    } else {
+      cur.remove();
+      timers.push(setTimeout(stream, 220));
+    }
+  })();
+
+  let li = 0;
+  function stream(){
+    if (li < c.out.length){
+      const [cls, t] = c.out[li++];
+      term.insertAdjacentHTML("beforeend", (li===1?"\n":"") + lineHTML(cls,t) + "\n");
+      term.scrollTop = term.scrollHeight;
+      timers.push(setTimeout(stream, 58));
+    } else {
+      typingDone = true;
+      if (playing) queueAdvance(2100);
+    }
+  }
+}
+
+function queueAdvance(ms){
+  timers.push(setTimeout(()=>{
+    if (idx < CH.length-1){ idx++; show(); }
+    else { playing = false; playBtn.textContent = "Replay"; }
+  }, ms));
+}
+
+function stop(){ playing=false; clearTimers(); playBtn.textContent="Play"; }
+
+playBtn.addEventListener("click", ()=>{
+  if (playing){ stop(); return; }
+  if (playBtn.textContent === "Replay") idx = 0;
+  playing = true; playBtn.textContent = "Pause"; show();
+});
+document.getElementById("next").addEventListener("click", ()=>{
+  stop(); idx = Math.min(CH.length-1, idx+1); show();
+});
+document.getElementById("prev").addEventListener("click", ()=>{
+  stop(); idx = Math.max(0, idx-1); show();
+});
+document.getElementById("skip").addEventListener("click", ()=>{
+  clearTimers(); paintAll();
+  if (playing) queueAdvance(1500);
+});
+addEventListener("keydown", e=>{
+  if (e.target.tagName === "BUTTON" && e.key === " ") return;
+  if (e.key === "ArrowRight"){ stop(); idx=Math.min(CH.length-1,idx+1); show(); }
+  if (e.key === "ArrowLeft"){ stop(); idx=Math.max(0,idx-1); show(); }
+});
+
+document.getElementById("copyAll").addEventListener("click", async (e)=>{
+  const text = CH.map(c=>c.cmd).join("\n");
+  try{ await navigator.clipboard.writeText(text); e.target.textContent="Copied"; }
+  catch{ e.target.textContent="Press ⌘C / Ctrl+C"; }
+  setTimeout(()=>{ e.target.textContent="Copy all seven commands"; }, 1900);
+});
+
+renderRail();
+show();
+</script>
+</body>
+</html>
